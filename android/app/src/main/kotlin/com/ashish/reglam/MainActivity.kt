@@ -1,5 +1,6 @@
-package com.example.makeup_tune
+package com.ashish.reglam
 
 import io.flutter.embedding.android.FlutterActivity
 
 class MainActivity : FlutterActivity()
+
