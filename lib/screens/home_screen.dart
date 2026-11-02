@@ -7,6 +7,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onSavedLooksTap;
   final VoidCallback onSeeAllTap;
   final VoidCallback onProfileTap;
+  final VoidCallback onFaceScanTap;
 
   const HomeScreen({
     super.key,
@@ -14,6 +15,7 @@ class HomeScreen extends StatelessWidget {
     required this.onSavedLooksTap,
     required this.onSeeAllTap,
     required this.onProfileTap,
+    required this.onFaceScanTap,
   });
 
   static const List<Map<String, String>> _trendingLooks = [
@@ -27,38 +29,26 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     const horizontalPadding = 20.0;
     final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
 
     // Responsive carousel card width: show ~2.3 cards on screen
     // Available width = screen - 2*padding - 2*gaps
     final availableWidth = screenWidth - (2 * horizontalPadding);
-    final cardWidth = ((availableWidth - 24) / 2.35).clamp(130.0, 180.0);
+    final cardWidth = ((availableWidth - 24) / 2.35)
+        .clamp(130.0, 180.0)
+        .toDouble();
     // Tall portrait ratio matching reference (~1:1.85)
     final cardHeight = cardWidth * 1.85;
 
-    // Height consumed by content above the carousel:
-    // top spacing(12) + header(~52) + spacing(16) + feature cards(~110) +
-    // spacing(20) + trending header(~28) + spacing(10) = ~248
-    // Remaining for carousel + navbar clearance
-    const contentAbove = 248.0;
-    const navBarClearance = 90.0; // floating navbar + safe area
-    final availableForCarousel = screenHeight -
-        MediaQuery.of(context).padding.top -
-        contentAbove -
-        navBarClearance;
-
-    // Use the larger of our aspect-ratio height or the remaining space,
-    // but cap so cards don't become absurdly tall
-    final actualCardHeight = cardHeight.clamp(
-      220.0,
-      availableForCarousel.clamp(280.0, 420.0),
-    );
+    final actualCardHeight = cardHeight.clamp(220.0, 300.0).toDouble();
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
-        child: Column(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.only(bottom: 112),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 12),
@@ -207,11 +197,11 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
 
-            // 4. Trending Looks Carousel — fills remaining space above navbar
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 0),
-                child: ListView.separated(
+            // 4. Trending Looks carousel has a content-sized height; the page
+            // itself scrolls so following sections remain reachable.
+            SizedBox(
+              height: actualCardHeight,
+              child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
@@ -231,11 +221,82 @@ class HomeScreen extends StatelessWidget {
                       ),
                     );
                   },
+              ),
+            ),
+            const SizedBox(height: 22),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
+              child: const Text(
+                'Your Personalized Routine',
+                style: TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                  letterSpacing: -0.3,
                 ),
               ),
             ),
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
+              child: _buildRoutineCard(),
+            ),
           ],
         ),
+      ),
+      ),
+    );
+  }
+
+  Widget _buildRoutineCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(LucideIcons.sparkles, color: AppColors.accentPink, size: 21),
+          ),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Get Your Face Blueprint', style: TextStyle(
+                  fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary,
+                )),
+                SizedBox(height: 3),
+                Text('Scan your face to get started with a routine.', maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.25),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          FilledButton(
+            onPressed: onFaceScanTap,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.accentPink,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+            child: const Text('Scan My Face', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+          ),
+        ],
       ),
     );
   }
