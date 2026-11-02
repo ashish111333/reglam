@@ -26,6 +26,12 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const horizontalPadding = 20.0;
+    final screenWidth = MediaQuery.of(context).size.width;
+
+    // Responsive carousel card width: ~38% of screen width, clamped
+    final cardWidth = (screenWidth * 0.38).clamp(130.0, 170.0);
+    // 3:4 portrait aspect ratio
+    final cardHeight = cardWidth * 1.28;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -97,50 +103,53 @@ class HomeScreen extends StatelessWidget {
               // 2. Feature Action Cards (Saved Looks & Scan a Look)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
-                child: Row(
-                  children: [
-                    // Saved Looks Card
-                    Expanded(
-                      child: _buildActionCard(
-                        icon: const Icon(
-                          LucideIcons.bookmark,
-                          color: AppColors.accentPink,
-                          size: 28,
-                        ),
-                        title: 'Saved Looks',
-                        subtitle: 'Your personal collection',
-                        onTap: onSavedLooksTap,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    // Scan a Look Card
-                    Expanded(
-                      child: _buildActionCard(
-                        icon: SizedBox(
-                          width: 30,
-                          height: 30,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: const [
-                              Icon(
-                                LucideIcons.scan,
-                                color: AppColors.accentPink,
-                                size: 28,
-                              ),
-                              Icon(
-                                LucideIcons.image,
-                                color: AppColors.accentPink,
-                                size: 14,
-                              ),
-                            ],
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Saved Looks Card
+                      Expanded(
+                        child: _buildActionCard(
+                          icon: const Icon(
+                            LucideIcons.bookmark,
+                            color: AppColors.accentPink,
+                            size: 28,
                           ),
+                          title: 'Saved Looks',
+                          subtitle: 'Your personal collection',
+                          onTap: onSavedLooksTap,
                         ),
-                        title: 'Scan a Look',
-                        subtitle: 'Turn any makeup photo into a look',
-                        onTap: onScanLookTap,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 14),
+                      // Scan a Look Card
+                      Expanded(
+                        child: _buildActionCard(
+                          icon: SizedBox(
+                            width: 30,
+                            height: 30,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: const [
+                                Icon(
+                                  LucideIcons.scan,
+                                  color: AppColors.accentPink,
+                                  size: 28,
+                                ),
+                                Icon(
+                                  LucideIcons.image,
+                                  color: AppColors.accentPink,
+                                  size: 14,
+                                ),
+                              ],
+                            ),
+                          ),
+                          title: 'Scan a Look',
+                          subtitle: 'Turn any makeup photo into a look',
+                          onTap: onScanLookTap,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 22),
@@ -181,9 +190,9 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
 
-              // 4. Trending Looks Carousel (Proportionate ~3:4 cards showing hair, face, & shoulders)
+              // 4. Trending Looks Carousel
               SizedBox(
-                height: 205,
+                height: cardHeight,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
@@ -195,6 +204,7 @@ class HomeScreen extends StatelessWidget {
                     return _buildLookCard(
                       title: item['title']!,
                       assetPath: item['asset']!,
+                      width: cardWidth,
                     );
                   },
                 ),
@@ -219,76 +229,71 @@ class HomeScreen extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        height: 146,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: AppColors.cardBg,
           borderRadius: BorderRadius.circular(22),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             // Top Left Icon
             icon,
+            const SizedBox(height: 16),
 
-            // Bottom Title with Chevron Right and Subtitle
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+            // Title row with arrow
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                      letterSpacing: -0.3,
                     ),
-                    const SizedBox(width: 6),
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x0C351B2E),
-                            blurRadius: 4,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: const Center(
-                        child: Icon(
-                          LucideIcons.chevronRight,
-                          size: 14,
-                          color: AppColors.accentPink,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.textSecondary,
-                    height: 1.25,
+                const SizedBox(width: 6),
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x0C351B2E),
+                        blurRadius: 4,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      LucideIcons.chevronRight,
+                      size: 14,
+                      color: AppColors.accentPink,
+                    ),
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 4),
+
+            // Subtitle
+            Text(
+              subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w400,
+                color: AppColors.textSecondary,
+                height: 1.25,
+              ),
             ),
           ],
         ),
@@ -299,11 +304,12 @@ class HomeScreen extends StatelessWidget {
   Widget _buildLookCard({
     required String title,
     required String assetPath,
+    required double width,
   }) {
     return Container(
-      width: 146,
+      width: width,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0C351B2E),
@@ -313,7 +319,7 @@ class HomeScreen extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -322,12 +328,12 @@ class HomeScreen extends StatelessWidget {
               fit: BoxFit.cover,
               alignment: Alignment.topCenter,
             ),
-            // Bottom gradient overlay for clear title legibility
+            // Bottom gradient overlay for title legibility
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              height: 60,
+              height: 55,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -335,12 +341,13 @@ class HomeScreen extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     colors: [
                       Colors.transparent,
-                      Colors.black.withValues(alpha: 0.45),
+                      Colors.black.withValues(alpha: 0.5),
                     ],
                   ),
                 ),
               ),
             ),
+            // Single title rendered by Flutter (no baked-in text in image)
             Positioned(
               bottom: 12,
               left: 12,
