@@ -151,7 +151,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                         title: 'Scan a Look',
-                        subtitle: 'Turn any makeup photo into a look',
+                        subtitle: 'scan any makeup,try it on your face',
                         onTap: onScanLookTap,
                       ),
                     ),
