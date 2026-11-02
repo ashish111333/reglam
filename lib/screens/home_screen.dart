@@ -27,172 +27,190 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     const horizontalPadding = 20.0;
     final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
 
-    // Responsive carousel card width: ~38% of screen width, clamped
-    final cardWidth = (screenWidth * 0.38).clamp(130.0, 170.0);
-    // 3:4 portrait aspect ratio
-    final cardHeight = cardWidth * 1.28;
+    // Responsive carousel card width: show ~2.3 cards on screen
+    // Available width = screen - 2*padding - 2*gaps
+    final availableWidth = screenWidth - (2 * horizontalPadding);
+    final cardWidth = ((availableWidth - 24) / 2.35).clamp(130.0, 180.0);
+    // Tall portrait ratio matching reference (~1:1.85)
+    final cardHeight = cardWidth * 1.85;
+
+    // Height consumed by content above the carousel:
+    // top spacing(12) + header(~52) + spacing(16) + feature cards(~110) +
+    // spacing(20) + trending header(~28) + spacing(10) = ~248
+    // Remaining for carousel + navbar clearance
+    const contentAbove = 248.0;
+    const navBarClearance = 90.0; // floating navbar + safe area
+    final availableForCarousel = screenHeight -
+        MediaQuery.of(context).padding.top -
+        contentAbove -
+        navBarClearance;
+
+    // Use the larger of our aspect-ratio height or the remaining space,
+    // but cap so cards don't become absurdly tall
+    final actualCardHeight = cardHeight.clamp(
+      220.0,
+      availableForCarousel.clamp(280.0, 420.0),
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 12),
 
-              // 1. Top Header with Title and Profile Avatar
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
+            // 1. Top Header with Title and Profile Avatar
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: const [
+                        Text(
+                          'Your Beauty Studio',
+                          style: TextStyle(
+                            fontSize: 27,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Save, scan, and discover makeup looks',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: onProfileTap,
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: const BoxDecoration(
+                        color: AppColors.buttonBg,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Center(
+                        child: Icon(
+                          LucideIcons.user,
+                          size: 20,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // 2. Feature Action Cards (Saved Looks & Scan a Look)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
+              child: IntrinsicHeight(
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            'Your Beauty Studio',
-                            style: TextStyle(
-                              fontSize: 27,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Save, scan, and discover makeup looks',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
+                      child: _buildActionCard(
+                        icon: const Icon(
+                          LucideIcons.bookmark,
+                          color: AppColors.accentPink,
+                          size: 28,
+                        ),
+                        title: 'Saved Looks',
+                        subtitle: 'Your personal collection',
+                        onTap: onSavedLooksTap,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: onProfileTap,
-                      behavior: HitTestBehavior.opaque,
-                      child: Container(
-                        width: 44,
-                        height: 44,
-                        decoration: const BoxDecoration(
-                          color: AppColors.buttonBg,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            LucideIcons.user,
-                            size: 20,
-                            color: AppColors.textPrimary,
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: _buildActionCard(
+                        icon: SizedBox(
+                          width: 30,
+                          height: 30,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: const [
+                              Icon(
+                                LucideIcons.scan,
+                                color: AppColors.accentPink,
+                                size: 28,
+                              ),
+                              Icon(
+                                LucideIcons.image,
+                                color: AppColors.accentPink,
+                                size: 14,
+                              ),
+                            ],
                           ),
                         ),
+                        title: 'Scan a Look',
+                        subtitle: 'Turn any makeup photo into a look',
+                        onTap: onScanLookTap,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
+            ),
+            const SizedBox(height: 20),
 
-              // 2. Feature Action Cards (Saved Looks & Scan a Look)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Saved Looks Card
-                      Expanded(
-                        child: _buildActionCard(
-                          icon: const Icon(
-                            LucideIcons.bookmark,
-                            color: AppColors.accentPink,
-                            size: 28,
-                          ),
-                          title: 'Saved Looks',
-                          subtitle: 'Your personal collection',
-                          onTap: onSavedLooksTap,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      // Scan a Look Card
-                      Expanded(
-                        child: _buildActionCard(
-                          icon: SizedBox(
-                            width: 30,
-                            height: 30,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: const [
-                                Icon(
-                                  LucideIcons.scan,
-                                  color: AppColors.accentPink,
-                                  size: 28,
-                                ),
-                                Icon(
-                                  LucideIcons.image,
-                                  color: AppColors.accentPink,
-                                  size: 14,
-                                ),
-                              ],
-                            ),
-                          ),
-                          title: 'Scan a Look',
-                          subtitle: 'Turn any makeup photo into a look',
-                          onTap: onScanLookTap,
-                        ),
-                      ),
-                    ],
+            // 3. Trending Looks Section Header
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const Text(
+                    'Trending Looks',
+                    style: TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
+                      letterSpacing: -0.3,
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 22),
-
-              // 3. Trending Looks Section Header
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const Text(
-                      'Trending Looks',
-                      style: TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: onSeeAllTap,
-                      behavior: HitTestBehavior.opaque,
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-                        child: Text(
-                          'See All',
-                          style: TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.accentPink,
-                          ),
+                  GestureDetector(
+                    onTap: onSeeAllTap,
+                    behavior: HitTestBehavior.opaque,
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                      child: Text(
+                        'See All',
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.accentPink,
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
+            ),
+            const SizedBox(height: 10),
 
-              // 4. Trending Looks Carousel
-              SizedBox(
-                height: cardHeight,
+            // 4. Trending Looks Carousel — fills remaining space above navbar
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 0),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
@@ -201,19 +219,22 @@ class HomeScreen extends StatelessWidget {
                   separatorBuilder: (context, index) => const SizedBox(width: 12),
                   itemBuilder: (context, index) {
                     final item = _trendingLooks[index];
-                    return _buildLookCard(
-                      title: item['title']!,
-                      assetPath: item['asset']!,
-                      width: cardWidth,
+                    return Align(
+                      alignment: Alignment.topLeft,
+                      child: SizedBox(
+                        width: cardWidth,
+                        height: actualCardHeight,
+                        child: _buildLookCard(
+                          title: item['title']!,
+                          assetPath: item['asset']!,
+                        ),
+                      ),
                     );
                   },
                 ),
               ),
-
-              // Breathing space above floating bottom navbar
-              const SizedBox(height: 80),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -236,10 +257,11 @@ class HomeScreen extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             // Top Left Icon
             icon,
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
 
             // Title row with arrow
             Row(
@@ -304,10 +326,8 @@ class HomeScreen extends StatelessWidget {
   Widget _buildLookCard({
     required String title,
     required String assetPath,
-    required double width,
   }) {
     return Container(
-      width: width,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
@@ -333,7 +353,7 @@ class HomeScreen extends StatelessWidget {
               left: 0,
               right: 0,
               bottom: 0,
-              height: 55,
+              height: 60,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -347,7 +367,6 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
-            // Single title rendered by Flutter (no baked-in text in image)
             Positioned(
               bottom: 12,
               left: 12,
