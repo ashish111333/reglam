@@ -8,18 +8,21 @@ void main() {
     await tester.pumpWidget(const ReGlamApp());
     await tester.pumpAndSettle();
 
-    // Verify Home screen header text is present
+    // Verify Home screen header text and action cards are present
     expect(find.text('Your Beauty Studio'), findsOneWidget);
+    expect(find.text('Save, scan, and discover makeup looks'), findsOneWidget);
     expect(find.text('Saved Looks'), findsOneWidget);
     expect(find.text('Scan a Look'), findsOneWidget);
+    expect(find.text('Your personal collection'), findsOneWidget);
     expect(find.text('Trending Looks'), findsOneWidget);
-    expect(find.text('Your Personalized Routine'), findsOneWidget);
-    expect(find.text('Get Your Face Blueprint'), findsOneWidget);
+    expect(find.text('See All'), findsOneWidget);
+    expect(find.text('Clean Girl'), findsOneWidget);
 
-    // Verify tapping "Get Your Face Blueprint" navigates to Face Scanner tab
-    await tester.ensureVisible(find.text('Get Your Face Blueprint'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Get Your Face Blueprint'));
+    // Verify navigating to Face Scanner via bottom nav bar
+    final faceScannerNavIcon = find.byWidgetPredicate(
+      (widget) => widget is GestureDetector && widget.child is SizedBox,
+    ).at(1);
+    await tester.tap(faceScannerNavIcon);
     await tester.pumpAndSettle();
     expect(find.text('Take Photo'), findsOneWidget);
     expect(find.text('Choose from Gallery'), findsOneWidget);

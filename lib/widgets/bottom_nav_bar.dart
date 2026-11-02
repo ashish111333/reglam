@@ -25,17 +25,17 @@ class BeautyBottomNavBar extends StatelessWidget {
       top: false,
       bottom: true,
       child: Padding(
-        padding: const EdgeInsets.only(left: 32, right: 32, bottom: 8),
+        padding: const EdgeInsets.only(left: 26, right: 26, bottom: 10),
         child: Container(
-          height: 56,
+          height: 60,
           decoration: BoxDecoration(
             color: AppColors.navBarBg,
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(34),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x0F351B2E),
-                blurRadius: 16,
-                offset: Offset(0, 4),
+                color: Color(0x12351B2E),
+                blurRadius: 20,
+                offset: Offset(0, 6),
                 spreadRadius: 0,
               ),
             ],
@@ -47,21 +47,22 @@ class BeautyBottomNavBar extends StatelessWidget {
                 index: 0,
                 isSvg: true,
                 svgAsset: 'assets/home_icon.svg',
+                iconSize: 22,
               ),
               _buildNavItem(
                 index: 1,
                 iconData: LucideIcons.scanFace,
-                iconSize: 22,
+                iconSize: 24,
               ),
               _buildNavItem(
                 index: 2,
                 iconData: LucideIcons.layoutGrid,
-                iconSize: 20,
+                iconSize: 22,
               ),
               _buildNavItem(
                 index: 3,
                 iconData: LucideIcons.user,
-                iconSize: 20,
+                iconSize: 22,
               ),
             ],
           ),
@@ -75,7 +76,7 @@ class BeautyBottomNavBar extends StatelessWidget {
     IconData? iconData,
     bool isSvg = false,
     String? svgAsset,
-    double iconSize = 20,
+    double iconSize = 22,
   }) {
     final isSelected = selectedIndex == index;
     final iconColor = isSelected ? AppColors.navIconSelected : AppColors.navIconUnselected;
@@ -84,8 +85,8 @@ class BeautyBottomNavBar extends StatelessWidget {
     if (isSvg && svgAsset != null) {
       iconWidget = SvgPicture.asset(
         svgAsset,
-        width: 20,
-        height: 20,
+        width: iconSize,
+        height: iconSize,
         colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
       );
     } else {
@@ -100,14 +101,14 @@ class BeautyBottomNavBar extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => onTabSelected(index),
       child: SizedBox(
-        width: 48,
-        height: 48,
+        width: 52,
+        height: 52,
         child: Center(
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
-            width: isSelected ? 40 : 32,
-            height: isSelected ? 40 : 32,
+            width: isSelected ? 44 : 36,
+            height: isSelected ? 44 : 36,
             decoration: BoxDecoration(
               color: isSelected ? AppColors.navSelectedPill : Colors.transparent,
               shape: BoxShape.circle,

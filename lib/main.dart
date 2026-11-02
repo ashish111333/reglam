@@ -104,7 +104,6 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                 onSavedLooksTap: () => _onTabSelected(2),
                 onSeeAllTap: () => _onTabSelected(2),
                 onProfileTap: () => _onTabSelected(3),
-                onPersonalizedRoutineTap: () => _onTabSelected(1),
               ),
               const FaceScannerScreen(),
               const ExploreScreen(),
