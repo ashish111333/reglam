@@ -27,6 +27,19 @@ void main() {
     expect(find.text('Take Photo'), findsOneWidget);
     expect(find.text('Choose from Gallery'), findsOneWidget);
 
+    // Verify tapping "Take Photo" transitions to showing "Scan" and "Retake" buttons
+    await tester.tap(find.text('Take Photo'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.text('Scan'), findsOneWidget);
+    expect(find.text('Retake'), findsOneWidget);
+
+    // Verify tapping "Retake" resets back to "Take Photo" and "Choose from Gallery"
+    await tester.tap(find.text('Retake'));
+    await tester.pumpAndSettle();
+    expect(find.text('Take Photo'), findsOneWidget);
+    expect(find.text('Choose from Gallery'), findsOneWidget);
+
     // Navigate back to Home via bottom nav bar
     final homeNavIcon = find.byWidgetPredicate(
       (widget) => widget is GestureDetector && widget.child is SizedBox,

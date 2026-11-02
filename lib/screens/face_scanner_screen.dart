@@ -18,6 +18,7 @@ class _FaceScannerScreenState extends State<FaceScannerScreen>
   List<CameraDescription> _cameras = [];
   bool _isCameraInitialized = false;
   bool _isTakingPhoto = false;
+  bool _isScanning = false;
   bool _showShutterFlash = false;
   XFile? _capturedImage;
   final ImagePicker _picker = ImagePicker();
@@ -81,14 +82,6 @@ class _FaceScannerScreenState extends State<FaceScannerScreen>
   }
 
   Future<void> _takePhoto() async {
-    if (_capturedImage != null) {
-      // If already captured, tapping "Retake" resets back to live camera
-      setState(() {
-        _capturedImage = null;
-      });
-      return;
-    }
-
     setState(() {
       _isTakingPhoto = true;
       _showShutterFlash = true;
@@ -117,26 +110,9 @@ class _FaceScannerScreenState extends State<FaceScannerScreen>
         await Future.delayed(const Duration(milliseconds: 300));
         if (mounted) {
           setState(() {
+            _capturedImage = XFile('assets/looks/model_selfie.png');
             _isTakingPhoto = false;
           });
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              backgroundColor: AppColors.accentPink,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              content: const Row(
-                children: [
-                  Icon(LucideIcons.camera, color: Colors.white, size: 20),
-                  SizedBox(width: 12),
-                  Text(
-                    'Selfie captured!',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-                  ),
-                ],
-              ),
-              duration: const Duration(seconds: 2),
-            ),
-          );
         }
       }
     } catch (e) {
@@ -147,6 +123,46 @@ class _FaceScannerScreenState extends State<FaceScannerScreen>
         });
       }
     }
+  }
+
+  void _retakePhoto() {
+    setState(() {
+      _capturedImage = null;
+      _isScanning = false;
+    });
+  }
+
+  void _scanPhoto() {
+    setState(() {
+      _isScanning = true;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: AppColors.accentPink,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        content: const Row(
+          children: [
+            Icon(LucideIcons.scanFace, color: Colors.white, size: 20),
+            SizedBox(width: 12),
+            Text(
+              'Scanning face features & symmetry...',
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) {
+        setState(() {
+          _isScanning = false;
+        });
+      }
+    });
   }
 
   Future<void> _chooseFromGallery() async {
@@ -198,10 +214,15 @@ class _FaceScannerScreenState extends State<FaceScannerScreen>
                       children: [
                         // 1. Live camera preview OR captured photo OR clean model placeholder
                         if (hasCaptured)
-                          Image.file(
-                            File(_capturedImage!.path),
-                            fit: BoxFit.cover,
-                          )
+                          File(_capturedImage!.path).existsSync()
+                              ? Image.file(
+                                  File(_capturedImage!.path),
+                                  fit: BoxFit.cover,
+                                )
+                              : Image.asset(
+                                  'assets/looks/model_selfie.png',
+                                  fit: BoxFit.cover,
+                                )
                         else if (_isCameraInitialized && _cameraController != null)
                           CameraPreview(_cameraController!)
                         else
@@ -232,26 +253,53 @@ class _FaceScannerScreenState extends State<FaceScannerScreen>
               ),
               const SizedBox(height: 16),
 
-              // Action Buttons Row (Take Photo & Choose from Gallery)
+              // Action Buttons Row (Take Photo & Choose from Gallery OR Scan & Retake)
               Row(
                 children: [
-                  Expanded(
-                    child: _buildActionButton(
-                      icon: hasCaptured ? LucideIcons.rotateCcw : LucideIcons.camera,
-                      label: hasCaptured
-                          ? 'Retake Photo'
-                          : (_isTakingPhoto ? 'Capturing...' : 'Take Photo'),
-                      onTap: _isTakingPhoto ? () {} : _takePhoto,
+                  if (hasCaptured) ...[
+                    // Scan Action Button
+                    Expanded(
+                      child: _buildActionButton(
+                        icon: LucideIcons.scanFace,
+                        label: _isScanning ? 'Scanning...' : 'Scan',
+                        onTap: _isScanning ? () {} : _scanPhoto,
+                        backgroundColor: AppColors.accentPink,
+                        textColor: Colors.white,
+                        iconColor: Colors.white,
+                        hasShadow: true,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: _buildActionButton(
-                      icon: LucideIcons.image,
-                      label: 'Choose from Gallery',
-                      onTap: _chooseFromGallery,
+                    const SizedBox(width: 14),
+                    // Retake Action Button
+                    Expanded(
+                      child: _buildActionButton(
+                        icon: LucideIcons.rotateCcw,
+                        label: 'Retake',
+                        onTap: _isScanning ? () {} : _retakePhoto,
+                        backgroundColor: AppColors.buttonBg,
+                        textColor: AppColors.textPrimary,
+                        iconColor: AppColors.textPrimary,
+                      ),
                     ),
-                  ),
+                  ] else ...[
+                    // Take Photo Button
+                    Expanded(
+                      child: _buildActionButton(
+                        icon: LucideIcons.camera,
+                        label: _isTakingPhoto ? 'Capturing...' : 'Take Photo',
+                        onTap: _isTakingPhoto ? () {} : _takePhoto,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    // Choose from Gallery Button
+                    Expanded(
+                      child: _buildActionButton(
+                        icon: LucideIcons.image,
+                        label: 'Choose from Gallery',
+                        onTap: _chooseFromGallery,
+                      ),
+                    ),
+                  ],
                 ],
               ),
 
@@ -268,6 +316,10 @@ class _FaceScannerScreenState extends State<FaceScannerScreen>
     required IconData icon,
     required String label,
     required VoidCallback onTap,
+    Color? backgroundColor,
+    Color? textColor,
+    Color? iconColor,
+    bool hasShadow = false,
   }) {
     return GestureDetector(
       onTap: onTap,
@@ -275,8 +327,17 @@ class _FaceScannerScreenState extends State<FaceScannerScreen>
       child: Container(
         height: 52,
         decoration: BoxDecoration(
-          color: AppColors.buttonBg,
+          color: backgroundColor ?? AppColors.buttonBg,
           borderRadius: BorderRadius.circular(26),
+          boxShadow: hasShadow
+              ? const [
+                  BoxShadow(
+                    color: Color(0x33E0537E),
+                    blurRadius: 14,
+                    offset: Offset(0, 4),
+                  ),
+                ]
+              : null,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -284,7 +345,7 @@ class _FaceScannerScreenState extends State<FaceScannerScreen>
             Icon(
               icon,
               size: 19,
-              color: AppColors.textPrimary,
+              color: iconColor ?? AppColors.textPrimary,
             ),
             const SizedBox(width: 6),
             Flexible(
@@ -292,10 +353,10 @@ class _FaceScannerScreenState extends State<FaceScannerScreen>
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: textColor ?? AppColors.textPrimary,
                 ),
               ),
             ),
