@@ -49,6 +49,10 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>ReGlam uses the camera to scan your face and provide personalized makeup transformations.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>ReGlam needs photo library access to upload makeup reference photos.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
