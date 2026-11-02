@@ -16,7 +16,7 @@ class AppColors {
   static const Color accentPink = Color(0xFFE0537E);
 
   // Soft blush-pink tints for cards, pills and button backgrounds
-  static const Color cardBg = Color(0xFFFDF0F4);
+  static const Color cardBg = Color(0xFFFDE6F0);
   static const Color pillBg = Color(0xFFFBEFF2);
   static const Color pillActiveBg = Color(0xFFE0537E);
   static const Color buttonBg = Color(0xFFFDECEF);

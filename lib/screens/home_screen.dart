@@ -92,7 +92,7 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
 
               // 2. Feature Action Cards (Saved Looks & Scan a Look)
               Padding(
@@ -105,7 +105,7 @@ class HomeScreen extends StatelessWidget {
                         icon: const Icon(
                           LucideIcons.bookmark,
                           color: AppColors.accentPink,
-                          size: 30,
+                          size: 28,
                         ),
                         title: 'Saved Looks',
                         subtitle: 'Your personal collection',
@@ -117,20 +117,20 @@ class HomeScreen extends StatelessWidget {
                     Expanded(
                       child: _buildActionCard(
                         icon: SizedBox(
-                          width: 32,
-                          height: 32,
+                          width: 30,
+                          height: 30,
                           child: Stack(
                             alignment: Alignment.center,
                             children: const [
                               Icon(
                                 LucideIcons.scan,
                                 color: AppColors.accentPink,
-                                size: 30,
+                                size: 28,
                               ),
                               Icon(
                                 LucideIcons.image,
                                 color: AppColors.accentPink,
-                                size: 15,
+                                size: 14,
                               ),
                             ],
                           ),
@@ -143,7 +143,7 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
 
               // 3. Trending Looks Section Header
               Padding(
@@ -179,17 +179,17 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
 
-              // 4. Trending Looks Carousel (Tall full-bleed portrait cards matching reference)
+              // 4. Trending Looks Carousel (Proportionate ~3:4 cards showing hair, face, & shoulders)
               SizedBox(
-                height: 335,
+                height: 205,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
                   itemCount: _trendingLooks.length,
-                  separatorBuilder: (context, index) => const SizedBox(width: 14),
+                  separatorBuilder: (context, index) => const SizedBox(width: 12),
                   itemBuilder: (context, index) {
                     final item = _trendingLooks[index];
                     return _buildLookCard(
@@ -201,7 +201,7 @@ class HomeScreen extends StatelessWidget {
               ),
 
               // Breathing space above floating bottom navbar
-              const SizedBox(height: 90),
+              const SizedBox(height: 80),
             ],
           ),
         ),
@@ -219,11 +219,11 @@ class HomeScreen extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        height: 168,
-        padding: const EdgeInsets.all(18),
+        height: 146,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         decoration: BoxDecoration(
           color: AppColors.cardBg,
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(22),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,8 +244,8 @@ class HomeScreen extends StatelessWidget {
                       child: Text(
                         title,
                         style: const TextStyle(
-                          fontSize: 16.5,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
                           letterSpacing: -0.3,
                         ),
@@ -253,15 +253,15 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Container(
-                      width: 30,
-                      height: 30,
+                      width: 28,
+                      height: 28,
                       decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
                         boxShadow: const [
                           BoxShadow(
-                            color: Color(0x10351B2E),
-                            blurRadius: 5,
+                            color: Color(0x0C351B2E),
+                            blurRadius: 4,
                             offset: Offset(0, 2),
                           ),
                         ],
@@ -269,20 +269,20 @@ class HomeScreen extends StatelessWidget {
                       child: const Center(
                         child: Icon(
                           LucideIcons.chevronRight,
-                          size: 15,
+                          size: 14,
                           color: AppColors.accentPink,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 4),
                 Text(
                   subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w400,
                     color: AppColors.textSecondary,
                     height: 1.25,
@@ -301,32 +301,33 @@ class HomeScreen extends StatelessWidget {
     required String assetPath,
   }) {
     return Container(
-      width: 168,
+      width: 146,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(22),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0C351B2E),
-            blurRadius: 10,
+            blurRadius: 8,
             offset: Offset(0, 4),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(22),
         child: Stack(
           fit: StackFit.expand,
           children: [
             Image.asset(
               assetPath,
               fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
             ),
             // Bottom gradient overlay for clear title legibility
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              height: 75,
+              height: 60,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -341,16 +342,16 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             Positioned(
-              bottom: 16,
-              left: 16,
-              right: 16,
+              bottom: 12,
+              left: 12,
+              right: 12,
               child: Text(
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 15,
+                  fontSize: 13.5,
                   fontWeight: FontWeight.w600,
                   shadows: [
                     Shadow(
