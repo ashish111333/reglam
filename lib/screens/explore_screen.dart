@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../theme/app_theme.dart';
+import '../widgets/bottom_nav_bar.dart';
 
 class ExploreScreen extends StatefulWidget {
   final ValueChanged<String>? onLookSelected;
+  final VoidCallback? onBack;
+  final ValueChanged<int>? onTabSelected;
 
   const ExploreScreen({
     super.key,
     this.onLookSelected,
+    this.onBack,
+    this.onTabSelected,
   });
 
   @override
@@ -57,7 +62,32 @@ class _ExploreScreenState extends State<ExploreScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 16),
+              SizedBox(height: widget.onBack != null ? 8 : 16),
+              if (widget.onBack != null) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: GestureDetector(
+                    onTap: widget.onBack,
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: const BoxDecoration(
+                        color: AppColors.buttonBg,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Center(
+                        child: Icon(
+                          LucideIcons.arrowLeft,
+                          size: 20,
+                          color: AppColors.accentPink,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               // Search Input Field
               Container(
                 height: 52,
@@ -167,6 +197,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
           ),
         ),
       ),
+      bottomNavigationBar: widget.onTabSelected != null
+          ? BeautyBottomNavBar(
+              selectedIndex: 2,
+              onTabSelected: (index) {
+                widget.onBack?.call();
+                widget.onTabSelected?.call(index);
+              },
+            )
+          : null,
     );
   }
 

@@ -48,10 +48,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your Beauty Studio'), findsOneWidget);
 
-    // Verify tapping "Scan a Look" action card opens ScanLookScreen
+    // Verify tapping "Scan a Look" action card opens ScanLookScreen with smooth transition
     await tester.tap(find.text('Scan a Look'));
     await tester.pumpAndSettle();
     expect(find.byType(ScanLookScreen), findsOneWidget);
     expect(find.text('Upload a Photo'), findsOneWidget);
+
+    // Pop back to Home
+    final backBtn = find.byWidgetPredicate(
+      (widget) => widget is GestureDetector && widget.child is Container,
+    ).first;
+    await tester.tap(backBtn);
+    await tester.pumpAndSettle();
+    expect(find.text('Your Beauty Studio'), findsOneWidget);
+
+    // Verify tapping "Saved Looks" action card navigates to ExploreScreen
+    await tester.tap(find.text('Saved Looks'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search makeup looks...'), findsOneWidget);
+
+    // Pop back to Home
+    final exploreBackBtn = find.byWidgetPredicate(
+      (widget) => widget is GestureDetector && widget.child is Container,
+    ).first;
+    await tester.tap(exploreBackBtn);
+    await tester.pumpAndSettle();
+    expect(find.text('Your Beauty Studio'), findsOneWidget);
   });
 }

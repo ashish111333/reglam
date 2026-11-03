@@ -65,67 +65,105 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     );
   }
 
+  void _navigateToSavedLooks() {
+    Navigator.of(context).push(
+      _createSlideRoute(
+        ExploreScreen(
+          onBack: () => Navigator.of(context).pop(),
+          onTabSelected: (index) {
+            setState(() {
+              _currentTabIndex = index;
+            });
+          },
+        ),
+      ),
+    );
+  }
+
   Route _createSlideRoute(Widget page) {
     return PageRouteBuilder(
       pageBuilder: (context, animation, secondaryAnimation) => page,
+      transitionDuration: const Duration(milliseconds: 300),
+      reverseTransitionDuration: const Duration(milliseconds: 280),
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        const begin = Offset(0.08, 0.0);
-        const end = Offset.zero;
         const curve = Curves.easeOutCubic;
-        final tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
-        final offsetAnimation = animation.drive(tween);
-        final fadeAnimation = animation.drive(
-          Tween(begin: 0.0, end: 1.0).chain(CurveTween(curve: curve)),
-        );
-        return FadeTransition(
-          opacity: fadeAnimation,
+
+        final slideIn = Tween<Offset>(
+          begin: const Offset(1.0, 0.0),
+          end: Offset.zero,
+        ).chain(CurveTween(curve: curve));
+
+        final slideOut = Tween<Offset>(
+          begin: Offset.zero,
+          end: const Offset(-0.25, 0.0),
+        ).chain(CurveTween(curve: curve));
+
+        return SlideTransition(
+          position: secondaryAnimation.drive(slideOut),
           child: SlideTransition(
-            position: offsetAnimation,
+            position: animation.drive(slideIn),
             child: child,
           ),
         );
       },
-      transitionDuration: const Duration(milliseconds: 260),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final secondaryAnim = ModalRoute.of(context)?.secondaryAnimation;
+
+    Widget shellContent = Stack(
+      children: [
+        // Screen body depending on selected tab
+        IndexedStack(
+          index: _currentTabIndex,
+          children: [
+            HomeScreen(
+              onScanLookTap: _navigateToScanLook,
+              onSavedLooksTap: _navigateToSavedLooks,
+              onSeeAllTap: () => _onTabSelected(2),
+              onProfileTap: () => _onTabSelected(3),
+              onFaceScanTap: () => _onTabSelected(1),
+            ),
+            const FaceScannerScreen(),
+            const ExploreScreen(),
+            ProfileScreen(
+              onSavedLooksTap: _navigateToSavedLooks,
+            ),
+          ],
+        ),
+
+        // Reusable Floating Bottom Navigation Bar
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: BeautyBottomNavBar(
+            selectedIndex: _currentTabIndex,
+            onTabSelected: _onTabSelected,
+          ),
+        ),
+      ],
+    );
+
+    if (secondaryAnim != null) {
+      final homeSlideLeft = secondaryAnim.drive(
+        Tween<Offset>(
+          begin: Offset.zero,
+          end: const Offset(-0.25, 0.0),
+        ).chain(CurveTween(curve: Curves.easeOutCubic)),
+      );
+
+      shellContent = SlideTransition(
+        position: homeSlideLeft,
+        child: shellContent,
+      );
+    }
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          // Screen body depending on selected tab
-          IndexedStack(
-            index: _currentTabIndex,
-            children: [
-              HomeScreen(
-                onScanLookTap: _navigateToScanLook,
-                onSavedLooksTap: () => _onTabSelected(2),
-                onSeeAllTap: () => _onTabSelected(2),
-                onProfileTap: () => _onTabSelected(3),
-                onFaceScanTap: () => _onTabSelected(1),
-              ),
-              const FaceScannerScreen(),
-              const ExploreScreen(),
-              ProfileScreen(
-                onSavedLooksTap: () => _onTabSelected(2),
-              ),
-            ],
-          ),
-
-          // Reusable Floating Bottom Navigation Bar
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: BeautyBottomNavBar(
-              selectedIndex: _currentTabIndex,
-              onTabSelected: _onTabSelected,
-            ),
-          ),
-        ],
-      ),
+      body: shellContent,
     );
   }
 }
