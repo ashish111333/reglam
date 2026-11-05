@@ -150,7 +150,3 @@ flutter test
 
 ---
 
-<p align="center">
-  Crafted with care for beauty enthusiasts everywhere. ✨<br/>
-  <strong>ReGlam</strong> — <em>Your Beauty Studio</em>
-</p>
