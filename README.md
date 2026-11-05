@@ -1,4 +1,4 @@
-# ✨ ReGlam — AI Glam Routine & Beauty Studio
+# ReGlam — AI Glam Routine & Beauty Studio
 
 <p align="center">
   <img src="assets/app_screen_designs/Your%20Beauty%20Studio%20Navigation%20Update.png" alt="ReGlam Banner" width="360" />
@@ -13,48 +13,47 @@
   <img src="https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white" alt="Dart" />
   <img src="https://img.shields.io/badge/Platform-iOS%20%7C%20Android-FF6F91" alt="Platform" />
   <img src="https://img.shields.io/badge/UI-Blush%20Pink%20Design%20System-E0537E" alt="UI Theme" />
-  <img src="https://img.shields.io/badge/License-MIT-purple" alt="License" />
 </p>
 
 ---
 
-## 💡 The Core Proposition
+## The Core Proposition
 
-> *"Every face has its own geometry, bone structure, and undertone. Generic tutorials shouldn't dictate your glam."*
+> *"Every face has its own geometry, bone structure, and undertone. Generic tutorials fail because they weren't made for your face."*
 
-Trending makeup tutorials on TikTok, Pinterest, and Instagram rarely look the same when tried at home. A winged eyeliner technique for almond eyes can overpower hooded eyelids; a viral contour placement for oval faces can flatten round or heart-shaped cheeks; and an "it-girl" nude lipstick can look completely washed out on olive or warm skin tones.
+Trending makeup tutorials on TikTok, Pinterest, and Instagram often fail when tried in real life. A winged eyeliner technique for almond eyes can overpower hooded eyelids; a viral contour placement for oval faces can flatten round or heart-shaped cheeks; and an "it-girl" nude lipstick can look completely washed out on olive or warm skin tones.
 
 **ReGlam bridges this gap.** 
 
-ReGlam transforms generic makeup inspiration into a **personalized Glam Blueprint**. By scanning your unique facial architecture and analyzing your undertones, ReGlam provides **custom makeup routines and specific product recommendations** that elevate your natural features instead of masking them.
+ReGlam transforms generic makeup inspiration into a **personalized glam routine for your face**. By scanning your unique facial architecture and analyzing your undertones, ReGlam provides **custom makeup routines and specific product recommendations** that elevate your natural features instead of masking them.
 
 ---
 
-## 🎯 Main Use Cases
+## Main Use Cases
 
-### 1. 🔍 Get Your Personal Face Blueprint
-* **The Problem**: You don’t know your exact eye shape, cheekbone angle, lip proportions, or seasonal undertone (warm, cool, olive, neutral), leading to mismatched shades and unflattering application.
-* **The ReGlam Solution**: Open the in-app Face Scanner to capture a high-definition selfie. ReGlam maps facial symmetry and undertones to build your **custom glam routine**—from the exact contour angles that lift your cheekbones to the eyeliner thickness suited for your eyelid crease.
+### 1. A Glam Routine for Your Face
+* **The Problem**: You don’t know your exact eye shape, cheekbone angle, lip proportions, or seasonal undertone (warm, cool, olive, neutral), which is why generic makeup tutorials fail.
+* **The ReGlam Solution**: Open the in-app Face Scanner to capture a high-definition selfie. ReGlam maps facial symmetry and undertones to build a **glam routine tailored to your face**—from the exact contour angles that lift your cheekbones to the eyeliner thickness suited for your eyelid crease.
 
-### 2. 📸 Scan a Look & Make It Yours
+### 2. Scan a Look & Make It Yours
 * **The Problem**: You find a makeup photo you adore on Pinterest or Instagram, but don't know how to recreate it for your face shape or which products actually work for your complexion.
 * **The ReGlam Solution**: Upload or photograph any makeup inspiration. ReGlam deconstructs the look’s core elements (eyeshadow gradient, blush placement, lip finish) and **re-engineers the technique specifically for your facial contours**, telling you exactly what steps and shades to apply.
 
-### 3. 💄 Intelligent Product Recommendations
+### 3. Intelligent Product Recommendations
 * **The Problem**: Shelves and beauty stores are overwhelming. Buying viral makeup often ends in disappointment due to mismatched undertones or formula types.
 * **The ReGlam Solution**: ReGlam pairs your look steps with **curated product recommendations** (foundations, blushes, contour sticks, lip shades, and highlighters) vetted to match your exact shade code and skin texture needs.
 
-### 4. 🌸 Explore Trending Aesthetics
+### 4. Explore Trending Aesthetics
 * **The Problem**: Beauty trends move fast—from *Clean Girl* to *Latte Makeup*, *Doll Beauty*, and *Soft Glam*.
 * **The ReGlam Solution**: Browse an editorial catalog of curated beauty styles with instant breakdowns, suggested color stories, and step-by-step guides adapted to your personal facial canvas.
 
-### 5. 🔖 Personal Glam Collection (Saved Looks)
+### 5. Personal Glam Collection (Saved Looks)
 * **The Problem**: Losing track of products and steps that worked well for a specific event or everyday look.
 * **The ReGlam Solution**: Keep your tailored looks organized in your personal collection for quick recall before special events, date nights, or morning routines.
 
 ---
 
-## 📱 App Experience & Architecture
+## App Experience & Architecture
 
 ```
 lib/
@@ -74,7 +73,7 @@ lib/
 
 ---
 
-## 🎨 Visual Design System
+## Visual Design System
 
 ReGlam is built around an editorial, soft-luxe aesthetic:
 
@@ -94,7 +93,7 @@ ReGlam is built around an editorial, soft-luxe aesthetic:
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 * **Framework**: [Flutter](https://flutter.dev) (Dart 3.x)
 * **Camera & Hardware**: `camera: ^0.12.2` with front-lens priority & `image_picker: ^1.2.4`
@@ -104,7 +103,7 @@ ReGlam is built around an editorial, soft-luxe aesthetic:
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 * Flutter SDK (`^3.13.5` or higher)
@@ -136,7 +135,7 @@ ReGlam is built around an editorial, soft-luxe aesthetic:
 
 ---
 
-## 🧪 Testing & Code Quality
+## Testing & Code Quality
 
 The project maintains 0 static analysis warnings and comprehensive widget smoke tests:
 
@@ -149,4 +148,3 @@ flutter test
 ```
 
 ---
-
