@@ -51,63 +51,20 @@ class HomeScreen extends StatelessWidget {
           child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
 
-            // 1. Top Header with Title and Profile Avatar
+            // 1. ReGlam Hero Banner
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text(
-                          'Your Beauty Studio',
-                          style: TextStyle(
-                            fontSize: 27,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Save, scan, and discover makeup looks',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: onProfileTap,
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: const BoxDecoration(
-                        color: AppColors.buttonBg,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Center(
-                        child: Icon(
-                          LucideIcons.user,
-                          size: 20,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              child: AspectRatio(
+                aspectRatio: 993 / 397,
+                child: Image.asset(
+                  'assets/images/reglam_hero_banner.png',
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 22),
 
             // 2. Feature Action Cards (Saved Looks & Scan a Look)
             Padding(
@@ -427,7 +384,7 @@ class _ActionCardState extends State<_ActionCard> {
           curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: _isPressed ? const Color(0xFFF9DCE8) : AppColors.cardBg,
+            color: _isPressed ? AppColors.cardCreamPressed : AppColors.cardCreamBg,
             borderRadius: BorderRadius.circular(22),
           ),
           child: Column(

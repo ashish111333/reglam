@@ -8,9 +8,8 @@ void main() {
     await tester.pumpWidget(const ReGlamApp());
     await tester.pumpAndSettle();
 
-    // Verify Home screen header text and action cards are present
-    expect(find.text('Your Beauty Studio'), findsOneWidget);
-    expect(find.text('Save, scan, and discover makeup looks'), findsOneWidget);
+    // Verify Home screen action cards and carousel are present
+    expect(find.byType(Image), findsWidgets);
     expect(find.text('Saved Looks'), findsOneWidget);
     expect(find.text('Scan a Look'), findsOneWidget);
     expect(find.text('Your personal collection'), findsOneWidget);
@@ -46,7 +45,7 @@ void main() {
     ).first;
     await tester.tap(homeNavIcon);
     await tester.pumpAndSettle();
-    expect(find.text('Your Beauty Studio'), findsOneWidget);
+    expect(find.text('Saved Looks'), findsOneWidget);
 
     // Verify tapping "Scan a Look" action card opens ScanLookScreen with smooth transition
     await tester.tap(find.text('Scan a Look'));
@@ -60,7 +59,7 @@ void main() {
     ).first;
     await tester.tap(backBtn);
     await tester.pumpAndSettle();
-    expect(find.text('Your Beauty Studio'), findsOneWidget);
+    expect(find.text('Saved Looks'), findsOneWidget);
 
     // Verify tapping "Saved Looks" action card navigates to ExploreScreen
     await tester.tap(find.text('Saved Looks'));
@@ -73,6 +72,6 @@ void main() {
     ).first;
     await tester.tap(exploreBackBtn);
     await tester.pumpAndSettle();
-    expect(find.text('Your Beauty Studio'), findsOneWidget);
+    expect(find.text('Saved Looks'), findsOneWidget);
   });
 }
