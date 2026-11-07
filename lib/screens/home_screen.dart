@@ -5,7 +5,7 @@ import '../theme/app_theme.dart';
 class HomeScreen extends StatelessWidget {
   final VoidCallback onScanLookTap;
   final VoidCallback onSavedLooksTap;
-  final VoidCallback onSeeAllTap;
+  final VoidCallback? onSeeAllTap;
   final VoidCallback onProfileTap;
   final VoidCallback onFaceScanTap;
 
@@ -13,33 +13,14 @@ class HomeScreen extends StatelessWidget {
     super.key,
     required this.onScanLookTap,
     required this.onSavedLooksTap,
-    required this.onSeeAllTap,
+    this.onSeeAllTap,
     required this.onProfileTap,
     required this.onFaceScanTap,
   });
 
-  static const List<Map<String, String>> _trendingLooks = [
-    {'title': 'Clean Girl', 'asset': 'assets/looks/clean_girl.png'},
-    {'title': 'Doll Makeup', 'asset': 'assets/looks/doll_makeup.png'},
-    {'title': 'Soft Glam', 'asset': 'assets/looks/soft_glam.png'},
-    {'title': 'Latte Makeup', 'asset': 'assets/looks/latte_makeup.png'},
-  ];
-
   @override
   Widget build(BuildContext context) {
     const horizontalPadding = 20.0;
-    final screenWidth = MediaQuery.of(context).size.width;
-
-    // Responsive carousel card width: show ~2.3 cards on screen
-    // Available width = screen - 2*padding - 2*gaps
-    final availableWidth = screenWidth - (2 * horizontalPadding);
-    final cardWidth = ((availableWidth - 24) / 2.35)
-        .clamp(130.0, 180.0)
-        .toDouble();
-    // Tall portrait ratio matching reference (~1:1.85)
-    final cardHeight = cardWidth * 1.85;
-
-    final actualCardHeight = cardHeight.clamp(220.0, 300.0).toDouble();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -156,71 +137,9 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
 
-            // 3. Trending Looks Section Header
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  const Text(
-                    'Trending Looks',
-                    style: TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: onSeeAllTap,
-                    behavior: HitTestBehavior.opaque,
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-                      child: Text(
-                        'See All',
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.accentPink,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-
-            // 4. Trending Looks carousel has a content-sized height; the page
-            // itself scrolls so following sections remain reachable.
-            SizedBox(
-              height: actualCardHeight,
-              child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
-                  itemCount: _trendingLooks.length,
-                  separatorBuilder: (context, index) => const SizedBox(width: 12),
-                  itemBuilder: (context, index) {
-                    final item = _trendingLooks[index];
-                    return Align(
-                      alignment: Alignment.topLeft,
-                      child: SizedBox(
-                        width: cardWidth,
-                        height: actualCardHeight,
-                        child: _buildLookCard(
-                          title: item['title']!,
-                          assetPath: item['asset']!,
-                        ),
-                      ),
-                    );
-                  },
-              ),
-            ),
-            const SizedBox(height: 22),
+            // 3. Personalized Routine
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
               child: const Text(
@@ -309,78 +228,6 @@ class HomeScreen extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       onTap: onTap,
-    );
-  }
-
-  Widget _buildLookCard({
-    required String title,
-    required String assetPath,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0C351B2E),
-            blurRadius: 8,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              assetPath,
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-            ),
-            // Bottom gradient overlay for title legibility
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: 60,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.5),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: 12,
-              left: 12,
-              right: 12,
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                  shadows: [
-                    Shadow(
-                      color: Color(0x66000000),
-                      blurRadius: 4,
-                      offset: Offset(0, 1),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

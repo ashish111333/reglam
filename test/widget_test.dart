@@ -8,14 +8,13 @@ void main() {
     await tester.pumpWidget(const ReGlamApp());
     await tester.pumpAndSettle();
 
-    // Verify Home screen action cards and carousel are present
+    // Verify Home screen action cards and personalized routine are present
     expect(find.byType(Image), findsWidgets);
     expect(find.text('Saved Looks'), findsOneWidget);
     expect(find.text('Scan a Look'), findsOneWidget);
     expect(find.text('Your personal collection'), findsOneWidget);
-    expect(find.text('Trending Looks'), findsOneWidget);
-    expect(find.text('See All'), findsOneWidget);
-    expect(find.text('Clean Girl'), findsOneWidget);
+    expect(find.text('Your Personalized Routine'), findsOneWidget);
+    expect(find.text('Scan My Face'), findsOneWidget);
 
     // Verify navigating to Face Scanner via bottom nav bar
     final faceScannerNavIcon = find.byWidgetPredicate(
