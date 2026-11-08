@@ -78,7 +78,7 @@ class HomeScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
               child: AspectRatio(
-                aspectRatio: 986 / 394,
+                aspectRatio: 988 / 395,
                 child: Image.asset(
                   'assets/images/reglam_hero_banner.png',
                   fit: BoxFit.contain,
