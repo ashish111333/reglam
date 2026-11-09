@@ -27,6 +27,7 @@ class HomeScreen extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
+          key: const PageStorageKey<String>('home_scroll'),
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 112),
           child: Column(

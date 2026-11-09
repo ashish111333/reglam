@@ -44,9 +44,12 @@ class MainNavigationShell extends StatefulWidget {
 
 class _MainNavigationShellState extends State<MainNavigationShell> {
   int _currentTabIndex = 0;
+  int _previousTabIndex = 0;
 
   void _onTabSelected(int index) {
+    if (_currentTabIndex == index) return;
     setState(() {
+      _previousTabIndex = _currentTabIndex;
       _currentTabIndex = index;
     });
   }
@@ -57,9 +60,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         ScanLookScreen(
           onBack: () => Navigator.of(context).pop(),
           onTabSelected: (index) {
-            setState(() {
-              _currentTabIndex = index;
-            });
+            _onTabSelected(index);
           },
         ),
       ),
@@ -72,20 +73,12 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         MyGlamsScreen(
           onBack: () => Navigator.of(context).pop(),
           onExploreTap: (index) {
-            setState(() {
-              _currentTabIndex = index;
-            });
-            Navigator.of(context).pushReplacement(
+            Navigator.of(context).push(
               _createSlideRoute(
                 ExploreScreen(
-                  onBack: () {
-                    setState(() {
-                      _currentTabIndex = 0;
-                    });
-                    Navigator.of(context).pop();
-                  },
+                  onBack: () => Navigator.of(context).pop(),
                   onTabSelected: (tab) {
-                    Navigator.of(context).pop();
+                    Navigator.of(context).popUntil((route) => route.isFirst);
                     _onTabSelected(tab);
                   },
                 ),
@@ -126,29 +119,91 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     );
   }
 
+  Widget _buildCurrentTab(int index) {
+    switch (index) {
+      case 0:
+        return KeyedSubtree(
+          key: const ValueKey<int>(0),
+          child: HomeScreen(
+            onScanLookTap: _navigateToScanLook,
+            onSavedLooksTap: _navigateToSavedLooks,
+            onSeeAllTap: () => _onTabSelected(2),
+            onProfileTap: () => _onTabSelected(3),
+            onFaceScanTap: () => _onTabSelected(1),
+          ),
+        );
+      case 1:
+        return const KeyedSubtree(
+          key: ValueKey<int>(1),
+          child: FaceScannerScreen(),
+        );
+      case 2:
+        return const KeyedSubtree(
+          key: ValueKey<int>(2),
+          child: ExploreScreen(),
+        );
+      case 3:
+        return KeyedSubtree(
+          key: const ValueKey<int>(3),
+          child: ProfileScreen(
+            onSavedLooksTap: _navigateToSavedLooks,
+          ),
+        );
+      default:
+        return const SizedBox.shrink();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final secondaryAnim = ModalRoute.of(context)?.secondaryAnimation;
 
     Widget shellContent = Stack(
       children: [
-        // Screen body depending on selected tab
-        IndexedStack(
-          index: _currentTabIndex,
-          children: [
-            HomeScreen(
-              onScanLookTap: _navigateToScanLook,
-              onSavedLooksTap: _navigateToSavedLooks,
-              onSeeAllTap: () => _onTabSelected(2),
-              onProfileTap: () => _onTabSelected(3),
-              onFaceScanTap: () => _onTabSelected(1),
-            ),
-            const FaceScannerScreen(),
-            const ExploreScreen(),
-            ProfileScreen(
-              onSavedLooksTap: _navigateToSavedLooks,
-            ),
-          ],
+        // Screen body depending on selected tab with smooth sliding transition
+        Positioned.fill(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            reverseDuration: const Duration(milliseconds: 280),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeOutCubic,
+            transitionBuilder: (Widget child, Animation<double> animation) {
+              final isEntering = (child.key as ValueKey<int>).value == _currentTabIndex;
+              final isMovingForward = _currentTabIndex > _previousTabIndex;
+
+              if (isEntering) {
+                final inOffset = Tween<Offset>(
+                  begin: Offset(isMovingForward ? 1.0 : -1.0, 0.0),
+                  end: Offset.zero,
+                ).animate(animation);
+
+                return SlideTransition(
+                  position: inOffset,
+                  child: child,
+                );
+              } else {
+                final outOffset = Tween<Offset>(
+                  begin: Offset.zero,
+                  end: Offset(isMovingForward ? -0.25 : 0.25, 0.0),
+                ).animate(animation);
+
+                return SlideTransition(
+                  position: outOffset,
+                  child: child,
+                );
+              }
+            },
+            layoutBuilder: (Widget? currentChild, List<Widget> previousChildren) {
+              return Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  ...previousChildren,
+                  ?currentChild,
+                ],
+              );
+            },
+            child: _buildCurrentTab(_currentTabIndex),
+          ),
         ),
 
         // Reusable Floating Bottom Navigation Bar

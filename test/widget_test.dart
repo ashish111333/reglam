@@ -84,11 +84,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ExploreScreen), findsOneWidget);
 
-    // Pop back to Home
+    // Pop back from ExploreScreen to MyGlamsScreen
     final exploreBack = find.byWidgetPredicate(
       (widget) => widget is GestureDetector && widget.child is Container,
     ).first;
     await tester.tap(exploreBack);
+    await tester.pumpAndSettle();
+    expect(find.byType(MyGlamsScreen), findsOneWidget);
+
+    // Pop back from MyGlamsScreen to Home
+    final glamsBackBtn2 = find.byWidgetPredicate(
+      (widget) => widget is GestureDetector && widget.child is Container,
+    ).first;
+    await tester.tap(glamsBackBtn2);
     await tester.pumpAndSettle();
     expect(find.text('My Glams'), findsOneWidget);
   });
