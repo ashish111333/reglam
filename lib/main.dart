@@ -7,6 +7,7 @@ import 'screens/face_scanner_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/scan_look_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/my_glams_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -68,12 +69,28 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
   void _navigateToSavedLooks() {
     Navigator.of(context).push(
       _createSlideRoute(
-        ExploreScreen(
+        MyGlamsScreen(
           onBack: () => Navigator.of(context).pop(),
-          onTabSelected: (index) {
+          onExploreTap: (index) {
             setState(() {
               _currentTabIndex = index;
             });
+            Navigator.of(context).pushReplacement(
+              _createSlideRoute(
+                ExploreScreen(
+                  onBack: () {
+                    setState(() {
+                      _currentTabIndex = 0;
+                    });
+                    Navigator.of(context).pop();
+                  },
+                  onTabSelected: (tab) {
+                    Navigator.of(context).pop();
+                    _onTabSelected(tab);
+                  },
+                ),
+              ),
+            );
           },
         ),
       ),

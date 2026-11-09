@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reglam/main.dart';
 import 'package:reglam/screens/scan_look_screen.dart';
+import 'package:reglam/screens/my_glams_screen.dart';
+import 'package:reglam/screens/explore_screen.dart';
 
 void main() {
   testWidgets('ReGlam initial UI smoke test and navigation verification', (WidgetTester tester) async {
@@ -60,16 +62,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('My Glams'), findsOneWidget);
 
-    // Verify tapping "My Glams" action card navigates to ExploreScreen
+    // Verify tapping "My Glams" action card navigates to MyGlamsScreen (empty state by default)
     await tester.tap(find.text('My Glams'));
     await tester.pumpAndSettle();
-    expect(find.text('Search makeup looks...'), findsOneWidget);
+    expect(find.byType(MyGlamsScreen), findsOneWidget);
+    expect(find.text('No glams yet'), findsOneWidget);
+    expect(find.text('Explore Makeup Looks'), findsOneWidget);
 
     // Pop back to Home
-    final exploreBackBtn = find.byWidgetPredicate(
+    final glamsBackBtn = find.byWidgetPredicate(
       (widget) => widget is GestureDetector && widget.child is Container,
     ).first;
-    await tester.tap(exploreBackBtn);
+    await tester.tap(glamsBackBtn);
+    await tester.pumpAndSettle();
+    expect(find.text('My Glams'), findsOneWidget);
+
+    // Verify tapping "Explore Makeup Looks" inside MyGlamsScreen transitions forward to ExploreScreen
+    await tester.tap(find.text('My Glams'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Explore Makeup Looks'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExploreScreen), findsOneWidget);
+
+    // Pop back to Home
+    final exploreBack = find.byWidgetPredicate(
+      (widget) => widget is GestureDetector && widget.child is Container,
+    ).first;
+    await tester.tap(exploreBack);
     await tester.pumpAndSettle();
     expect(find.text('My Glams'), findsOneWidget);
   });
