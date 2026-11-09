@@ -63,7 +63,7 @@ class _MyGlamsScreenState extends State<MyGlamsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        bottom: false,
+        bottom: true,
         child: Column(
           children: [
             const SizedBox(height: 8),
@@ -93,44 +93,22 @@ class _MyGlamsScreenState extends State<MyGlamsScreen> {
                     ),
                   ),
                   const SizedBox(width: 14),
-                  Row(
-                    children: [
-                      const Text(
-                        'My Glams',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                      if (_savedGlams.isNotEmpty) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: AppColors.accentPink,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            '${_savedGlams.length}',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
+                  const Text(
+                    'My Glams',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 14),
 
             // Filter Tabs (only shown when user has saved glams)
             if (_savedGlams.isNotEmpty) ...[
+              const SizedBox(height: 14),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -194,74 +172,104 @@ class _MyGlamsScreenState extends State<MyGlamsScreen> {
   }
 
   Widget _buildEmptyState() {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 28),
-        physics: const BouncingScrollPhysics(),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Center Illustration (User Polaroid Glam Artwork)
-            Image.asset(
-              'assets/images/empty_glams_look.png',
-              width: 270,
-              fit: BoxFit.contain,
-            ),
-            const SizedBox(height: 20),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        // In the reference, illustration occupies ~88-92% of screen width
+        final illustrationWidth = (screenWidth * 0.90).clamp(280.0, 420.0);
+        // Responsive downward shift of the entire content group by ~160-200 logical pixels
+        // to create a visually balanced layout with the CTA sitting closer to the vertical middle.
+        final topSpacing = (constraints.maxHeight * 0.22).clamp(120.0, 200.0);
 
-            const Text(
-              'No glams yet',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-                letterSpacing: -0.4,
-              ),
-            ),
-            const SizedBox(height: 10),
-            const Text(
-              'Try a look from Explore or scan any makeup photo to save it here with a routine and products.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13.5,
-                color: AppColors.textSecondary,
-                height: 1.45,
-              ),
-            ),
-            const SizedBox(height: 28),
+        return SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.only(bottom: 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SizedBox(height: topSpacing),
 
-            // Primary Explore Pill CTA
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () {
-                  widget.onExploreTap?.call(2); // Navigate to Explore tab
-                },
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.accentPink,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
+              // Center Illustration (Supplied Polaroid Makeup Artwork)
+              Center(
+                child: SizedBox(
+                  width: illustrationWidth,
+                  child: Image.asset(
+                    'assets/images/empty_glams_look.png',
+                    fit: BoxFit.contain,
                   ),
-                  elevation: 2,
-                ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Explore Makeup Looks',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                    ),
-                    SizedBox(width: 8),
-                    Icon(LucideIcons.arrowRight, size: 16),
-                  ],
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
+              const SizedBox(height: 18),
+
+              // Title
+              const Text(
+                'No glams yet',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                  letterSpacing: -0.4,
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Description
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 36),
+                child: const Text(
+                  'Try a look from Explore or scan any makeup photo to save it here with a routine and products.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    color: AppColors.textSecondary,
+                    height: 1.45,
+                    letterSpacing: -0.1,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 32),
+
+              // Primary Explore Pill CTA
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () {
+                      widget.onExploreTap?.call(2); // Navigate to Explore tab
+                    },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.accentPink,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 17),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      elevation: 0,
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Explore Makeup Looks',
+                          style: TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                        SizedBox(width: 8),
+                        Icon(LucideIcons.arrowRight, size: 17),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
