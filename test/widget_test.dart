@@ -10,9 +10,9 @@ void main() {
 
     // Verify Home screen action cards and personalized routine are present
     expect(find.byType(Image), findsWidgets);
-    expect(find.text('Saved Looks'), findsOneWidget);
+    expect(find.text('My Glams'), findsOneWidget);
     expect(find.text('Scan a Look'), findsOneWidget);
-    expect(find.text('Your personal collection'), findsOneWidget);
+    expect(find.text('Saved makeup looks and routines'), findsOneWidget);
     expect(find.text('Your Personalized Routine'), findsOneWidget);
     expect(find.text('Scan My Face'), findsOneWidget);
 
@@ -44,7 +44,7 @@ void main() {
     ).first;
     await tester.tap(homeNavIcon);
     await tester.pumpAndSettle();
-    expect(find.text('Saved Looks'), findsOneWidget);
+    expect(find.text('My Glams'), findsOneWidget);
 
     // Verify tapping "Scan a Look" action card opens ScanLookScreen with smooth transition
     await tester.tap(find.text('Scan a Look'));
@@ -58,10 +58,10 @@ void main() {
     ).first;
     await tester.tap(backBtn);
     await tester.pumpAndSettle();
-    expect(find.text('Saved Looks'), findsOneWidget);
+    expect(find.text('My Glams'), findsOneWidget);
 
-    // Verify tapping "Saved Looks" action card navigates to ExploreScreen
-    await tester.tap(find.text('Saved Looks'));
+    // Verify tapping "My Glams" action card navigates to ExploreScreen
+    await tester.tap(find.text('My Glams'));
     await tester.pumpAndSettle();
     expect(find.text('Search makeup looks...'), findsOneWidget);
 
@@ -71,6 +71,6 @@ void main() {
     ).first;
     await tester.tap(exploreBackBtn);
     await tester.pumpAndSettle();
-    expect(find.text('Saved Looks'), findsOneWidget);
+    expect(find.text('My Glams'), findsOneWidget);
   });
 }
