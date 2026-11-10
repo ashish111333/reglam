@@ -161,36 +161,36 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildHeroBanner() {
     return AspectRatio(
-      aspectRatio: 350 / 148,
+      aspectRatio: 350 / 154,
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(22),
           gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: Alignment(-0.8, -1.0),
+            end: Alignment(0.8, 1.0),
             colors: [
-              Color(0xFFFFF7EF),
-              Color(0xFFFDECDD),
-              Color(0xFFFCE1CE),
+              Color(0xFFFFF8F2),
+              Color(0xFFFDEBDC),
+              Color(0xFFFCDFCB),
             ],
-            stops: [0.0, 0.5, 1.0],
+            stops: [0.0, 0.55, 1.0],
           ),
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
           children: [
-            // Soft ambient radial glow in the background
+            // Soft ambient radial highlight in upper center
             Positioned(
-              left: -20,
-              top: -30,
+              left: -10,
+              top: -40,
               child: Container(
-                width: 240,
-                height: 180,
-                decoration: BoxDecoration(
+                width: 250,
+                height: 170,
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      Color(0x8CFFFFFF),
+                      Color(0x99FFFFFF),
                       Color(0x00FFFFFF),
                     ],
                   ),
@@ -203,12 +203,7 @@ class HomeScreen extends StatelessWidget {
                 // Left: Readable, prominent text area
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(
-                      left: 18,
-                      top: 18,
-                      bottom: 18,
-                      right: 6,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(18, 16, 8, 16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -224,39 +219,39 @@ class HomeScreen extends StatelessWidget {
                               const Text(
                                 'Get',
                                 style: TextStyle(
-                                  fontSize: 18.5,
+                                  fontSize: 20,
                                   fontWeight: FontWeight.w800,
-                                  color: Color(0xFF261120),
+                                  color: Color(0xFF240E1B),
                                   letterSpacing: -0.4,
                                 ),
                               ),
-                              const SizedBox(width: 6.5),
+                              const SizedBox(width: 7),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 10.5,
-                                  vertical: 4.2,
+                                  horizontal: 11,
+                                  vertical: 4.5,
                                 ),
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
                                     colors: [
-                                      Color(0xFFE8356E),
-                                      Color(0xFFD62058),
+                                      Color(0xFFE82865),
+                                      Color(0xFFD61852),
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(20),
-                                  boxShadow: [
+                                  boxShadow: const [
                                     BoxShadow(
-                                      color: Color(0x38D62058),
+                                      color: Color(0x33D61852),
                                       blurRadius: 8,
-                                      offset: const Offset(0, 2),
+                                      offset: Offset(0, 2.5),
                                     ),
                                   ],
                                 ),
                                 child: const Text(
                                   'Your Glam Routine.',
                                   style: TextStyle(
-                                    fontSize: 15.0,
-                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w800,
                                     color: Colors.white,
                                     letterSpacing: -0.2,
                                   ),
@@ -266,14 +261,14 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 11),
-                        // Supporting copy: 3 readable lines
+                        // Supporting copy: 2 comfortable lines with high contrast
                         const Text(
-                          'See the makeup look, try it on,\nand get your personalized\nroutine.',
+                          'See the makeup look, try it on,\nand get your personalized routine.',
                           style: TextStyle(
-                            fontSize: 13.0,
+                            fontSize: 13.5,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF5A3546),
-                            height: 1.30,
+                            color: Color(0xFF4A2536),
+                            height: 1.34,
                             letterSpacing: -0.2,
                           ),
                         ),
@@ -282,15 +277,15 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
 
-                // Right: High-resolution cosmetics asset
+                // Right: Neatly proportioned cosmetics
                 Padding(
                   padding: const EdgeInsets.only(
                     top: 10,
                     bottom: 8,
-                    right: 12,
+                    right: 14,
                   ),
                   child: SizedBox(
-                    width: 98,
+                    width: 78,
                     child: Image.asset(
                       'assets/images/banner_cosmetics.png',
                       fit: BoxFit.contain,
