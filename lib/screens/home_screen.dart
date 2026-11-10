@@ -213,11 +213,11 @@ class HomeScreen extends StatelessWidget {
                               vertical: 4.5,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE06A86),
+                              color: const Color(0xFFF25484),
                               borderRadius: BorderRadius.circular(20),
                               boxShadow: const [
                                 BoxShadow(
-                                  color: Color(0x33E06A86),
+                                  color: Color(0x38F25484),
                                   blurRadius: 8,
                                   offset: Offset(0, 2.5),
                                 ),
