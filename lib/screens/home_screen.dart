@@ -9,6 +9,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback? onSeeAllTap;
   final VoidCallback onProfileTap;
   final VoidCallback onFaceScanTap;
+  final VoidCallback? onBannerTap;
 
   const HomeScreen({
     super.key,
@@ -17,6 +18,7 @@ class HomeScreen extends StatelessWidget {
     this.onSeeAllTap,
     required this.onProfileTap,
     required this.onFaceScanTap,
+    this.onBannerTap,
   });
 
   @override
@@ -163,119 +165,119 @@ class HomeScreen extends StatelessWidget {
   Widget _buildHeroBanner() {
     return AspectRatio(
       aspectRatio: 350 / 154,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFF8E9D9), // warm cream / gentle warm beige
-              Color(0xFFFBE9DC), // pale peach
-              Color(0xFFF4DDCA), // soft warm beige
-            ],
-            stops: [0.0, 0.52, 1.0],
-          ),
-        ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(24),
         clipBehavior: Clip.antiAlias,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Left: Readable, prominent text area
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(18, 16, 8, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Headline: "Get" + Refined "Your Glam Routine." capsule
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          const Text(
-                            'Get',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF240E1B),
-                              letterSpacing: -0.4,
+        child: InkWell(
+          onTap: onBannerTap ?? onFaceScanTap,
+          borderRadius: BorderRadius.circular(24),
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFFFFF4EE),
+                  Color(0xFFFBEFE9),
+                ],
+              ),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Left: Readable, prominent text area (>60% card width)
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Headline: "Get" + Refined "Your Glam Routine." capsule
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            const Text(
+                              'Get',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF240E1B),
+                                letterSpacing: -0.4,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 7),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 11,
-                              vertical: 4.5,
-                            ),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [
-                                  Color(0xFFE82865),
-                                  Color(0xFFD61852),
+                            const SizedBox(width: 7),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 11,
+                                vertical: 4.5,
+                              ),
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFFE82865),
+                                    Color(0xFFD61852),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(20),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x33D61852),
+                                    blurRadius: 8,
+                                    offset: Offset(0, 2.5),
+                                  ),
                                 ],
                               ),
-                              borderRadius: BorderRadius.circular(20),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x33D61852),
-                                  blurRadius: 8,
-                                  offset: Offset(0, 2.5),
+                              child: const Text(
+                                'Your Glam Routine.',
+                                style: TextStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                  letterSpacing: -0.2,
                                 ),
-                              ],
-                            ),
-                            child: const Text(
-                              'Your Glam Routine.',
-                              style: TextStyle(
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                                letterSpacing: -0.2,
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 11),
-                    // Supporting copy: 2 comfortable lines with high contrast (Nunito Sans Medium)
-                    Text(
-                      'See the makeup look, try it on,\nand get your personalized routine.',
-                      style: GoogleFonts.nunitoSans(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w500,
-                        color: const Color(0xFF4A2536),
-                        height: 1.34,
-                        letterSpacing: -0.1,
+                      const SizedBox(height: 10),
+                      // Supporting copy: High contrast, updated copy & sizing
+                      Text(
+                        'Mapped to your facial geometry. Tap to preview.',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.nunitoSans(
+                          fontSize: 14.0,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF3D2633),
+                          height: 1.35,
+                          letterSpacing: -0.1,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ),
+                const SizedBox(width: 10),
 
-            // Right: Neatly proportioned cosmetics
-            Padding(
-              padding: const EdgeInsets.only(
-                top: 10,
-                bottom: 8,
-                right: 14,
-              ),
-              child: SizedBox(
-                width: 78,
-                child: Image.asset(
-                  'assets/images/banner_cosmetics.png',
-                  fit: BoxFit.contain,
-                  alignment: Alignment.centerRight,
-                  filterQuality: FilterQuality.high,
+                // Right: Constrained 3D cosmetic asset (width: 88 dp within 85-95 dp range)
+                SizedBox(
+                  width: 88,
+                  child: Image.asset(
+                    'assets/images/banner_cosmetics.png',
+                    fit: BoxFit.contain,
+                    alignment: Alignment.centerRight,
+                    filterQuality: FilterQuality.high,
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
