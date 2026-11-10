@@ -53,6 +53,12 @@ class _FaceScannerScreenState extends State<FaceScannerScreen>
 
   Future<void> _initializeCamera() async {
     try {
+      // Avoid initializing hardware camera on iOS Simulator where camera_avfoundation crashes
+      if (Platform.isIOS && Platform.resolvedExecutable.contains('CoreSimulator')) {
+        debugPrint('iOS Simulator detected: skipping hardware camera initialization.');
+        return;
+      }
+
       _cameras = await availableCameras();
       if (_cameras.isEmpty) return;
 
