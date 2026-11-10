@@ -10,6 +10,7 @@
 .svn/
 migrate_working_dir/
 Thumbs.db
+assets/Screenshot_*.png
 
 # IntelliJ IDEA / Android Studio
 .idea/

@@ -130,7 +130,6 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             onSeeAllTap: () => _onTabSelected(2),
             onProfileTap: () => _onTabSelected(3),
             onFaceScanTap: () => _onTabSelected(1),
-            onBannerTap: () => _onTabSelected(1),
           ),
         );
       case 1:
