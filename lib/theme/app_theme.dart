@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
-  // Blush-pink almost-white canvas background
-  static const Color background = Color(0xFFFFF6F8);
+  // Delicate Orchid canvas background
+  static const Color delicateOrchid = Color(0xFFF3E8F2);
+  static const Color background = delicateOrchid;
   static const Color surface = Color(0xFFFFFFFF);
 
   // Dark plum primary typography

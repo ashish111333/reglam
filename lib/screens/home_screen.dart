@@ -24,7 +24,7 @@ class HomeScreen extends StatelessWidget {
     const horizontalPadding = 20.0;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
