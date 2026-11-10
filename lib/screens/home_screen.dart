@@ -161,87 +161,148 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildHeroBanner() {
     return AspectRatio(
-      aspectRatio: 1803 / 720,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final scale = constraints.maxWidth / 350.0;
-          final headlineFontSize = 14.2 * scale;
-          final subtitleFontSize = 11.4 * scale;
-
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.asset(
-                'assets/images/reglam_hero_banner_art.png',
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-              ),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: 14.5 * scale,
-                  top: 19.5 * scale,
-                  right: constraints.maxWidth * 0.28,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Get',
-                            style: TextStyle(
-                              fontSize: headlineFontSize,
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF1E0701),
-                              letterSpacing: -0.3,
-                            ),
-                          ),
-                          SizedBox(width: 4.5 * scale),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 9.0 * scale,
-                              vertical: 3.0 * scale,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE01A58),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              'Your Glam Routine.',
-                              style: TextStyle(
-                                fontSize: headlineFontSize,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                                letterSpacing: -0.2,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 7.5 * scale),
-                    Text(
-                      'See the makeup look, try it on,\nand get your personalized\nroutine.',
-                      style: TextStyle(
-                        fontSize: subtitleFontSize,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF550E23),
-                        height: 1.25,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+      aspectRatio: 350 / 148,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFFFFF7EF),
+              Color(0xFFFDECDD),
+              Color(0xFFFCE1CE),
             ],
-          );
-        },
+            stops: [0.0, 0.5, 1.0],
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            // Soft ambient radial glow in the background
+            Positioned(
+              left: -20,
+              top: -30,
+              child: Container(
+                width: 240,
+                height: 180,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      Color(0x8CFFFFFF),
+                      Color(0x00FFFFFF),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Left: Readable, prominent text area
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      left: 18,
+                      top: 18,
+                      bottom: 18,
+                      right: 6,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // Headline: "Get" + Refined "Your Glam Routine." capsule
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              const Text(
+                                'Get',
+                                style: TextStyle(
+                                  fontSize: 18.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF261120),
+                                  letterSpacing: -0.4,
+                                ),
+                              ),
+                              const SizedBox(width: 6.5),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10.5,
+                                  vertical: 4.2,
+                                ),
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      Color(0xFFE8356E),
+                                      Color(0xFFD62058),
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(20),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Color(0x38D62058),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: const Text(
+                                  'Your Glam Routine.',
+                                  style: TextStyle(
+                                    fontSize: 15.0,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                    letterSpacing: -0.2,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 11),
+                        // Supporting copy: 3 readable lines
+                        const Text(
+                          'See the makeup look, try it on,\nand get your personalized\nroutine.',
+                          style: TextStyle(
+                            fontSize: 13.0,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF5A3546),
+                            height: 1.30,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Right: High-resolution cosmetics asset
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: 10,
+                    bottom: 8,
+                    right: 12,
+                  ),
+                  child: SizedBox(
+                    width: 98,
+                    child: Image.asset(
+                      'assets/images/banner_cosmetics.png',
+                      fit: BoxFit.contain,
+                      alignment: Alignment.centerRight,
+                      filterQuality: FilterQuality.high,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
