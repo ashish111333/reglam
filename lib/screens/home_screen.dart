@@ -78,13 +78,7 @@ class HomeScreen extends StatelessWidget {
             // 1. ReGlam Hero Banner
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
-              child: AspectRatio(
-                aspectRatio: 988 / 395,
-                child: Image.asset(
-                  'assets/images/reglam_hero_banner.png',
-                  fit: BoxFit.contain,
-                ),
-              ),
+              child: _buildHeroBanner(),
             ),
             const SizedBox(height: 22),
 
@@ -161,6 +155,93 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
       ),
+      ),
+    );
+  }
+
+  Widget _buildHeroBanner() {
+    return AspectRatio(
+      aspectRatio: 1803 / 720,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final scale = constraints.maxWidth / 350.0;
+          final headlineFontSize = 14.2 * scale;
+          final subtitleFontSize = 11.4 * scale;
+
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                'assets/images/reglam_hero_banner_art.png',
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+              Padding(
+                padding: EdgeInsets.only(
+                  left: 14.5 * scale,
+                  top: 19.5 * scale,
+                  right: constraints.maxWidth * 0.28,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Get',
+                            style: TextStyle(
+                              fontSize: headlineFontSize,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF1E0701),
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          SizedBox(width: 4.5 * scale),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 9.0 * scale,
+                              vertical: 3.0 * scale,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE01A58),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              'Your Glam Routine.',
+                              style: TextStyle(
+                                fontSize: headlineFontSize,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 7.5 * scale),
+                    Text(
+                      'See the makeup look, try it on,\nand get your personalized\nroutine.',
+                      style: TextStyle(
+                        fontSize: subtitleFontSize,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF550E23),
+                        height: 1.25,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
