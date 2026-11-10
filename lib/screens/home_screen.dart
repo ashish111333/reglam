@@ -385,26 +385,6 @@ class _ActionCardState extends State<_ActionCard> {
           decoration: BoxDecoration(
             color: _isPressed ? AppColors.cardCreamPressed : AppColors.cardCreamBg,
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: const Color(0x70FFFFFF),
-              width: 1.0,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: _isPressed
-                    ? const Color(0x0A351B2E)
-                    : const Color(0x14351B2E),
-                blurRadius: _isPressed ? 5 : 14,
-                offset: _isPressed ? const Offset(0, 2) : const Offset(0, 6),
-              ),
-              BoxShadow(
-                color: _isPressed
-                    ? const Color(0x04351B2E)
-                    : const Color(0x08351B2E),
-                blurRadius: _isPressed ? 2 : 4,
-                offset: _isPressed ? const Offset(0, 1) : const Offset(0, 2),
-              ),
-            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
