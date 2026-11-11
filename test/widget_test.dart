@@ -10,13 +10,11 @@ void main() {
     await tester.pumpWidget(const ReGlamApp());
     await tester.pumpAndSettle();
 
-    // Verify Home screen action cards and personalized routine are present
+    // Verify Home screen action cards are present
     expect(find.byType(Image), findsWidgets);
     expect(find.text('My Glams'), findsOneWidget);
     expect(find.text('Scan a Look'), findsOneWidget);
     expect(find.text('Saved makeup looks and routines'), findsOneWidget);
-    expect(find.text('Your Personalized Routine'), findsOneWidget);
-    expect(find.text('Scan My Face'), findsOneWidget);
 
     // Verify navigating to Face Scanner via bottom nav bar
     final faceScannerNavIcon = find.byWidgetPredicate(

@@ -8,7 +8,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onSavedLooksTap;
   final VoidCallback? onSeeAllTap;
   final VoidCallback onProfileTap;
-  final VoidCallback onFaceScanTap;
+  final VoidCallback? onFaceScanTap;
 
   const HomeScreen({
     super.key,
@@ -16,7 +16,7 @@ class HomeScreen extends StatelessWidget {
     required this.onSavedLooksTap,
     this.onSeeAllTap,
     required this.onProfileTap,
-    required this.onFaceScanTap,
+    this.onFaceScanTap,
   });
 
   @override
@@ -132,26 +132,6 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
-
-            // 3. Personalized Routine
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
-              child: const Text(
-                'Your Personalized Routine',
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                  letterSpacing: -0.3,
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
-              child: _buildRoutineCard(),
             ),
           ],
         ),
@@ -272,59 +252,6 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildRoutineCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(LucideIcons.sparkles, color: AppColors.accentPink, size: 21),
-          ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('Get Your Face Blueprint', style: TextStyle(
-                  fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary,
-                )),
-                SizedBox(height: 3),
-                Text('Scan your face to get started with a routine.', maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.25),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          FilledButton(
-            onPressed: onFaceScanTap,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.accentPink,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            ),
-            child: const Text('Scan My Face', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-          ),
-        ],
       ),
     );
   }
