@@ -97,3 +97,8 @@ key.properties
 *.js_
 *.js.deps
 *.js.map
+
+# Limrun & local simulator bundles
+*.tar.gz
+Runner.app.tar.gz
+
