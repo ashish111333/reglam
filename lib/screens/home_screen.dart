@@ -95,10 +95,9 @@ class HomeScreen extends StatelessWidget {
                         icon: const Icon(
                           LucideIcons.bookmark,
                           color: AppColors.accentPink,
-                          size: 28,
+                          size: 32,
                         ),
                         title: 'My Glams',
-                        subtitle: 'Saved makeup looks and routines',
                         onTap: onSavedLooksTap,
                       ),
                     ),
@@ -106,26 +105,25 @@ class HomeScreen extends StatelessWidget {
                     Expanded(
                       child: _buildActionCard(
                         icon: SizedBox(
-                          width: 30,
-                          height: 30,
+                          width: 34,
+                          height: 34,
                           child: Stack(
                             alignment: Alignment.center,
                             children: const [
                               Icon(
                                 LucideIcons.scan,
                                 color: AppColors.accentPink,
-                                size: 28,
+                                size: 32,
                               ),
                               Icon(
                                 LucideIcons.image,
                                 color: AppColors.accentPink,
-                                size: 14,
+                                size: 16,
                               ),
                             ],
                           ),
                         ),
                         title: 'Scan a Look',
-                        subtitle: 'scan any makeup,try it on your face',
                         onTap: onScanLookTap,
                       ),
                     ),
@@ -259,13 +257,11 @@ class HomeScreen extends StatelessWidget {
   Widget _buildActionCard({
     required Widget icon,
     required String title,
-    required String subtitle,
     required VoidCallback onTap,
   }) {
     return _ActionCard(
       icon: icon,
       title: title,
-      subtitle: subtitle,
       onTap: onTap,
     );
   }
@@ -274,13 +270,11 @@ class HomeScreen extends StatelessWidget {
 class _ActionCard extends StatefulWidget {
   final Widget icon;
   final String title;
-  final String subtitle;
   final VoidCallback onTap;
 
   const _ActionCard({
     required this.icon,
     required this.title,
-    required this.subtitle,
     required this.onTap,
   });
 
@@ -308,7 +302,7 @@ class _ActionCardState extends State<_ActionCard> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 100),
           curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           decoration: BoxDecoration(
             color: _isPressed ? AppColors.cardCreamPressed : AppColors.cardCreamBg,
             borderRadius: BorderRadius.circular(22),
@@ -319,7 +313,7 @@ class _ActionCardState extends State<_ActionCard> {
             children: [
               // Top Left Icon
               widget.icon,
-              const SizedBox(height: 12),
+              const SizedBox(height: 18),
 
               // Title row with arrow
               Row(
@@ -329,24 +323,24 @@ class _ActionCardState extends State<_ActionCard> {
                     child: Text(
                       widget.title,
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 17.5,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
-                        letterSpacing: -0.3,
+                        letterSpacing: -0.35,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                   Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
+                    width: 32,
+                    height: 32,
+                    decoration: const BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
-                      boxShadow: const [
+                      boxShadow: [
                         BoxShadow(
-                          color: Color(0x0C351B2E),
-                          blurRadius: 4,
+                          color: Color(0x10351B2E),
+                          blurRadius: 5,
                           offset: Offset(0, 2),
                         ),
                       ],
@@ -354,26 +348,12 @@ class _ActionCardState extends State<_ActionCard> {
                     child: const Center(
                       child: Icon(
                         LucideIcons.chevronRight,
-                        size: 14,
+                        size: 16,
                         color: AppColors.accentPink,
                       ),
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 4),
-
-              // Subtitle
-              Text(
-                widget.subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF6B5361),
-                  height: 1.25,
-                ),
               ),
             ],
           ),

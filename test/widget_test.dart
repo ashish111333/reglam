@@ -14,7 +14,6 @@ void main() {
     expect(find.byType(Image), findsWidgets);
     expect(find.text('My Glams'), findsOneWidget);
     expect(find.text('Scan a Look'), findsOneWidget);
-    expect(find.text('Saved makeup looks and routines'), findsOneWidget);
 
     // Verify navigating to Face Scanner via bottom nav bar
     final faceScannerNavIcon = find.byWidgetPredicate(
