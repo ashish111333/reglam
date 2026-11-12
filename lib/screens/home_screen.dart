@@ -104,24 +104,11 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(width: 14),
                     Expanded(
                       child: _buildActionCard(
-                        icon: SizedBox(
+                        icon: Image.asset(
+                          'assets/images/ic_scan_makeup.png',
                           width: 34,
                           height: 34,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: const [
-                              Icon(
-                                LucideIcons.scan,
-                                color: AppColors.accentPink,
-                                size: 32,
-                              ),
-                              Icon(
-                                LucideIcons.image,
-                                color: AppColors.accentPink,
-                                size: 16,
-                              ),
-                            ],
-                          ),
+                          filterQuality: FilterQuality.high,
                         ),
                         title: 'Scan a Look',
                         onTap: onScanLookTap,
