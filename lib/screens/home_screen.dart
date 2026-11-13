@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../config/home_card_assets.dart';
 import '../theme/app_theme.dart';
+import '../widgets/home_feature_grid.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final VoidCallback onScanLookTap;
   final VoidCallback onSavedLooksTap;
   final VoidCallback? onSeeAllTap;
@@ -20,6 +24,23 @@ class HomeScreen extends StatelessWidget {
   });
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  bool _didPrecache = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_didPrecache) return;
+    _didPrecache = true;
+    for (final asset in HomeCardAssets.precache) {
+      unawaited(precacheImage(AssetImage(asset), context));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     const horizontalPadding = 20.0;
 
@@ -32,95 +53,74 @@ class HomeScreen extends StatelessWidget {
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 112),
           child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 8),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 8),
 
-            // Top Header: Centered Cursive ReGlam Logo with Profile Avatar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Center(
-                    child: Image.asset(
-                      'assets/images/reglam_logo.png',
-                      height: 42,
-                      fit: BoxFit.contain,
+              // Top Header: Centered Cursive ReGlam Logo with Profile Avatar
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: horizontalPadding,
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Center(
+                      child: Image.asset(
+                        HomeCardAssets.logo,
+                        height: 42,
+                        fit: BoxFit.contain,
+                      ),
                     ),
-                  ),
-                  Positioned(
-                    right: 0,
-                    child: GestureDetector(
-                      onTap: onProfileTap,
-                      behavior: HitTestBehavior.opaque,
-                      child: Container(
-                        width: 38,
-                        height: 38,
-                        decoration: const BoxDecoration(
-                          color: AppColors.buttonBg,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            LucideIcons.user,
-                            size: 18,
-                            color: AppColors.textPrimary,
+                    Positioned(
+                      right: 0,
+                      child: GestureDetector(
+                        onTap: widget.onProfileTap,
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: const BoxDecoration(
+                            color: AppColors.buttonBg,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Center(
+                            child: Icon(
+                              LucideIcons.user,
+                              size: 18,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-
-            // 1. ReGlam Hero Banner
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
-              child: _buildHeroBanner(),
-            ),
-            const SizedBox(height: 22),
-
-            // 2. Feature Action Cards (Saved Looks & Scan a Look)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: horizontalPadding),
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: _buildActionCard(
-                        icon: const Icon(
-                          LucideIcons.bookmark,
-                          color: AppColors.accentPink,
-                          size: 32,
-                        ),
-                        title: 'My Glams',
-                        onTap: onSavedLooksTap,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: _buildActionCard(
-                        icon: Image.asset(
-                          'assets/images/ic_scan_makeup.png',
-                          width: 34,
-                          height: 34,
-                          filterQuality: FilterQuality.high,
-                        ),
-                        title: 'Scan a Look',
-                        onTap: onScanLookTap,
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 10),
+
+              // 1. ReGlam Hero Banner
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: horizontalPadding,
+                ),
+                child: _buildHeroBanner(),
+              ),
+              const SizedBox(height: 20),
+
+              // 2. Feature Action Cards (Saved Looks & Scan a Look)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: horizontalPadding,
+                ),
+                child: HomeFeatureGrid(
+                  onScanLookTap: widget.onScanLookTap,
+                  onSavedLooksTap: widget.onSavedLooksTap,
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -141,6 +141,13 @@ class HomeScreen extends StatelessWidget {
             ],
             stops: [0.0, 0.52, 1.0],
           ),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x10351B2E),
+              blurRadius: 12,
+              offset: Offset(0, 5),
+            ),
+          ],
         ),
         clipBehavior: Clip.antiAlias,
         child: Row(
@@ -220,15 +227,11 @@ class HomeScreen extends StatelessWidget {
 
             // Right: Neatly proportioned cosmetics
             Padding(
-              padding: const EdgeInsets.only(
-                top: 10,
-                bottom: 8,
-                right: 14,
-              ),
+              padding: const EdgeInsets.only(top: 10, bottom: 8, right: 14),
               child: SizedBox(
                 width: 78,
                 child: Image.asset(
-                  'assets/images/banner_cosmetics.png',
+                  HomeCardAssets.heroCosmetics,
                   fit: BoxFit.contain,
                   alignment: Alignment.centerRight,
                   filterQuality: FilterQuality.high,
@@ -236,114 +239,6 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildActionCard({
-    required Widget icon,
-    required String title,
-    required VoidCallback onTap,
-  }) {
-    return _ActionCard(
-      icon: icon,
-      title: title,
-      onTap: onTap,
-    );
-  }
-}
-
-class _ActionCard extends StatefulWidget {
-  final Widget icon;
-  final String title;
-  final VoidCallback onTap;
-
-  const _ActionCard({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
-
-  @override
-  State<_ActionCard> createState() => _ActionCardState();
-}
-
-class _ActionCardState extends State<_ActionCard> {
-  bool _isPressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _isPressed = true),
-      onTapUp: (_) {
-        setState(() => _isPressed = false);
-        widget.onTap();
-      },
-      onTapCancel: () => setState(() => _isPressed = false),
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedScale(
-        scale: _isPressed ? 0.97 : 1.0,
-        duration: const Duration(milliseconds: 100),
-        curve: Curves.easeOutCubic,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 100),
-          curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          decoration: BoxDecoration(
-            color: _isPressed ? AppColors.cardCreamPressed : AppColors.cardCreamBg,
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Top Left Icon
-              widget.icon,
-              const SizedBox(height: 18),
-
-              // Title row with arrow
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      style: const TextStyle(
-                        fontSize: 17.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                        letterSpacing: -0.35,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0x10351B2E),
-                          blurRadius: 5,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        LucideIcons.chevronRight,
-                        size: 16,
-                        color: AppColors.accentPink,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
         ),
       ),
     );
