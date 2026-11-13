@@ -37,7 +37,7 @@ class HomeFeatureGrid extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(child: _ScanLookCard(onTap: onScanLookTap)),
+                  Expanded(child: _CopyLookCard(onTap: onScanLookTap)),
                   const SizedBox(width: gap),
                   Expanded(
                     child: Column(
@@ -64,117 +64,74 @@ class HomeFeatureGrid extends StatelessWidget {
   }
 }
 
-class _ScanLookCard extends StatelessWidget {
+class _CopyLookCard extends StatelessWidget {
   final VoidCallback onTap;
 
-  const _ScanLookCard({required this.onTap});
+  const _CopyLookCard({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return _CardShell(
-      showRim: false,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(22),
           child: Stack(
-            fit: StackFit.expand,
             children: [
-              Image.asset(
-                HomeCardAssets.scanLookPortrait,
-                fit: BoxFit.cover,
-                alignment: const Alignment(0, -0.08),
-                filterQuality: FilterQuality.high,
-              ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: const [0.0, 0.45, 0.78, 1.0],
-                    colors: [
-                      Colors.transparent,
-                      const Color(0x263D1E26),
-                      const Color(0xB37A3E4D),
-                      const Color(0xEBDA7B97),
+              Positioned(
+                left: 15,
+                top: 16,
+                child: Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF7E6EE),
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.65),
+                      width: 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF4A2535).withValues(alpha: 0.05),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
                     ],
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      LucideIcons.copy,
+                      size: 22,
+                      color: Color(0xFFD96B8A),
+                    ),
                   ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 14, 16),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(
-                      LucideIcons.scanFace,
-                      size: 27,
-                      color: Colors.white,
-                    ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Scan a Look',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        letterSpacing: -0.35,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      height: 40,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        gradient: const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0xFFF08CAE), Color(0xFFE0638B)],
-                        ),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.45),
-                          width: 1.2,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(
-                              0xFF7A2040,
-                            ).withValues(alpha: 0.28),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              'Try a Look',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 4),
-                          Icon(
-                            LucideIcons.chevronRight,
-                            size: 15,
-                            color: Colors.white,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+              const Positioned(
+                left: 15,
+                right: 32,
+                bottom: 16,
+                child: Text(
+                  'Copy Look',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+              ),
+              const Positioned(
+                right: 13,
+                bottom: 17,
+                child: Icon(
+                  LucideIcons.chevronRight,
+                  size: 18,
+                  color: Color(0xFFD96B8A),
                 ),
               ),
             ],
@@ -450,9 +407,8 @@ class _PaletteSwatch extends StatelessWidget {
 
 class _CardShell extends StatelessWidget {
   final Widget child;
-  final bool showRim;
 
-  const _CardShell({required this.child, this.showRim = true});
+  const _CardShell({required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -464,12 +420,10 @@ class _CardShell extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [Color(0xFFF7F1EB), Color(0xFFF4ECE4)],
         ),
-        border: showRim
-            ? Border.all(
-                color: const Color(0xFFFFFFFF).withValues(alpha: 0.35),
-                width: 0.6,
-              )
-            : null,
+        border: Border.all(
+          color: const Color(0xFFFFFFFF).withValues(alpha: 0.35),
+          width: 0.6,
+        ),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF4A2535).withValues(alpha: 0.10),
@@ -486,9 +440,9 @@ class _CardShell extends StatelessWidget {
         ],
       ),
       child: Padding(
-        padding: EdgeInsets.all(showRim ? 1 : 0),
+        padding: const EdgeInsets.all(1),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(showRim ? 23 : 24),
+          borderRadius: BorderRadius.circular(23),
           child: DecoratedBox(
             decoration: const BoxDecoration(
               gradient: LinearGradient(

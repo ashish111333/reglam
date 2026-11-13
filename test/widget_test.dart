@@ -13,7 +13,7 @@ void main() {
     // Verify Home screen action cards are present
     expect(find.byType(Image), findsWidgets);
     expect(find.text('My Glams'), findsOneWidget);
-    expect(find.text('Scan a Look'), findsOneWidget);
+    expect(find.text('Copy Look'), findsOneWidget);
 
     // Verify navigating to Face Scanner via bottom nav bar
     final faceScannerNavIcon = find.byWidgetPredicate(
@@ -45,8 +45,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('My Glams'), findsOneWidget);
 
-    // Verify tapping "Scan a Look" action card opens ScanLookScreen with smooth transition
-    await tester.tap(find.text('Scan a Look'));
+    // Verify tapping "Copy Look" action card opens ScanLookScreen with smooth transition
+    await tester.tap(find.text('Copy Look'));
     await tester.pumpAndSettle();
     expect(find.byType(ScanLookScreen), findsOneWidget);
     expect(find.text('Upload a Photo'), findsOneWidget);
