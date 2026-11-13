@@ -220,7 +220,7 @@ class _ProductCheckCard extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 19.5,
+                fontSize: 20,
                 height: 1.08,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
@@ -274,7 +274,7 @@ class _FixMakeupCard extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 19.5,
+                fontSize: 20,
                 height: 1.08,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
@@ -398,7 +398,7 @@ class _MyGlamsCard extends StatelessWidget {
                 child: Text(
                   'My Glams',
                   style: TextStyle(
-                    fontSize: 19.5,
+                    fontSize: 20,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                     letterSpacing: -0.3,
@@ -507,7 +507,7 @@ class _ColorPaletteCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 19.5,
+                fontSize: 20,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
                 letterSpacing: -0.3,
@@ -569,24 +569,24 @@ class _CardShell extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.cardCreamBg, Color(0xFFF5ECE4)],
+          colors: [Color(0xFFF7F1EB), Color(0xFFF4ECE4)],
         ),
         border: showRim
             ? Border.all(
-                color: const Color(0xFFFFFFFF).withValues(alpha: 0.45),
-                width: 0.7,
+                color: const Color(0xFFFFFFFF).withValues(alpha: 0.35),
+                width: 0.6,
               )
             : null,
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF4A2535).withValues(alpha: 0.08),
-            blurRadius: 20,
+            color: const Color(0xFF4A2535).withValues(alpha: 0.09),
+            blurRadius: 22,
             spreadRadius: -2,
             offset: const Offset(0, 8),
           ),
           BoxShadow(
-            color: const Color(0xFF4A2535).withValues(alpha: 0.035),
-            blurRadius: 7,
+            color: const Color(0xFF4A2535).withValues(alpha: 0.04),
+            blurRadius: 8,
             spreadRadius: 0,
             offset: const Offset(0, 2),
           ),
@@ -601,7 +601,7 @@ class _CardShell extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [AppColors.cardCreamBg, Color(0xFFF5ECE4)],
+                colors: [Color(0xFFF7F1EB), Color(0xFFF4ECE4)],
               ),
             ),
             child: child,

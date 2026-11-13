@@ -29,6 +29,13 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _didPrecache = false;
+  final _scrollController = ScrollController(keepScrollOffset: false);
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -45,10 +52,11 @@ class _HomeScreenState extends State<HomeScreen> {
     const horizontalPadding = 20.0;
 
     return Scaffold(
-      backgroundColor: AppColors.softOffWhite,
+      backgroundColor: const Color(0xFFF6F3EF),
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
+          controller: _scrollController,
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 96),
           child: Column(
