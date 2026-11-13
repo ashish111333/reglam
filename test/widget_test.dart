@@ -7,6 +7,13 @@ import 'package:reglam/screens/explore_screen.dart';
 
 void main() {
   testWidgets('ReGlam initial UI smoke test and navigation verification', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(800, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
     await tester.pumpWidget(const ReGlamApp());
     await tester.pumpAndSettle();
 
