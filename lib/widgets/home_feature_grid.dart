@@ -19,14 +19,14 @@ class HomeFeatureGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        const gap = 12.0;
+        const gap = 9.0;
         final columnWidth = (constraints.maxWidth - gap) / 2;
         final compact = MediaQuery.sizeOf(context).height < 900;
-        final smallCardHeight = (columnWidth * (compact ? 0.84 : 0.94))
+        final smallCardHeight = (columnWidth * (compact ? 0.86 : 0.94))
             .clamp(compact ? 126.0 : 138.0, compact ? 170.0 : 184.0)
             .toDouble();
         final tallCardHeight = smallCardHeight * 2 + gap;
-        final bottomCardHeight = (columnWidth * (compact ? 0.65 : 0.72))
+        final bottomCardHeight = (columnWidth * (compact ? 0.67 : 0.72))
             .clamp(compact ? 96.0 : 104.0, compact ? 120.0 : 130.0)
             .toDouble();
 
@@ -44,7 +44,7 @@ class HomeFeatureGrid extends StatelessWidget {
                       children: [
                         const Expanded(child: _ProductCheckCard()),
                         const SizedBox(height: gap),
-                        const Expanded(child: _FixMakeupCard()),
+                        const Expanded(child: _ColorPaletteCard()),
                       ],
                     ),
                   ),
@@ -54,14 +54,8 @@ class HomeFeatureGrid extends StatelessWidget {
             const SizedBox(height: gap),
             SizedBox(
               height: bottomCardHeight,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: _MyGlamsCard(onTap: onSavedLooksTap)),
-                  const SizedBox(width: gap),
-                  const Expanded(child: _ColorPaletteCard()),
-                ],
-              ),
+              width: double.infinity,
+              child: _MyGlamsCard(onTap: onSavedLooksTap),
             ),
           ],
         );
@@ -239,107 +233,6 @@ class _ProductCheckCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _FixMakeupCard extends StatelessWidget {
-  const _FixMakeupCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final imagePath = HomeCardAssets.fixMakeupImage;
-    return _CardShell(
-      child: Stack(
-        children: [
-          Positioned(
-            top: 10,
-            right: 10,
-            width: 98,
-            height: 82,
-            child: imagePath == null
-                ? const _FixMakeupIllustration()
-                : Image.asset(
-                    imagePath,
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.high,
-                  ),
-          ),
-          const Positioned(
-            left: 15,
-            right: 30,
-            bottom: 15,
-            child: Text(
-              'Fix My\nMakeup',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 20,
-                height: 1.08,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-                letterSpacing: -0.3,
-              ),
-            ),
-          ),
-          const Positioned(
-            right: 13,
-            bottom: 16,
-            child: Icon(
-              LucideIcons.chevronRight,
-              size: 18,
-              color: Color(0xFFD96B8A),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FixMakeupIllustration extends StatelessWidget {
-  const _FixMakeupIllustration();
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        Container(
-          width: 76,
-          height: 58,
-          decoration: BoxDecoration(
-            color: const Color(0xFFF8E2DF),
-            borderRadius: BorderRadius.circular(40),
-          ),
-        ),
-        const Icon(
-          Icons.remove_red_eye_outlined,
-          size: 54,
-          color: Color(0xFF9B596E),
-        ),
-        Positioned(
-          right: 9,
-          top: 4,
-          child: Transform.rotate(
-            angle: -0.68,
-            child: const Icon(
-              Icons.brush_rounded,
-              size: 30,
-              color: Color(0xFFB07A78),
-            ),
-          ),
-        ),
-        const Positioned(
-          right: 20,
-          top: 12,
-          child: Icon(
-            LucideIcons.sparkles,
-            size: 15,
-            color: AppColors.accentPink,
-          ),
-        ),
-      ],
     );
   }
 }
@@ -579,13 +472,13 @@ class _CardShell extends StatelessWidget {
             : null,
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF4A2535).withValues(alpha: 0.09),
+            color: const Color(0xFF4A2535).withValues(alpha: 0.10),
             blurRadius: 22,
             spreadRadius: -2,
             offset: const Offset(0, 8),
           ),
           BoxShadow(
-            color: const Color(0xFF4A2535).withValues(alpha: 0.04),
+            color: const Color(0xFF4A2535).withValues(alpha: 0.045),
             blurRadius: 8,
             spreadRadius: 0,
             offset: const Offset(0, 2),

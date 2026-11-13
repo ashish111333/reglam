@@ -10,9 +10,6 @@ class HomeCardAssets {
   static const myGlamsPreview2 = 'assets/looks/soft_glam.png';
   static const myGlamsPreview3 = 'assets/looks/doll_makeup.png';
 
-  /// Supply `assets/images/fix_makeup_image.png` to replace the native art.
-  static const String? fixMakeupImage = null;
-
   /// Supply `assets/images/color_palette_image.png` to replace the swatches.
   static const String? colorPaletteImage = null;
 

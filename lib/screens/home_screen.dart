@@ -29,13 +29,10 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _didPrecache = false;
-  final _scrollController = ScrollController(keepScrollOffset: false);
+  bool _isStretching = false;
+  double _stretchDistance = 0;
 
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
+  double get _stretchScale => (1 + _stretchDistance / 1800).clamp(0.985, 1.025);
 
   @override
   void didChangeDependencies() {
@@ -55,20 +52,15 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: const Color(0xFFF6F3EF),
       body: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          controller: _scrollController,
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 96),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 8),
-
-              // Top Header: Centered Cursive ReGlam Logo with Profile Avatar
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: horizontalPadding,
-                ),
+        child: Column(
+          children: [
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: horizontalPadding,
+              ),
+              child: SizedBox(
+                height: 42,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -104,29 +96,88 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 10),
-
-              // 1. ReGlam Hero Banner
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: horizontalPadding,
+            ),
+            const SizedBox(height: 10),
+            Expanded(
+              child: Padding(
+                // Keep the content above the parent-owned floating nav bar.
+                padding: const EdgeInsets.only(bottom: 104),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onVerticalDragStart: (_) {
+                        setState(() {
+                          _isStretching = true;
+                          _stretchDistance = 0;
+                        });
+                      },
+                      onVerticalDragUpdate: (details) {
+                        setState(() {
+                          _stretchDistance += details.delta.dy;
+                        });
+                      },
+                      onVerticalDragEnd: (_) {
+                        setState(() {
+                          _isStretching = false;
+                          _stretchDistance = 0;
+                        });
+                      },
+                      onVerticalDragCancel: () {
+                        setState(() {
+                          _isStretching = false;
+                          _stretchDistance = 0;
+                        });
+                      },
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.topCenter,
+                          child: AnimatedContainer(
+                            width: constraints.maxWidth,
+                            // Follow the finger directly while dragging, then
+                            // ease back gently when the gesture ends.
+                            duration: Duration(
+                              milliseconds: _isStretching ? 0 : 420,
+                            ),
+                            curve: Curves.easeOutCubic,
+                            transform: Matrix4.diagonal3Values(
+                              1,
+                              _stretchScale,
+                              1,
+                            ),
+                            transformAlignment: Alignment.topCenter,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: horizontalPadding,
+                                  ),
+                                  child: _buildHeroBanner(),
+                                ),
+                                const SizedBox(height: 20),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: horizontalPadding,
+                                  ),
+                                  child: HomeFeatureGrid(
+                                    onScanLookTap: widget.onScanLookTap,
+                                    onSavedLooksTap: widget.onSavedLooksTap,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
-                child: _buildHeroBanner(),
               ),
-              const SizedBox(height: 20),
-
-              // 2. Feature Action Cards (Saved Looks & Scan a Look)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: horizontalPadding,
-                ),
-                child: HomeFeatureGrid(
-                  onScanLookTap: widget.onScanLookTap,
-                  onSavedLooksTap: widget.onSavedLooksTap,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
