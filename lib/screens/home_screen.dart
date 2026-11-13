@@ -45,13 +45,12 @@ class _HomeScreenState extends State<HomeScreen> {
     const horizontalPadding = 20.0;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: AppColors.softOffWhite,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-          key: const PageStorageKey<String>('home_scroll'),
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 112),
+          padding: const EdgeInsets.only(bottom: 96),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -130,22 +129,24 @@ class _HomeScreenState extends State<HomeScreen> {
       aspectRatio: 350 / 154,
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(24),
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFF8E9D9), // warm cream / gentle warm beige
-              Color(0xFFFBE9DC), // pale peach
-              Color(0xFFF4DDCA), // soft warm beige
-            ],
-            stops: [0.0, 0.52, 1.0],
+            colors: [Color(0xFFF7E6D7), Color(0xFFF0D8C4)],
           ),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: Color(0x10351B2E),
-              blurRadius: 12,
-              offset: Offset(0, 5),
+              color: const Color(0xFF4A2535).withValues(alpha: 0.13),
+              blurRadius: 18,
+              spreadRadius: -1,
+              offset: const Offset(0, 9),
+            ),
+            BoxShadow(
+              color: const Color(0xFF4A2535).withValues(alpha: 0.06),
+              blurRadius: 4,
+              spreadRadius: 0,
+              offset: const Offset(0, 2),
             ),
           ],
         ),

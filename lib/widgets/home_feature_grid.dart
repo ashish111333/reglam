@@ -21,12 +21,13 @@ class HomeFeatureGrid extends StatelessWidget {
       builder: (context, constraints) {
         const gap = 12.0;
         final columnWidth = (constraints.maxWidth - gap) / 2;
-        final smallCardHeight = (columnWidth * 0.94)
-            .clamp(138.0, 184.0)
+        final compact = MediaQuery.sizeOf(context).height < 900;
+        final smallCardHeight = (columnWidth * (compact ? 0.84 : 0.94))
+            .clamp(compact ? 126.0 : 138.0, compact ? 170.0 : 184.0)
             .toDouble();
         final tallCardHeight = smallCardHeight * 2 + gap;
-        final bottomCardHeight = (columnWidth * 0.72)
-            .clamp(104.0, 130.0)
+        final bottomCardHeight = (columnWidth * (compact ? 0.65 : 0.72))
+            .clamp(compact ? 96.0 : 104.0, compact ? 120.0 : 130.0)
             .toDouble();
 
         return Column(
@@ -77,6 +78,7 @@ class _ScanLookCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _CardShell(
+      showRim: false,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -96,11 +98,12 @@ class _ScanLookCard extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    stops: const [0.40, 0.72, 1.0],
+                    stops: const [0.0, 0.45, 0.78, 1.0],
                     colors: [
                       Colors.transparent,
-                      const Color(0xAA351B2E),
-                      const Color(0xE5C63F6A),
+                      const Color(0x263D1E26),
+                      const Color(0xB37A3E4D),
+                      const Color(0xEBDA7B97),
                     ],
                   ),
                 ),
@@ -130,18 +133,26 @@ class _ScanLookCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 9,
-                      ),
+                      height: 40,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE94F7E),
                         borderRadius: BorderRadius.circular(20),
-                        boxShadow: const [
+                        gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFFF08CAE), Color(0xFFE0638B)],
+                        ),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.45),
+                          width: 1.2,
+                        ),
+                        boxShadow: [
                           BoxShadow(
-                            color: Color(0x33351B2E),
-                            blurRadius: 8,
-                            offset: Offset(0, 3),
+                            color: const Color(
+                              0xFF7A2040,
+                            ).withValues(alpha: 0.28),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
                           ),
                         ],
                       ),
@@ -209,11 +220,11 @@ class _ProductCheckCard extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 18,
+                fontSize: 19.5,
                 height: 1.08,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
-                letterSpacing: -0.4,
+                letterSpacing: -0.3,
               ),
             ),
           ),
@@ -223,7 +234,7 @@ class _ProductCheckCard extends StatelessWidget {
             child: Icon(
               LucideIcons.chevronRight,
               size: 18,
-              color: AppColors.accentPink,
+              color: Color(0xFFD96B8A),
             ),
           ),
         ],
@@ -263,11 +274,11 @@ class _FixMakeupCard extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 18,
+                fontSize: 19.5,
                 height: 1.08,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
-                letterSpacing: -0.4,
+                letterSpacing: -0.3,
               ),
             ),
           ),
@@ -277,7 +288,7 @@ class _FixMakeupCard extends StatelessWidget {
             child: Icon(
               LucideIcons.chevronRight,
               size: 18,
-              color: AppColors.accentPink,
+              color: Color(0xFFD96B8A),
             ),
           ),
         ],
@@ -348,6 +359,15 @@ class _MyGlamsCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(22),
           child: Stack(
             children: [
+              const Positioned(
+                left: 15,
+                top: 14,
+                child: Icon(
+                  Icons.bookmark_border_rounded,
+                  color: Color(0xFFD96B8A),
+                  size: 26,
+                ),
+              ),
               Positioned(
                 top: 12,
                 right: 12,
@@ -378,10 +398,10 @@ class _MyGlamsCard extends StatelessWidget {
                 child: Text(
                   'My Glams',
                   style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 19.5,
+                    fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
-                    letterSpacing: -0.35,
+                    letterSpacing: -0.3,
                   ),
                 ),
               ),
@@ -391,7 +411,7 @@ class _MyGlamsCard extends StatelessWidget {
                 child: Icon(
                   LucideIcons.chevronRight,
                   size: 18,
-                  color: AppColors.accentPink,
+                  color: Color(0xFFD96B8A),
                 ),
               ),
             ],
@@ -487,10 +507,10 @@ class _ColorPaletteCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
+                fontSize: 19.5,
+                fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
-                letterSpacing: -0.4,
+                letterSpacing: -0.3,
               ),
             ),
           ),
@@ -500,7 +520,7 @@ class _ColorPaletteCard extends StatelessWidget {
             child: Icon(
               LucideIcons.chevronRight,
               size: 18,
-              color: AppColors.accentPink,
+              color: Color(0xFFD96B8A),
             ),
           ),
         ],
@@ -537,25 +557,56 @@ class _PaletteSwatch extends StatelessWidget {
 
 class _CardShell extends StatelessWidget {
   final Widget child;
+  final bool showRim;
 
-  const _CardShell({required this.child});
+  const _CardShell({required this.child, this.showRim = true});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.cardCreamBg, Color(0xFFF5ECE4)],
+        ),
+        border: showRim
+            ? Border.all(
+                color: const Color(0xFFFFFFFF).withValues(alpha: 0.45),
+                width: 0.7,
+              )
+            : null,
+        boxShadow: [
           BoxShadow(
-            color: Color(0x12351B2E),
-            blurRadius: 12,
-            offset: Offset(0, 5),
+            color: const Color(0xFF4A2535).withValues(alpha: 0.08),
+            blurRadius: 20,
+            spreadRadius: -2,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: const Color(0xFF4A2535).withValues(alpha: 0.035),
+            blurRadius: 7,
+            spreadRadius: 0,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: ColoredBox(color: AppColors.cardCreamBg, child: child),
+      child: Padding(
+        padding: EdgeInsets.all(showRim ? 1 : 0),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(showRim ? 23 : 24),
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AppColors.cardCreamBg, Color(0xFFF5ECE4)],
+              ),
+            ),
+            child: child,
+          ),
+        ),
       ),
     );
   }
