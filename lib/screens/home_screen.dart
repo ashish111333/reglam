@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../config/home_card_assets.dart';
@@ -184,8 +185,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildHeroBanner() {
-    return AspectRatio(
-      aspectRatio: 350 / 154,
+    return _HeroTactilePressable(
+      onTap: widget.onScanLookTap,
+      child: AspectRatio(
+        aspectRatio: 350 / 154,
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
@@ -300,6 +303,41 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
+      ),
+    ),
+    );
+  }
+}
+
+class _HeroTactilePressable extends StatefulWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+
+  const _HeroTactilePressable({required this.child, this.onTap});
+
+  @override
+  State<_HeroTactilePressable> createState() => _HeroTactilePressableState();
+}
+
+class _HeroTactilePressableState extends State<_HeroTactilePressable> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) {
+        setState(() => _isPressed = false);
+        HapticFeedback.lightImpact();
+        widget.onTap?.call();
+      },
+      onTapCancel: () => setState(() => _isPressed = false),
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedScale(
+        scale: _isPressed ? 0.978 : 1.0,
+        duration: Duration(milliseconds: _isPressed ? 90 : 220),
+        curve: _isPressed ? Curves.easeOutCubic : Curves.easeOutBack,
+        child: widget.child,
       ),
     );
   }

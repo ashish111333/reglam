@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../config/home_card_assets.dart';
@@ -8,11 +9,15 @@ import '../theme/app_theme.dart';
 class HomeFeatureGrid extends StatelessWidget {
   final VoidCallback onScanLookTap;
   final VoidCallback onSavedLooksTap;
+  final VoidCallback? onProductCheckTap;
+  final VoidCallback? onColorPaletteTap;
 
   const HomeFeatureGrid({
     super.key,
     required this.onScanLookTap,
     required this.onSavedLooksTap,
+    this.onProductCheckTap,
+    this.onColorPaletteTap,
   });
 
   @override
@@ -42,9 +47,13 @@ class HomeFeatureGrid extends StatelessWidget {
                   Expanded(
                     child: Column(
                       children: [
-                        const Expanded(child: _ProductCheckCard()),
+                        Expanded(
+                          child: _ProductCheckCard(onTap: onProductCheckTap),
+                        ),
                         const SizedBox(height: gap),
-                        const Expanded(child: _ColorPaletteCard()),
+                        Expanded(
+                          child: _ColorPaletteCard(onTap: onColorPaletteTap),
+                        ),
                       ],
                     ),
                   ),
@@ -72,82 +81,79 @@ class _CopyLookCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _CardShell(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(22),
-          child: Stack(
-            children: [
-              Positioned(
-                left: 15,
-                top: 16,
-                child: Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF7E6EE),
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.65),
-                      width: 1,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF4A2535).withValues(alpha: 0.05),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      LucideIcons.copy,
-                      size: 22,
-                      color: Color(0xFFD96B8A),
-                    ),
-                  ),
+      onTap: onTap,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 15,
+            top: 16,
+            child: Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF7E6EE),
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.65),
+                  width: 1,
                 ),
-              ),
-              const Positioned(
-                left: 15,
-                right: 32,
-                bottom: 16,
-                child: Text(
-                  'Copy Look',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                    letterSpacing: -0.3,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF4A2535).withValues(alpha: 0.05),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
                   ),
-                ),
+                ],
               ),
-              const Positioned(
-                right: 13,
-                bottom: 17,
+              child: const Center(
                 child: Icon(
-                  LucideIcons.chevronRight,
-                  size: 18,
+                  LucideIcons.copy,
+                  size: 22,
                   color: Color(0xFFD96B8A),
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+          const Positioned(
+            left: 15,
+            right: 32,
+            bottom: 16,
+            child: Text(
+              'Copy Look',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+                letterSpacing: -0.3,
+              ),
+            ),
+          ),
+          const Positioned(
+            right: 13,
+            bottom: 17,
+            child: Icon(
+              LucideIcons.chevronRight,
+              size: 18,
+              color: Color(0xFFD96B8A),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
 class _ProductCheckCard extends StatelessWidget {
-  const _ProductCheckCard();
+  final VoidCallback? onTap;
+
+  const _ProductCheckCard({this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return _CardShell(
+      onTap: onTap,
       child: Stack(
         children: [
           Positioned(
@@ -202,71 +208,65 @@ class _MyGlamsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _CardShell(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(22),
-          child: Stack(
-            children: [
-              const Positioned(
-                left: 15,
-                top: 14,
-                child: Icon(
-                  Icons.bookmark_border_rounded,
-                  color: Color(0xFFD96B8A),
-                  size: 26,
-                ),
-              ),
-              Positioned(
-                top: 12,
-                right: 12,
-                child: SizedBox(
-                  width: 100,
-                  height: 40,
-                  child: Stack(
-                    children: [
-                      _LookPreview(
-                        asset: HomeCardAssets.myGlamsPreview1,
-                        left: 0,
-                      ),
-                      _LookPreview(
-                        asset: HomeCardAssets.myGlamsPreview2,
-                        left: 28,
-                      ),
-                      _LookPreview(
-                        asset: HomeCardAssets.myGlamsPreview3,
-                        left: 56,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const Positioned(
-                left: 15,
-                bottom: 15,
-                child: Text(
-                  'My Glams',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-              ),
-              const Positioned(
-                right: 13,
-                bottom: 16,
-                child: Icon(
-                  LucideIcons.chevronRight,
-                  size: 18,
-                  color: Color(0xFFD96B8A),
-                ),
-              ),
-            ],
+      onTap: onTap,
+      child: Stack(
+        children: [
+          const Positioned(
+            left: 15,
+            top: 14,
+            child: Icon(
+              Icons.bookmark_border_rounded,
+              color: Color(0xFFD96B8A),
+              size: 26,
+            ),
           ),
-        ),
+          Positioned(
+            top: 12,
+            right: 12,
+            child: SizedBox(
+              width: 100,
+              height: 40,
+              child: Stack(
+                children: [
+                  _LookPreview(
+                    asset: HomeCardAssets.myGlamsPreview1,
+                    left: 0,
+                  ),
+                  _LookPreview(
+                    asset: HomeCardAssets.myGlamsPreview2,
+                    left: 28,
+                  ),
+                  _LookPreview(
+                    asset: HomeCardAssets.myGlamsPreview3,
+                    left: 56,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const Positioned(
+            left: 15,
+            bottom: 15,
+            child: Text(
+              'My Glams',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+                letterSpacing: -0.3,
+              ),
+            ),
+          ),
+          const Positioned(
+            right: 13,
+            bottom: 16,
+            child: Icon(
+              LucideIcons.chevronRight,
+              size: 18,
+              color: Color(0xFFD96B8A),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -309,7 +309,9 @@ class _LookPreview extends StatelessWidget {
 }
 
 class _ColorPaletteCard extends StatelessWidget {
-  const _ColorPaletteCard();
+  final VoidCallback? onTap;
+
+  const _ColorPaletteCard({this.onTap});
 
   static const swatches = [
     Color(0xFFE58E8D),
@@ -322,6 +324,7 @@ class _ColorPaletteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _CardShell(
+      onTap: onTap,
       child: Stack(
         children: [
           Positioned(
@@ -405,53 +408,91 @@ class _PaletteSwatch extends StatelessWidget {
   }
 }
 
-class _CardShell extends StatelessWidget {
+class _CardShell extends StatefulWidget {
   final Widget child;
+  final VoidCallback? onTap;
 
-  const _CardShell({required this.child});
+  const _CardShell({
+    required this.child,
+    this.onTap,
+  });
+
+  @override
+  State<_CardShell> createState() => _CardShellState();
+}
+
+class _CardShellState extends State<_CardShell> {
+  bool _isPressed = false;
+
+  void _handleTapDown(TapDownDetails _) {
+    setState(() => _isPressed = true);
+  }
+
+  void _handleTapUp(TapUpDetails _) {
+    setState(() => _isPressed = false);
+    HapticFeedback.lightImpact();
+    widget.onTap?.call();
+  }
+
+  void _handleTapCancel() {
+    setState(() => _isPressed = false);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFF7F1EB), Color(0xFFF4ECE4)],
-        ),
-        border: Border.all(
-          color: const Color(0xFFFFFFFF).withValues(alpha: 0.35),
-          width: 0.6,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF4A2535).withValues(alpha: 0.10),
-            blurRadius: 22,
-            spreadRadius: -2,
-            offset: const Offset(0, 8),
+    return GestureDetector(
+      onTapDown: _handleTapDown,
+      onTapUp: _handleTapUp,
+      onTapCancel: _handleTapCancel,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedScale(
+        scale: _isPressed ? 0.965 : 1.0,
+        duration: Duration(milliseconds: _isPressed ? 90 : 220),
+        curve: _isPressed ? Curves.easeOutCubic : Curves.easeOutBack,
+        child: AnimatedContainer(
+          duration: Duration(milliseconds: _isPressed ? 90 : 220),
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFF7F1EB), Color(0xFFF4ECE4)],
+            ),
+            border: Border.all(
+              color: const Color(0xFFFFFFFF).withValues(alpha: _isPressed ? 0.20 : 0.35),
+              width: 0.6,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.04 : 0.10),
+                blurRadius: _isPressed ? 8 : 22,
+                spreadRadius: _isPressed ? -3 : -2,
+                offset: Offset(0, _isPressed ? 3 : 8),
+              ),
+              BoxShadow(
+                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.02 : 0.045),
+                blurRadius: _isPressed ? 3 : 8,
+                spreadRadius: 0,
+                offset: Offset(0, _isPressed ? 1 : 2),
+              ),
+            ],
           ),
-          BoxShadow(
-            color: const Color(0xFF4A2535).withValues(alpha: 0.045),
-            blurRadius: 8,
-            spreadRadius: 0,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(1),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(23),
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFFF7F1EB), Color(0xFFF4ECE4)],
+          child: Padding(
+            padding: const EdgeInsets.all(1),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(23),
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFF7F1EB), Color(0xFFF4ECE4)],
+                  ),
+                ),
+                child: widget.child,
               ),
             ),
-            child: child,
           ),
         ),
       ),
