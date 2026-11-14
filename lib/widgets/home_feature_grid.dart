@@ -209,100 +209,52 @@ class _MyGlamsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return _CardShell(
       onTap: onTap,
-      child: Stack(
-        children: [
-          const Positioned(
-            left: 15,
-            top: 14,
-            child: Icon(
-              Icons.bookmark_border_rounded,
-              color: Color(0xFFD96B8A),
-              size: 26,
-            ),
-          ),
-          Positioned(
-            top: 12,
-            right: 12,
-            child: SizedBox(
-              width: 100,
-              height: 40,
-              child: Stack(
-                children: [
-                  _LookPreview(
-                    asset: HomeCardAssets.myGlamsPreview1,
-                    left: 0,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final iconHeight = (constraints.maxHeight * 0.62).clamp(52.0, 72.0);
+          return Stack(
+            children: [
+              Positioned(
+                left: 22,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: Image.asset(
+                    HomeCardAssets.myGlamsBookmarkIcon,
+                    height: iconHeight,
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.high,
                   ),
-                  _LookPreview(
-                    asset: HomeCardAssets.myGlamsPreview2,
-                    left: 28,
-                  ),
-                  _LookPreview(
-                    asset: HomeCardAssets.myGlamsPreview3,
-                    left: 56,
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
-          const Positioned(
-            left: 15,
-            bottom: 15,
-            child: Text(
-              'My Glams',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-                letterSpacing: -0.3,
+              const Positioned(
+                right: 48,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: Text(
+                    'My Glams',
+                    style: TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-          const Positioned(
-            right: 13,
-            bottom: 16,
-            child: Icon(
-              LucideIcons.chevronRight,
-              size: 18,
-              color: Color(0xFFD96B8A),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LookPreview extends StatelessWidget {
-  final String asset;
-  final double left;
-
-  const _LookPreview({required this.asset, required this.left});
-
-  @override
-  Widget build(BuildContext context) {
-    return Positioned(
-      left: left,
-      child: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 2),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x16351B2E),
-              blurRadius: 4,
-              offset: Offset(0, 2),
-            ),
-          ],
-        ),
-        child: ClipOval(
-          child: Image.asset(
-            asset,
-            fit: BoxFit.cover,
-            filterQuality: FilterQuality.high,
-          ),
-        ),
+              const Positioned(
+                right: 13,
+                bottom: 16,
+                child: Icon(
+                  LucideIcons.chevronRight,
+                  size: 18,
+                  color: Color(0xFFD96B8A),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

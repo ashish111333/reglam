@@ -9,6 +9,7 @@ class HomeCardAssets {
   static const myGlamsPreview1 = 'assets/looks/clean_girl.png';
   static const myGlamsPreview2 = 'assets/looks/soft_glam.png';
   static const myGlamsPreview3 = 'assets/looks/doll_makeup.png';
+  static const myGlamsBookmarkIcon = 'assets/images/my_glams_bookmark_icon.png';
 
   /// Supply `assets/images/color_palette_image.png` to replace the swatches.
   static const String? colorPaletteImage = null;
@@ -18,6 +19,7 @@ class HomeCardAssets {
     heroCosmetics,
     scanLookPortrait,
     productCheckImage,
+    myGlamsBookmarkIcon,
     myGlamsPreview1,
     myGlamsPreview2,
     myGlamsPreview3,
