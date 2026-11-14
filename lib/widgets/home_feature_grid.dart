@@ -31,8 +31,9 @@ class HomeFeatureGrid extends StatelessWidget {
             .clamp(compact ? 126.0 : 138.0, compact ? 170.0 : 184.0)
             .toDouble();
         final tallCardHeight = smallCardHeight * 2 + gap;
-        final bottomCardHeight = (columnWidth * (compact ? 0.67 : 0.72))
-            .clamp(compact ? 96.0 : 104.0, compact ? 120.0 : 130.0)
+        final bottomCardWidth = constraints.maxWidth;
+        final bottomCardHeight = (bottomCardWidth / 2.69 * 0.97 * 0.98)
+            .clamp(105.0, 146.0)
             .toDouble();
 
         return Column(
@@ -61,10 +62,12 @@ class HomeFeatureGrid extends StatelessWidget {
               ),
             ),
             const SizedBox(height: gap),
-            SizedBox(
-              height: bottomCardHeight,
-              width: double.infinity,
-              child: _MyGlamsCard(onTap: onSavedLooksTap),
+            Center(
+              child: SizedBox(
+                height: bottomCardHeight,
+                width: bottomCardWidth,
+                child: _MyGlamsCard(onTap: onSavedLooksTap),
+              ),
             ),
           ],
         );
@@ -211,47 +214,70 @@ class _MyGlamsCard extends StatelessWidget {
       onTap: onTap,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final iconHeight = (constraints.maxHeight * 0.62).clamp(52.0, 72.0);
+          final iconWidth = constraints.maxWidth * 0.23;
+          final iconHeight = constraints.maxHeight * 0.70;
+          final titleSize = constraints.maxWidth < 320 ? 24.0 : 27.0;
           return Stack(
             children: [
               Positioned.fill(
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 20, right: 36),
+                  padding: EdgeInsets.only(
+                    left: constraints.maxWidth * 0.055,
+                    right: constraints.maxWidth * 0.10,
+                  ),
                   child: Row(
                     children: [
-                      Image.asset(
-                        HomeCardAssets.myGlamsBookmarkIcon,
+                      SizedBox(
+                        width: iconWidth,
                         height: iconHeight,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.high,
+                        child: Image.asset(
+                          HomeCardAssets.myGlamsBookmarkIcon,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.high,
+                        ),
                       ),
-                      const SizedBox(width: 16),
+                      SizedBox(width: constraints.maxWidth * 0.05),
                       Expanded(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
-                            Text(
-                              'My Glams',
+                          children: [
+                            Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: 'My ',
+                                    style: TextStyle(
+                                      color: Color(0xFFD96B8A),
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: 'Glams',
+                                    style: TextStyle(
+                                      color: AppColors.textPrimary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
-                                letterSpacing: -0.4,
+                                fontSize: titleSize,
+                                letterSpacing: -0.5,
                               ),
                             ),
-                            SizedBox(height: 4),
-                            Text(
+                            const SizedBox(height: 3),
+                            const Text(
                               'Saved looks & try-ons',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 14,
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.textSecondary,
-                                letterSpacing: -0.2,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.textPrimary,
+                                letterSpacing: -0.1,
                               ),
                             ),
                           ],
@@ -262,7 +288,7 @@ class _MyGlamsCard extends StatelessWidget {
                 ),
               ),
               const Positioned(
-                right: 13,
+                right: 16,
                 bottom: 16,
                 child: Icon(
                   LucideIcons.chevronRight,
