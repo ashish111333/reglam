@@ -460,21 +460,30 @@ class _CardShellState extends State<_CardShell> {
               colors: [Color(0xFFF5EDE5), Color(0xFFF1E7DD)],
             ),
             border: Border.all(
-              color: const Color(0xFFFFFFFF).withValues(alpha: _isPressed ? 0.20 : 0.35),
-              width: 0.6,
+              color: const Color(0xFFFFFFFF).withValues(alpha: _isPressed ? 0.35 : 0.75),
+              width: 0.8,
             ),
             boxShadow: [
+              // Ambient elevation shadow (creates generous lifted 3D float)
               BoxShadow(
-                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.04 : 0.10),
-                blurRadius: _isPressed ? 8 : 22,
-                spreadRadius: _isPressed ? -3 : -2,
-                offset: Offset(0, _isPressed ? 3 : 8),
+                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.03 : 0.085),
+                blurRadius: _isPressed ? 10 : 28,
+                spreadRadius: _isPressed ? -3 : -1,
+                offset: Offset(0, _isPressed ? 4 : 13),
               ),
+              // Mid-range body shadow (sculpts the physical raised card depth)
+              BoxShadow(
+                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.03 : 0.075),
+                blurRadius: _isPressed ? 5 : 12,
+                spreadRadius: 0,
+                offset: Offset(0, _isPressed ? 2 : 5),
+              ),
+              // Crisp contact shadow (grounds the bottom rim with high-end definition)
               BoxShadow(
                 color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.02 : 0.045),
-                blurRadius: _isPressed ? 3 : 8,
+                blurRadius: _isPressed ? 2 : 4,
                 spreadRadius: 0,
-                offset: Offset(0, _isPressed ? 1 : 2),
+                offset: Offset(0, _isPressed ? 1 : 1.5),
               ),
             ],
           ),
