@@ -214,32 +214,50 @@ class _MyGlamsCard extends StatelessWidget {
           final iconHeight = (constraints.maxHeight * 0.62).clamp(52.0, 72.0);
           return Stack(
             children: [
-              Positioned(
-                left: 22,
-                top: 0,
-                bottom: 0,
-                child: Center(
-                  child: Image.asset(
-                    HomeCardAssets.myGlamsBookmarkIcon,
-                    height: iconHeight,
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.high,
-                  ),
-                ),
-              ),
-              const Positioned(
-                right: 48,
-                top: 0,
-                bottom: 0,
-                child: Center(
-                  child: Text(
-                    'My Glams',
-                    style: TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                      letterSpacing: -0.3,
-                    ),
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 20, right: 36),
+                  child: Row(
+                    children: [
+                      Image.asset(
+                        HomeCardAssets.myGlamsBookmarkIcon,
+                        height: iconHeight,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: const [
+                            Text(
+                              'My Glams',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                                letterSpacing: -0.4,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'Saved looks & try-ons',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                                color: AppColors.textSecondary,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
