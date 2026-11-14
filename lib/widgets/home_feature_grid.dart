@@ -446,7 +446,7 @@ class _CardShellState extends State<_CardShell> {
       onTapCancel: _handleTapCancel,
       behavior: HitTestBehavior.opaque,
       child: AnimatedScale(
-        scale: _isPressed ? 0.965 : 1.0,
+        scale: _isPressed ? 0.960 : 1.0,
         duration: Duration(milliseconds: _isPressed ? 90 : 220),
         curve: _isPressed ? Curves.easeOutCubic : Curves.easeOutBack,
         child: AnimatedContainer(
@@ -464,26 +464,26 @@ class _CardShellState extends State<_CardShell> {
               width: 0.8,
             ),
             boxShadow: [
-              // Ambient elevation shadow (creates generous lifted 3D float)
+              // Ambient elevation shadow (creates bold, lifted 3D float)
               BoxShadow(
-                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.03 : 0.085),
-                blurRadius: _isPressed ? 10 : 28,
-                spreadRadius: _isPressed ? -3 : -1,
-                offset: Offset(0, _isPressed ? 4 : 13),
+                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.035 : 0.115),
+                blurRadius: _isPressed ? 10 : 34,
+                spreadRadius: _isPressed ? -3 : 0,
+                offset: Offset(0, _isPressed ? 4 : 16),
               ),
-              // Mid-range body shadow (sculpts the physical raised card depth)
+              // Mid-range body shadow (sculpts rich physical card volume)
               BoxShadow(
-                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.03 : 0.075),
-                blurRadius: _isPressed ? 5 : 12,
+                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.03 : 0.09),
+                blurRadius: _isPressed ? 5 : 15,
                 spreadRadius: 0,
-                offset: Offset(0, _isPressed ? 2 : 5),
+                offset: Offset(0, _isPressed ? 2 : 6),
               ),
-              // Crisp contact shadow (grounds the bottom rim with high-end definition)
+              // Crisp contact shadow (grounds bottom rim with high-end definition)
               BoxShadow(
-                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.02 : 0.045),
-                blurRadius: _isPressed ? 2 : 4,
+                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.02 : 0.06),
+                blurRadius: _isPressed ? 2 : 5,
                 spreadRadius: 0,
-                offset: Offset(0, _isPressed ? 1 : 1.5),
+                offset: Offset(0, _isPressed ? 1 : 2),
               ),
             ],
           ),
