@@ -457,7 +457,7 @@ class _CardShellState extends State<_CardShell> {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFF7F1EB), Color(0xFFF4ECE4)],
+              colors: [Color(0xFFF5EDE5), Color(0xFFF1E7DD)],
             ),
             border: Border.all(
               color: const Color(0xFFFFFFFF).withValues(alpha: _isPressed ? 0.20 : 0.35),
@@ -487,7 +487,7 @@ class _CardShellState extends State<_CardShell> {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFFF7F1EB), Color(0xFFF4ECE4)],
+                    colors: [Color(0xFFF5EDE5), Color(0xFFF1E7DD)],
                   ),
                 ),
                 child: widget.child,
