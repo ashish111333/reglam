@@ -216,7 +216,7 @@ class _MyGlamsCard extends StatelessWidget {
         builder: (context, constraints) {
           final iconWidth = constraints.maxWidth * 0.23;
           final iconHeight = constraints.maxHeight * 0.70;
-          final titleSize = constraints.maxWidth < 320 ? 24.0 : 27.0;
+          final titleSize = constraints.maxWidth < 320 ? 28.0 : 32.0;
           return Stack(
             children: [
               Positioned.fill(
@@ -238,62 +238,50 @@ class _MyGlamsCard extends StatelessWidget {
                       ),
                       SizedBox(width: constraints.maxWidth * 0.05),
                       Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text.rich(
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
                               TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: 'My ',
-                                    style: TextStyle(
-                                      color: Color(0xFFD96B8A),
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  TextSpan(
-                                    text: 'Glams',
-                                    style: TextStyle(
-                                      color: AppColors.textPrimary,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ],
+                                text: 'My ',
+                                style: TextStyle(
+                                  color: Color(0xFFD96B8A),
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: titleSize,
-                                letterSpacing: -0.5,
+                              TextSpan(
+                                text: 'Glams',
+                                style: TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 3),
-                            const Text(
-                              'Saved looks & try-ons',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.textPrimary,
-                                letterSpacing: -0.1,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: titleSize,
+                            letterSpacing: -0.5,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              const Positioned(
-                right: 16,
-                bottom: 16,
-                child: Icon(
-                  LucideIcons.chevronRight,
-                  size: 18,
-                  color: Color(0xFFD96B8A),
+              Positioned.fill(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      right: constraints.maxWidth * 0.08,
+                    ),
+                    child: const Icon(
+                      LucideIcons.chevronRight,
+                      size: 18,
+                      color: Color(0xFFD96B8A),
+                    ),
+                  ),
                 ),
               ),
             ],
