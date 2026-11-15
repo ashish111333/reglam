@@ -161,9 +161,9 @@ class _ProductCheckCard extends StatelessWidget {
         children: [
           Positioned(
             top: 10,
-            right: 8,
+            right: 10,
             width: 76,
-            height: 76,
+            height: 82,
             child: Image.asset(
               HomeCardAssets.productCheckImage,
               fit: BoxFit.contain,
