@@ -160,10 +160,10 @@ class _ProductCheckCard extends StatelessWidget {
       child: Stack(
         children: [
           Positioned(
-            top: 10,
-            right: 10,
-            width: 76,
-            height: 82,
+            top: 6,
+            right: 18,
+            width: 82,
+            height: 96,
             child: Image.asset(
               HomeCardAssets.productCheckImage,
               fit: BoxFit.contain,
