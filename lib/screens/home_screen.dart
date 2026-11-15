@@ -245,15 +245,15 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    // Supporting copy: 2 comfortable lines with high contrast (Nunito Sans)
+                    const SizedBox(height: 10),
+                    // Supporting copy: TikTok-native invitation to explore & try on looks
                     Text(
-                      'See the makeup look, try it on,\nand get your personalized routine.',
+                      'Explore viral makeup looks, try them on your face,\nand unlock your custom routine.',
                       style: GoogleFonts.nunitoSans(
-                        fontSize: 16,
+                        fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: const Color(0xFF6B4658),
-                        height: 1.28,
+                        height: 1.3,
                         letterSpacing: -0.1,
                       ),
                     ),
