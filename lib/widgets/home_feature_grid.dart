@@ -90,38 +90,8 @@ class _CopyLookCard extends StatelessWidget {
     return _CardShell(
       onTap: onTap,
       child: Stack(
-        children: [
+        children: const [
           Positioned(
-            left: 15,
-            top: 16,
-            child: Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF7E6EE),
-                borderRadius: BorderRadius.circular(15),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.65),
-                  width: 1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF4A2535).withValues(alpha: 0.05),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: const Center(
-                child: Icon(
-                  LucideIcons.copy,
-                  size: 22,
-                  color: Color(0xFFD96B8A),
-                ),
-              ),
-            ),
-          ),
-          const Positioned(
             left: 15,
             right: 32,
             bottom: 16,
@@ -137,7 +107,7 @@ class _CopyLookCard extends StatelessWidget {
               ),
             ),
           ),
-          const Positioned(
+          Positioned(
             right: 13,
             bottom: 17,
             child: Icon(
