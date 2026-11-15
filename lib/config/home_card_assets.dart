@@ -17,7 +17,6 @@ class HomeCardAssets {
 
   static const precache = <String>[
     logo,
-    heroCosmetics,
     scanLookPortrait,
     productCheckImage,
     colorPaletteImage,

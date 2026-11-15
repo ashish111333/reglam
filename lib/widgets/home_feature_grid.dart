@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../config/home_card_assets.dart';
 import '../theme/app_theme.dart';
+import 'home_card_shell.dart';
 
 /// Asymmetric Home feature layout from the ReGlam style 2 reference.
 class HomeFeatureGrid extends StatelessWidget {
@@ -87,7 +87,7 @@ class _CopyLookCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _CardShell(
+    return HomeCardShell(
       onTap: onTap,
       child: Stack(
         children: const [
@@ -129,7 +129,7 @@ class _ProductMatchCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _CardShell(
+    return HomeCardShell(
       onTap: onTap,
       child: Stack(
         children: [
@@ -184,7 +184,7 @@ class _MyGlamsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _CardShell(
+    return HomeCardShell(
       onTap: onTap,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -273,7 +273,7 @@ class _ColorPaletteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _CardShell(
+    return HomeCardShell(
       onTap: onTap,
       child: Stack(
         children: [
@@ -313,107 +313,6 @@ class _ColorPaletteCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CardShell extends StatefulWidget {
-  final Widget child;
-  final VoidCallback? onTap;
-
-  const _CardShell({
-    required this.child,
-    this.onTap,
-  });
-
-  @override
-  State<_CardShell> createState() => _CardShellState();
-}
-
-class _CardShellState extends State<_CardShell> {
-  bool _isPressed = false;
-
-  void _handleTapDown(TapDownDetails _) {
-    setState(() => _isPressed = true);
-  }
-
-  void _handleTapUp(TapUpDetails _) {
-    setState(() => _isPressed = false);
-    HapticFeedback.lightImpact();
-    widget.onTap?.call();
-  }
-
-  void _handleTapCancel() {
-    setState(() => _isPressed = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: _handleTapDown,
-      onTapUp: _handleTapUp,
-      onTapCancel: _handleTapCancel,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedScale(
-        scale: _isPressed ? 0.960 : 1.0,
-        duration: Duration(milliseconds: _isPressed ? 90 : 220),
-        curve: _isPressed ? Curves.easeOutCubic : Curves.easeOutBack,
-        child: AnimatedContainer(
-          duration: Duration(milliseconds: _isPressed ? 90 : 220),
-          curve: Curves.easeOutCubic,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFF5EDE5), Color(0xFFF1E7DD)],
-            ),
-            border: Border.all(
-              color: const Color(0xFFFFFFFF).withValues(alpha: _isPressed ? 0.35 : 0.75),
-              width: 0.8,
-            ),
-            boxShadow: [
-              // Ambient elevation shadow (creates bold, lifted 3D float)
-              BoxShadow(
-                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.035 : 0.115),
-                blurRadius: _isPressed ? 10 : 34,
-                spreadRadius: _isPressed ? -3 : 0,
-                offset: Offset(0, _isPressed ? 4 : 16),
-              ),
-              // Mid-range body shadow (sculpts rich physical card volume)
-              BoxShadow(
-                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.03 : 0.09),
-                blurRadius: _isPressed ? 5 : 15,
-                spreadRadius: 0,
-                offset: Offset(0, _isPressed ? 2 : 6),
-              ),
-              // Crisp contact shadow (grounds bottom rim with high-end definition)
-              BoxShadow(
-                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.02 : 0.06),
-                blurRadius: _isPressed ? 2 : 5,
-                spreadRadius: 0,
-                offset: Offset(0, _isPressed ? 1 : 2),
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(1),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(23),
-              child: DecoratedBox(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFFF5EDE5), Color(0xFFF1E7DD)],
-                  ),
-                ),
-                child: widget.child,
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

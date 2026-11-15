@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../config/home_card_assets.dart';
 import '../theme/app_theme.dart';
+import '../widgets/home_card_shell.dart';
 import '../widgets/home_feature_grid.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -185,41 +185,15 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildHeroBanner() {
-    return _HeroTactilePressable(
-      onTap: widget.onScanLookTap,
-      child: AspectRatio(
-        aspectRatio: 350 / 154,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFF7E6D7), Color(0xFFF0D8C4)],
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF4A2535).withValues(alpha: 0.13),
-              blurRadius: 18,
-              spreadRadius: -1,
-              offset: const Offset(0, 9),
-            ),
-            BoxShadow(
-              color: const Color(0xFF4A2535).withValues(alpha: 0.06),
-              blurRadius: 4,
-              spreadRadius: 0,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Left: Readable, prominent text area
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(18, 16, 8, 16),
+    return AspectRatio(
+      aspectRatio: 350 / 144,
+      child: HomeCardShell(
+        onTap: widget.onScanLookTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+          child: Row(
+            children: [
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -241,11 +215,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               letterSpacing: -0.4,
                             ),
                           ),
-                          const SizedBox(width: 7),
+                          const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 11,
-                              vertical: 4.5,
+                              horizontal: 12,
+                              vertical: 5,
                             ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFF25484),
@@ -262,7 +236,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               'Your Glam Routine.',
                               style: TextStyle(
                                 fontSize: 16.5,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w800,
                                 color: Colors.white,
                                 letterSpacing: -0.2,
                               ),
@@ -271,73 +245,32 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 11),
-                    // Supporting copy: 2 comfortable lines with high contrast (Nunito Sans Medium)
+                    const SizedBox(height: 12),
+                    // Supporting copy: 2 comfortable lines with high contrast (Nunito Sans)
                     Text(
                       'See the makeup look, try it on,\nand get your personalized routine.',
                       style: GoogleFonts.nunitoSans(
-                        fontSize: 16.5,
+                        fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: const Color(0xFF6B4658),
-                        height: 1.25,
+                        height: 1.28,
                         letterSpacing: -0.1,
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-
-            // Right: Neatly proportioned cosmetics
-            Padding(
-              padding: const EdgeInsets.only(top: 10, bottom: 8, right: 14),
-              child: SizedBox(
-                width: 78,
-                child: Image.asset(
-                  HomeCardAssets.heroCosmetics,
-                  fit: BoxFit.contain,
-                  alignment: Alignment.centerRight,
-                  filterQuality: FilterQuality.high,
+              const Padding(
+                padding: EdgeInsets.only(left: 8),
+                child: Icon(
+                  LucideIcons.chevronRight,
+                  size: 20,
+                  color: Color(0xFFD96B8A),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-    ),
-    );
-  }
-}
-
-class _HeroTactilePressable extends StatefulWidget {
-  final Widget child;
-  final VoidCallback? onTap;
-
-  const _HeroTactilePressable({required this.child, this.onTap});
-
-  @override
-  State<_HeroTactilePressable> createState() => _HeroTactilePressableState();
-}
-
-class _HeroTactilePressableState extends State<_HeroTactilePressable> {
-  bool _isPressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _isPressed = true),
-      onTapUp: (_) {
-        setState(() => _isPressed = false);
-        HapticFeedback.lightImpact();
-        widget.onTap?.call();
-      },
-      onTapCancel: () => setState(() => _isPressed = false),
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedScale(
-        scale: _isPressed ? 0.978 : 1.0,
-        duration: Duration(milliseconds: _isPressed ? 90 : 220),
-        curve: _isPressed ? Curves.easeOutCubic : Curves.easeOutBack,
-        child: widget.child,
       ),
     );
   }
