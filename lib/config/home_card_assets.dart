@@ -12,14 +12,15 @@ class HomeCardAssets {
   static const myGlamsPreview3 = 'assets/looks/doll_makeup.png';
   static const myGlamsBookmarkIcon = 'assets/images/my_glams_bookmark_icon.png';
 
-  /// Supply `assets/images/color_palette_image.png` to replace the swatches.
-  static const String? colorPaletteImage = null;
+  /// Color palette 10-swatch grid image.
+  static const colorPaletteImage = 'assets/images/color_palette_image.png';
 
   static const precache = <String>[
     logo,
     heroCosmetics,
     scanLookPortrait,
     productCheckImage,
+    colorPaletteImage,
     myGlamsBookmarkIcon,
     myGlamsPreview1,
     myGlamsPreview2,

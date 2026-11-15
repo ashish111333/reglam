@@ -301,14 +301,6 @@ class _ColorPaletteCard extends StatelessWidget {
 
   const _ColorPaletteCard({this.onTap});
 
-  static const swatches = [
-    Color(0xFFE58E8D),
-    Color(0xFFD98778),
-    Color(0xFFB96D78),
-    Color(0xFFF0B2A1),
-    Color(0xFFC85F78),
-  ];
-
   @override
   Widget build(BuildContext context) {
     return _CardShell(
@@ -316,29 +308,15 @@ class _ColorPaletteCard extends StatelessWidget {
       child: Stack(
         children: [
           Positioned(
-            top: 15,
-            left: 14,
-            right: 14,
-            child: HomeCardAssets.colorPaletteImage == null
-                ? Row(
-                    children: [
-                      for (var index = 0; index < swatches.length; index++) ...[
-                        if (index > 0) const SizedBox(width: 5),
-                        Expanded(
-                          child: _PaletteSwatch(
-                            color: swatches[index],
-                            wide: index == 4,
-                          ),
-                        ),
-                      ],
-                    ],
-                  )
-                : Image.asset(
-                    HomeCardAssets.colorPaletteImage!,
-                    height: 45,
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.high,
-                  ),
+            top: 16,
+            left: 12,
+            right: 12,
+            child: Image.asset(
+              HomeCardAssets.colorPaletteImage,
+              height: 64,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+            ),
           ),
           const Positioned(
             left: 15,
@@ -365,32 +343,6 @@ class _ColorPaletteCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PaletteSwatch extends StatelessWidget {
-  final Color color;
-  final bool wide;
-
-  const _PaletteSwatch({required this.color, required this.wide});
-
-  @override
-  Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: wide ? 1.7 : 1,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: color,
-          shape: wide ? BoxShape.rectangle : BoxShape.circle,
-          borderRadius: wide ? BorderRadius.circular(12) : null,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [color.withValues(alpha: 0.65), color],
-          ),
-        ),
       ),
     );
   }
