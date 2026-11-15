@@ -9,6 +9,7 @@ import '../theme/app_theme.dart';
 class HomeFeatureGrid extends StatelessWidget {
   final VoidCallback onScanLookTap;
   final VoidCallback onSavedLooksTap;
+  final VoidCallback? onProductMatchTap;
   final VoidCallback? onProductCheckTap;
   final VoidCallback? onColorPaletteTap;
 
@@ -16,6 +17,7 @@ class HomeFeatureGrid extends StatelessWidget {
     super.key,
     required this.onScanLookTap,
     required this.onSavedLooksTap,
+    this.onProductMatchTap,
     this.onProductCheckTap,
     this.onColorPaletteTap,
   });
@@ -49,7 +51,9 @@ class HomeFeatureGrid extends StatelessWidget {
                     child: Column(
                       children: [
                         Expanded(
-                          child: _ProductCheckCard(onTap: onProductCheckTap),
+                          child: _ProductMatchCard(
+                            onTap: onProductMatchTap ?? onProductCheckTap,
+                          ),
                         ),
                         const SizedBox(height: gap),
                         Expanded(
@@ -148,10 +152,10 @@ class _CopyLookCard extends StatelessWidget {
   }
 }
 
-class _ProductCheckCard extends StatelessWidget {
+class _ProductMatchCard extends StatelessWidget {
   final VoidCallback? onTap;
 
-  const _ProductCheckCard({this.onTap});
+  const _ProductMatchCard({this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -165,7 +169,7 @@ class _ProductCheckCard extends StatelessWidget {
             width: 82,
             height: 96,
             child: Image.asset(
-              HomeCardAssets.productCheckImage,
+              HomeCardAssets.productMatchImage,
               fit: BoxFit.contain,
               alignment: Alignment.topRight,
               filterQuality: FilterQuality.high,
@@ -176,7 +180,7 @@ class _ProductCheckCard extends StatelessWidget {
             right: 30,
             bottom: 16,
             child: Text(
-              'Product\nCheck',
+              'Product\nMatch',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

@@ -5,7 +5,8 @@ class HomeCardAssets {
   static const logo = 'assets/images/reglam_logo.png';
   static const heroCosmetics = 'assets/images/banner_cosmetics.png';
   static const scanLookPortrait = 'assets/looks/model_selfie.png';
-  static const productCheckImage = 'assets/images/product_check_cosmetics.png';
+  static const productMatchImage = 'assets/images/product_check_cosmetics.png';
+  static const productCheckImage = productMatchImage;
   static const myGlamsPreview1 = 'assets/looks/clean_girl.png';
   static const myGlamsPreview2 = 'assets/looks/soft_glam.png';
   static const myGlamsPreview3 = 'assets/looks/doll_makeup.png';
