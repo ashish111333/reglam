@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../config/home_card_assets.dart';
 import '../theme/app_theme.dart';
-import '../widgets/home_card_shell.dart';
 import '../widgets/home_feature_grid.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -158,7 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                   child: _buildHeroBanner(),
                                 ),
-                                const SizedBox(height: 20),
+                                const SizedBox(height: 10),
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: horizontalPadding,
@@ -186,11 +186,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildHeroBanner() {
     return AspectRatio(
-      aspectRatio: 350 / 144,
-      child: HomeCardShell(
+      aspectRatio: 350 / 160,
+      child: _HeroTactilePressable(
         onTap: widget.onScanLookTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
           child: Row(
             children: [
               Expanded(
@@ -264,12 +264,81 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: EdgeInsets.only(left: 8),
                 child: Icon(
                   LucideIcons.chevronRight,
-                  size: 20,
+                  size: 18,
                   color: Color(0xFFD96B8A),
                 ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeroTactilePressable extends StatefulWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+
+  const _HeroTactilePressable({required this.child, this.onTap});
+
+  @override
+  State<_HeroTactilePressable> createState() => _HeroTactilePressableState();
+}
+
+class _HeroTactilePressableState extends State<_HeroTactilePressable> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) {
+        setState(() => _isPressed = false);
+        HapticFeedback.lightImpact();
+        widget.onTap?.call();
+      },
+      onTapCancel: () => setState(() => _isPressed = false),
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedScale(
+        scale: _isPressed ? 0.960 : 1.0,
+        duration: Duration(milliseconds: _isPressed ? 90 : 220),
+        curve: _isPressed ? Curves.easeOutCubic : Curves.easeOutBack,
+        child: AnimatedContainer(
+          duration: Duration(milliseconds: _isPressed ? 90 : 220),
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFEFE5DC), Color(0xFFE8DDD1)],
+            ),
+            boxShadow: [
+              // Ambient elevation shadow (creates bold, lifted 3D float)
+              BoxShadow(
+                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.035 : 0.115),
+                blurRadius: _isPressed ? 10 : 34,
+                spreadRadius: _isPressed ? -3 : 0,
+                offset: Offset(0, _isPressed ? 4 : 16),
+              ),
+              // Mid-range body shadow (sculpts rich physical card volume)
+              BoxShadow(
+                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.03 : 0.09),
+                blurRadius: _isPressed ? 5 : 15,
+                spreadRadius: 0,
+                offset: Offset(0, _isPressed ? 2 : 6),
+              ),
+              // Crisp contact shadow (grounds bottom rim with high-end definition)
+              BoxShadow(
+                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.02 : 0.06),
+                blurRadius: _isPressed ? 2 : 5,
+                spreadRadius: 0,
+                offset: Offset(0, _isPressed ? 1 : 2),
+              ),
+            ],
+          ),
+          child: widget.child,
         ),
       ),
     );
