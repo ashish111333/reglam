@@ -193,15 +193,16 @@ class _HomeScreenState extends State<HomeScreen> {
         onTap: widget.onExploreTap ?? widget.onSeeAllTap ?? widget.onScanLookTap,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final iconHeight = constraints.maxHeight - 8.0;
+            final iconHeight = constraints.maxHeight - 12.0;
             final iconWidth = iconHeight * (330 / 320);
-            final titleSize = constraints.maxWidth < 340 ? 25.0 : 28.0;
+            final titleSize = constraints.maxWidth < 340 ? 24.0 : 28.0;
+            final textMarginLeft = constraints.maxWidth < 340 ? 12.0 : 14.0;
             return Padding(
               padding: const EdgeInsets.only(
-                left: 4.0,
+                left: 6.0,
                 right: 12.0,
-                top: 4.0,
-                bottom: 4.0,
+                top: 6.0,
+                bottom: 6.0,
               ),
               child: Row(
                 children: [
@@ -218,7 +219,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: textMarginLeft),
                   Expanded(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
