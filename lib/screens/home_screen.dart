@@ -1,11 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../config/home_card_assets.dart';
 import '../theme/app_theme.dart';
+import '../widgets/home_card_shell.dart';
 import '../widgets/home_feature_grid.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -14,6 +13,7 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback? onSeeAllTap;
   final VoidCallback onProfileTap;
   final VoidCallback? onFaceScanTap;
+  final VoidCallback? onExploreTap;
 
   const HomeScreen({
     super.key,
@@ -22,6 +22,7 @@ class HomeScreen extends StatefulWidget {
     this.onSeeAllTap,
     required this.onProfileTap,
     this.onFaceScanTap,
+    this.onExploreTap,
   });
 
   @override
@@ -186,159 +187,68 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildHeroBanner() {
     return AspectRatio(
-      aspectRatio: 350 / 160,
-      child: _HeroTactilePressable(
-        onTap: widget.onScanLookTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Headline: "Get" + Refined "Your Glam Routine." capsule
-                    FittedBox(
+      aspectRatio: 350 / 170,
+      child: HomeCardShell(
+        onTap: widget.onExploreTap ?? widget.onSeeAllTap ?? widget.onScanLookTap,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final iconWidth = constraints.maxWidth * 0.23;
+            final iconHeight = constraints.maxHeight * 0.68;
+            final titleSize = constraints.maxWidth < 340 ? 24.0 : 28.0;
+            return Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: constraints.maxWidth * 0.065,
+              ),
+              child: Row(
+                children: [
+                  // Reserved space for Explore icon, exactly matching My Glams card layout
+                  SizedBox(
+                    width: iconWidth,
+                    height: iconHeight,
+                  ),
+                  SizedBox(width: constraints.maxWidth * 0.045),
+                  Expanded(
+                    child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          const Text(
-                            'Get',
-                            style: TextStyle(
-                              fontSize: 21,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF240E1B),
-                              letterSpacing: -0.4,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF25484),
-                              borderRadius: BorderRadius.circular(20),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x38F25484),
-                                  blurRadius: 8,
-                                  offset: Offset(0, 2.5),
-                                ),
-                              ],
-                            ),
-                            child: const Text(
-                              'Your Glam Routine.',
+                      child: Text.rich(
+                        TextSpan(
+                          children: const [
+                            TextSpan(
+                              text: 'Explore ',
                               style: TextStyle(
-                                fontSize: 16.5,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                                letterSpacing: -0.2,
+                                color: Color(0xFFD96B8A),
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                          ),
-                        ],
+                            TextSpan(
+                              text: 'Makeup looks',
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: titleSize,
+                          letterSpacing: -0.5,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    // Supporting copy: TikTok-native invitation to explore & try on looks
-                    Text(
-                      'Explore viral makeup looks, try them on your face,\nand unlock your custom routine.',
-                      style: GoogleFonts.nunitoSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF6B4658),
-                        height: 1.3,
-                        letterSpacing: -0.1,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(
+                    LucideIcons.chevronRight,
+                    size: 18,
+                    color: Color(0xFFD96B8A),
+                  ),
+                ],
               ),
-              const Padding(
-                padding: EdgeInsets.only(left: 8),
-                child: Icon(
-                  LucideIcons.chevronRight,
-                  size: 18,
-                  color: Color(0xFFD96B8A),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HeroTactilePressable extends StatefulWidget {
-  final Widget child;
-  final VoidCallback? onTap;
-
-  const _HeroTactilePressable({required this.child, this.onTap});
-
-  @override
-  State<_HeroTactilePressable> createState() => _HeroTactilePressableState();
-}
-
-class _HeroTactilePressableState extends State<_HeroTactilePressable> {
-  bool _isPressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _isPressed = true),
-      onTapUp: (_) {
-        setState(() => _isPressed = false);
-        HapticFeedback.lightImpact();
-        widget.onTap?.call();
-      },
-      onTapCancel: () => setState(() => _isPressed = false),
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedScale(
-        scale: _isPressed ? 0.960 : 1.0,
-        duration: Duration(milliseconds: _isPressed ? 90 : 220),
-        curve: _isPressed ? Curves.easeOutCubic : Curves.easeOutBack,
-        child: AnimatedContainer(
-          duration: Duration(milliseconds: _isPressed ? 90 : 220),
-          curve: Curves.easeOutCubic,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFEFE5DC), Color(0xFFE8DDD1)],
-            ),
-            boxShadow: [
-              // Ambient elevation shadow (creates bold, lifted 3D float)
-              BoxShadow(
-                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.035 : 0.115),
-                blurRadius: _isPressed ? 10 : 34,
-                spreadRadius: _isPressed ? -3 : 0,
-                offset: Offset(0, _isPressed ? 4 : 16),
-              ),
-              // Mid-range body shadow (sculpts rich physical card volume)
-              BoxShadow(
-                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.03 : 0.09),
-                blurRadius: _isPressed ? 5 : 15,
-                spreadRadius: 0,
-                offset: Offset(0, _isPressed ? 2 : 6),
-              ),
-              // Crisp contact shadow (grounds bottom rim with high-end definition)
-              BoxShadow(
-                color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.02 : 0.06),
-                blurRadius: _isPressed ? 2 : 5,
-                spreadRadius: 0,
-                offset: Offset(0, _isPressed ? 1 : 2),
-              ),
-            ],
-          ),
-          child: widget.child,
+            );
+          },
         ),
       ),
     );
