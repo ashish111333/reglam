@@ -193,10 +193,10 @@ class _HomeScreenState extends State<HomeScreen> {
         onTap: widget.onExploreTap ?? widget.onSeeAllTap ?? widget.onScanLookTap,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final iconHeight = constraints.maxHeight - 12.0;
+            final iconHeight = constraints.maxHeight - 14.0;
             final iconWidth = iconHeight * (330 / 320);
             final titleSize = constraints.maxWidth < 340 ? 24.0 : 28.0;
-            final textMarginLeft = constraints.maxWidth < 340 ? 12.0 : 14.0;
+            final textMarginLeft = constraints.maxWidth < 340 ? 16.0 : 22.0;
             return Padding(
               padding: const EdgeInsets.only(
                 left: 6.0,
