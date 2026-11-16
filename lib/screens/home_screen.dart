@@ -192,57 +192,67 @@ class _HomeScreenState extends State<HomeScreen> {
         onTap: widget.onExploreTap ?? widget.onSeeAllTap ?? widget.onScanLookTap,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final iconWidth = constraints.maxWidth * 0.23;
-            final iconHeight = constraints.maxHeight * 0.68;
-            final titleSize = constraints.maxWidth < 340 ? 24.0 : 28.0;
+            final iconHeight = (constraints.maxHeight * 0.62).clamp(94.0, 108.0);
+            final iconWidth = iconHeight * (330 / 320);
+            final titleSize = constraints.maxWidth < 320 ? 30.0 : 34.0;
             return Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: constraints.maxWidth * 0.065,
+              padding: const EdgeInsets.only(
+                left: 14.0,
+                right: 12.0,
               ),
               child: Row(
                 children: [
-                  // Reserved space for Explore icon, exactly matching My Glams card layout
+                  // Left image extracted from reference: makeup brushes with soft squircle clip
                   SizedBox(
                     width: iconWidth,
                     height: iconHeight,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(iconHeight * 0.20),
+                      child: Image.asset(
+                        HomeCardAssets.exploreMakeupBrushes,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
+                      ),
+                    ),
                   ),
-                  SizedBox(width: constraints.maxWidth * 0.045),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text.rich(
-                        TextSpan(
-                          children: const [
-                            TextSpan(
-                              text: 'Explore ',
-                              style: TextStyle(
-                                color: Color(0xFFD96B8A),
-                                fontWeight: FontWeight.w700,
-                              ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Explore',
+                            style: TextStyle(
+                              fontSize: titleSize,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFFD96B8A),
+                              height: 1.02,
+                              letterSpacing: -0.8,
                             ),
-                            TextSpan(
-                              text: 'Makeup looks',
-                              style: TextStyle(
-                                color: AppColors.textPrimary,
-                                fontWeight: FontWeight.w700,
-                              ),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            'Makeup Looks',
+                            style: TextStyle(
+                              fontSize: titleSize,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                              height: 1.02,
+                              letterSpacing: -0.8,
                             ),
-                          ],
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: titleSize,
-                          letterSpacing: -0.5,
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   const Icon(
                     LucideIcons.chevronRight,
-                    size: 18,
+                    size: 20,
                     color: Color(0xFFD96B8A),
                   ),
                 ],
