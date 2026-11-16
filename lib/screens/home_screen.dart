@@ -189,25 +189,32 @@ class _HomeScreenState extends State<HomeScreen> {
     return AspectRatio(
       aspectRatio: 350 / 170,
       child: HomeCardShell(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFAF4EB), Color(0xFFEFE2CF)],
+        ),
         onTap: widget.onExploreTap ?? widget.onSeeAllTap ?? widget.onScanLookTap,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final iconHeight = (constraints.maxHeight * 0.62).clamp(94.0, 108.0);
+            final iconHeight = constraints.maxHeight - 8.0;
             final iconWidth = iconHeight * (330 / 320);
-            final titleSize = constraints.maxWidth < 320 ? 30.0 : 34.0;
+            final titleSize = constraints.maxWidth < 340 ? 25.0 : 28.0;
             return Padding(
               padding: const EdgeInsets.only(
-                left: 14.0,
+                left: 4.0,
                 right: 12.0,
+                top: 4.0,
+                bottom: 4.0,
               ),
               child: Row(
                 children: [
-                  // Left image extracted from reference: makeup brushes with soft squircle clip
+                  // Left image enlarged to sit close to top, left, and bottom edges
                   SizedBox(
                     width: iconWidth,
                     height: iconHeight,
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(iconHeight * 0.20),
+                      borderRadius: BorderRadius.circular(18),
                       child: Image.asset(
                         HomeCardAssets.exploreMakeupBrushes,
                         fit: BoxFit.contain,
@@ -215,7 +222,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -230,26 +237,37 @@ class _HomeScreenState extends State<HomeScreen> {
                               fontSize: titleSize,
                               fontWeight: FontWeight.w700,
                               color: const Color(0xFFD96B8A),
-                              height: 1.02,
-                              letterSpacing: -0.8,
+                              height: 1.05,
+                              letterSpacing: -0.6,
                             ),
                           ),
-                          const SizedBox(height: 1),
+                          const SizedBox(height: 2),
                           Text(
-                            'Makeup Looks',
+                            'Makeup',
                             style: TextStyle(
                               fontSize: titleSize,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
-                              height: 1.02,
-                              letterSpacing: -0.8,
+                              height: 1.05,
+                              letterSpacing: -0.6,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Looks',
+                            style: TextStyle(
+                              fontSize: titleSize,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                              height: 1.05,
+                              letterSpacing: -0.6,
                             ),
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   const Icon(
                     LucideIcons.chevronRight,
                     size: 20,
