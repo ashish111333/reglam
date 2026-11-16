@@ -189,11 +189,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return AspectRatio(
       aspectRatio: 350 / 170,
       child: HomeCardShell(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFFAF4EB), Color(0xFFEFE2CF)],
-        ),
         onTap: widget.onExploreTap ?? widget.onSeeAllTap ?? widget.onScanLookTap,
         child: LayoutBuilder(
           builder: (context, constraints) {

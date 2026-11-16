@@ -218,14 +218,14 @@ class _MyGlamsCard extends StatelessWidget {
                               TextSpan(
                                 text: 'My ',
                                 style: TextStyle(
-                                  color: Color(0xFFD96B8A),
+                                  color: AppColors.textPrimary,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                               TextSpan(
                                 text: 'Glams',
                                 style: TextStyle(
-                                  color: AppColors.textPrimary,
+                                  color: const Color(0xFFD96B8A),
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
