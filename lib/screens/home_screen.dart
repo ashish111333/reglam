@@ -189,6 +189,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return AspectRatio(
       aspectRatio: 350 / 170,
       child: HomeCardShell(
+        borderRadius: 28.0,
         onTap: widget.onExploreTap ?? widget.onSeeAllTap ?? widget.onScanLookTap,
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -209,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     width: iconWidth,
                     height: iconHeight,
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(20),
                       child: Image.asset(
                         HomeCardAssets.exploreMakeupBrushes,
                         fit: BoxFit.contain,
