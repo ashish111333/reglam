@@ -197,7 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onTap: widget.onExploreTap ?? widget.onSeeAllTap ?? widget.onScanLookTap,
         child: Semantics(
           button: true,
-          label: 'Explore Makeup Looks',
+          label: 'Get Your Glam Routine',
           child: Image.asset(
             HomeCardAssets.exploreMakeupBanner,
             fit: BoxFit.cover,

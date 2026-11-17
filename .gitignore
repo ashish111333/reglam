@@ -11,6 +11,7 @@
 migrate_working_dir/
 Thumbs.db
 assets/Screenshot_*.png
+assets/**/test_*
 
 # IntelliJ IDEA / Android Studio
 .idea/
