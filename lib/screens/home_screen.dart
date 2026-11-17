@@ -51,7 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
     const horizontalPadding = 20.0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFEFECE6),
+      backgroundColor: const Color(0xFFF6F3EF),
       body: SafeArea(
         bottom: false,
         child: Column(
