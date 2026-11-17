@@ -59,7 +59,7 @@ class _HomeCardShellState extends State<HomeCardShell> {
             const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFF5EDE5), Color(0xFFF1E7DD)],
+              colors: [Color(0xFFEFE8D6), Color(0xFFEADFCD)],
             ));
 
     return GestureDetector(
