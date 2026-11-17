@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
-  // Soft off-white canvas background
-  static const Color softOffWhite = Color(0xFFFAF9F6);
+  // Soft cloud greige canvas background for 3D card pop and glowing rims
+  static const Color softOffWhite = Color(0xFFEFECE6);
   static const Color delicateOrchid = Color(0xFFF3E8F2);
   static const Color background = softOffWhite;
   static const Color surface = Color(0xFFFFFFFF);
