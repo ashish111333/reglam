@@ -92,10 +92,10 @@ class _CopyLookCard extends StatelessWidget {
       child: Stack(
         children: [
           Positioned(
-            top: 14,
-            left: 10,
-            right: 10,
-            bottom: 54,
+            top: 20,
+            left: 16,
+            right: 16,
+            bottom: 58,
             child: Image.asset(
               HomeCardAssets.copyLookImage,
               fit: BoxFit.contain,
