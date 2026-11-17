@@ -223,16 +223,26 @@ class _MyGlamsCard extends StatelessWidget {
                       ),
                       SizedBox(width: constraints.maxWidth * 0.05),
                       Expanded(
-                        child: Text(
-                          'My Glams',
+                        child: Text.rich(
+                          TextSpan(
+                            text: 'My ',
+                            style: TextStyle(
+                              fontSize: titleSize,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                              letterSpacing: -0.5,
+                            ),
+                            children: const [
+                              TextSpan(
+                                text: 'Glams',
+                                style: TextStyle(
+                                  color: AppColors.accentPink,
+                                ),
+                              ),
+                            ],
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: titleSize,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                            letterSpacing: -0.5,
-                          ),
                         ),
                       ),
                     ],
