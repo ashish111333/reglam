@@ -195,9 +195,8 @@ class _HomeScreenState extends State<HomeScreen> {
           builder: (context, constraints) {
             final iconHeight = constraints.maxHeight - 14.0;
             final iconWidth = iconHeight * (330 / 320);
-            final exploreSize = constraints.maxWidth < 340 ? 24.0 : 28.0;
-            final looksSize = constraints.maxWidth < 340 ? 19.0 : 22.0;
-            final textMarginLeft = constraints.maxWidth < 340 ? 14.0 : 18.0;
+            final titleSize = constraints.maxWidth < 340 ? 24.0 : 28.0;
+            final textMarginLeft = constraints.maxWidth < 340 ? 16.0 : 22.0;
             return Padding(
               padding: const EdgeInsets.only(
                 left: 6.0,
@@ -222,50 +221,54 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   SizedBox(width: textMarginLeft),
                   Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Top line: Explore right in line with the arrow
-                        Row(
-                          children: [
-                            Text(
-                              'Explore',
-                              style: TextStyle(
-                                fontSize: exploreSize,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFFD96B8A),
-                                height: 1.05,
-                                letterSpacing: -0.6,
-                              ),
-                            ),
-                            const Spacer(),
-                            const Icon(
-                              LucideIcons.chevronRight,
-                              size: 20,
-                              color: Color(0xFFD96B8A),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 5),
-                        // Second line: Makeup Looks in a single line
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            'Makeup Looks',
-                            maxLines: 1,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Explore',
                             style: TextStyle(
-                              fontSize: looksSize,
+                              fontSize: titleSize,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFFD96B8A),
+                              height: 1.05,
+                              letterSpacing: -0.6,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Makeup',
+                            style: TextStyle(
+                              fontSize: titleSize,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
                               height: 1.05,
-                              letterSpacing: -0.5,
+                              letterSpacing: -0.6,
                             ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 2),
+                          Text(
+                            'Looks',
+                            style: TextStyle(
+                              fontSize: titleSize,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                              height: 1.05,
+                              letterSpacing: -0.6,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                  ),
+                  const SizedBox(width: 6),
+                  const Icon(
+                    LucideIcons.chevronRight,
+                    size: 20,
+                    color: Color(0xFFD96B8A),
                   ),
                 ],
               ),
