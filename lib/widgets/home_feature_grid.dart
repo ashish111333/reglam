@@ -90,8 +90,19 @@ class _CopyLookCard extends StatelessWidget {
     return HomeCardShell(
       onTap: onTap,
       child: Stack(
-        children: const [
+        children: [
           Positioned(
+            top: 14,
+            left: 10,
+            right: 10,
+            bottom: 54,
+            child: Image.asset(
+              HomeCardAssets.copyLookImage,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+            ),
+          ),
+          const Positioned(
             left: 15,
             right: 32,
             bottom: 16,
@@ -107,7 +118,7 @@ class _CopyLookCard extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(
+          const Positioned(
             right: 13,
             bottom: 17,
             child: Icon(
@@ -212,29 +223,14 @@ class _MyGlamsCard extends StatelessWidget {
                       ),
                       SizedBox(width: constraints.maxWidth * 0.05),
                       Expanded(
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: 'My ',
-                                style: TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              TextSpan(
-                                text: 'Glams',
-                                style: TextStyle(
-                                  color: const Color(0xFFD96B8A),
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
+                        child: Text(
+                          'My Glams',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: titleSize,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
                             letterSpacing: -0.5,
                           ),
                         ),

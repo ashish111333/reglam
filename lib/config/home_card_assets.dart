@@ -6,6 +6,7 @@ class HomeCardAssets {
   static const exploreMakeupBrushes = 'assets/images/explore_makeup_brushes.png';
   static const heroCosmetics = 'assets/images/banner_cosmetics.png';
   static const scanLookPortrait = 'assets/looks/model_selfie.png';
+  static const copyLookImage = 'assets/images/copy_look_polaroid.png';
   static const productMatchImage = 'assets/images/product_check_cosmetics.png';
   static const productCheckImage = productMatchImage;
   static const myGlamsPreview1 = 'assets/looks/clean_girl.png';
@@ -20,6 +21,7 @@ class HomeCardAssets {
     logo,
     exploreMakeupBrushes,
     scanLookPortrait,
+    copyLookImage,
     productCheckImage,
     colorPaletteImage,
     myGlamsBookmarkIcon,
