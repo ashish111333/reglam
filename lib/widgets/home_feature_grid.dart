@@ -307,7 +307,7 @@ class _ColorPaletteCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 22,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                   letterSpacing: -0.3,
                 ),
@@ -315,7 +315,7 @@ class _ColorPaletteCard extends StatelessWidget {
             ),
           ),
           const Positioned(
-            right: 13,
+            right: 8,
             bottom: 16,
             child: Icon(
               LucideIcons.chevronRight,
