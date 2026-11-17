@@ -4,6 +4,7 @@ class HomeCardAssets {
 
   static const logo = 'assets/images/reglam_logo.png';
   static const exploreMakeupBrushes = 'assets/images/explore_makeup_brushes.png';
+  static const exploreMakeupBanner = 'assets/images/explore_makeup_banner.png';
   static const heroCosmetics = 'assets/images/banner_cosmetics.png';
   static const scanLookPortrait = 'assets/looks/model_selfie.png';
   static const copyLookImage = 'assets/images/copy_look_polaroid.png';
@@ -19,6 +20,7 @@ class HomeCardAssets {
 
   static const precache = <String>[
     logo,
+    exploreMakeupBanner,
     exploreMakeupBrushes,
     scanLookPortrait,
     copyLookImage,

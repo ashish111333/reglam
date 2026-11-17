@@ -12,6 +12,8 @@ class HomeCardShell extends StatefulWidget {
   final Gradient? gradient;
   final bool hasShadow;
   final bool hasBorder;
+  final Color? borderColor;
+  final double? borderWidth;
 
   const HomeCardShell({
     super.key,
@@ -22,6 +24,8 @@ class HomeCardShell extends StatefulWidget {
     this.gradient,
     this.hasShadow = true,
     this.hasBorder = true,
+    this.borderColor,
+    this.borderWidth,
   });
 
   @override
@@ -76,8 +80,9 @@ class _HomeCardShellState extends State<HomeCardShell> {
             gradient: fillGradient,
             border: widget.hasBorder
                 ? Border.all(
-                    color: const Color(0xFFFFFFFF).withValues(alpha: _isPressed ? 0.35 : 0.75),
-                    width: 0.8,
+                    color: widget.borderColor ??
+                        const Color(0xFFFFFFFF).withValues(alpha: _isPressed ? 0.35 : 0.75),
+                    width: widget.borderWidth ?? 0.8,
                   )
                 : null,
             boxShadow: widget.hasShadow

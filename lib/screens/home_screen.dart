@@ -159,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                   child: _buildHeroBanner(),
                                 ),
-                                const SizedBox(height: 10),
+                                const SizedBox(height: 16),
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: horizontalPadding,
@@ -187,93 +187,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildHeroBanner() {
     return AspectRatio(
-      aspectRatio: 350 / 170,
+      aspectRatio: 350 / 168,
       child: HomeCardShell(
-        borderRadius: 28.0,
+        borderRadius: 22.0,
+        hasShadow: false,
+        hasBorder: true,
+        borderColor: Colors.white,
+        borderWidth: 1.4,
         onTap: widget.onExploreTap ?? widget.onSeeAllTap ?? widget.onScanLookTap,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final iconHeight = constraints.maxHeight - 14.0;
-            final iconWidth = iconHeight * (330 / 320);
-            final titleSize = constraints.maxWidth < 340 ? 24.0 : 28.0;
-            final textMarginLeft = constraints.maxWidth < 340 ? 16.0 : 22.0;
-            return Padding(
-              padding: const EdgeInsets.only(
-                left: 6.0,
-                right: 14.0,
-                top: 6.0,
-                bottom: 6.0,
-              ),
-              child: Row(
-                children: [
-                  // Left image enlarged to sit close to top, left, and bottom edges
-                  SizedBox(
-                    width: iconWidth,
-                    height: iconHeight,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: Image.asset(
-                        HomeCardAssets.exploreMakeupBrushes,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.high,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: textMarginLeft),
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Explore',
-                            style: TextStyle(
-                              fontSize: titleSize,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFFD96B8A),
-                              height: 1.05,
-                              letterSpacing: -0.6,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Makeup',
-                            style: TextStyle(
-                              fontSize: titleSize,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                              height: 1.05,
-                              letterSpacing: -0.6,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Looks',
-                            style: TextStyle(
-                              fontSize: titleSize,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                              height: 1.05,
-                              letterSpacing: -0.6,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  const Icon(
-                    LucideIcons.chevronRight,
-                    size: 20,
-                    color: Color(0xFFD96B8A),
-                  ),
-                ],
-              ),
-            );
-          },
+        child: Semantics(
+          button: true,
+          label: 'Explore Makeup Looks',
+          child: Image.asset(
+            HomeCardAssets.exploreMakeupBanner,
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.high,
+          ),
         ),
       ),
     );
