@@ -197,7 +197,7 @@ class _MyGlamsCard extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.only(
                     left: constraints.maxWidth * 0.055,
-                    right: constraints.maxWidth * 0.10,
+                    right: 40.0,
                   ),
                   child: Row(
                     children: [
@@ -247,12 +247,12 @@ class _MyGlamsCard extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.centerRight,
                   child: Padding(
-                    padding: EdgeInsets.only(
-                      right: constraints.maxWidth * 0.08,
+                    padding: const EdgeInsets.only(
+                      right: 14.0,
                     ),
                     child: const Icon(
                       LucideIcons.chevronRight,
-                      size: 18,
+                      size: 20,
                       color: Color(0xFFD96B8A),
                     ),
                   ),
