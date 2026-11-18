@@ -49,6 +49,11 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     const horizontalPadding = 20.0;
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+    // On iOS, the floating navbar sits higher due to the home indicator safe area.
+    // An extra 14px padding (118 vs 104) ensures an elegant, small margin between My Glams
+    // and the navbar on iOS, while preserving Android's layout untouched.
+    final bottomNavPadding = isIOS ? 118.0 : 104.0;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF6F3EF),
@@ -103,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(
               child: Padding(
                 // Keep the content above the parent-owned floating nav bar.
-                padding: const EdgeInsets.only(bottom: 104),
+                padding: EdgeInsets.only(bottom: bottomNavPadding),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     return GestureDetector(
