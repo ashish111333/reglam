@@ -98,7 +98,7 @@ class _CopyLookCard extends StatelessWidget {
             bottom: 56,
             child: Transform.scale(
               scaleX: 1.08,
-              scaleY: 1.24,
+              scaleY: 1.18,
               child: Image.asset(
                 HomeCardAssets.copyLookImage,
                 fit: BoxFit.contain,
