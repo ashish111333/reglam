@@ -110,7 +110,7 @@ class _CopyLookCard extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Text(
-                'Makeup Scan',
+                'Scan Look',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
