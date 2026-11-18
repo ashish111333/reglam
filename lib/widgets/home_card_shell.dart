@@ -14,6 +14,9 @@ class HomeCardShell extends StatefulWidget {
   final bool hasBorder;
   final Color? borderColor;
   final double? borderWidth;
+  final bool hasInnerHighlight;
+  final Color? innerHighlightColor;
+  final double? innerHighlightWidth;
 
   const HomeCardShell({
     super.key,
@@ -26,6 +29,9 @@ class HomeCardShell extends StatefulWidget {
     this.hasBorder = true,
     this.borderColor,
     this.borderWidth,
+    this.hasInnerHighlight = true,
+    this.innerHighlightColor,
+    this.innerHighlightWidth,
   });
 
   @override
@@ -52,7 +58,6 @@ class _HomeCardShellState extends State<HomeCardShell> {
   @override
   Widget build(BuildContext context) {
     final r = widget.borderRadius;
-    final innerR = (r - 1).clamp(0.0, double.infinity);
     final fillGradient = widget.backgroundColor != null
         ? null
         : (widget.gradient ??
@@ -61,6 +66,10 @@ class _HomeCardShellState extends State<HomeCardShell> {
               end: Alignment.bottomRight,
               colors: [Color(0xFFF6EFE8), Color(0xFFF0E6DE)],
             ));
+
+    final effectiveHighlightWidth = widget.innerHighlightWidth ?? 0.5;
+    final effectiveHighlightColor = widget.innerHighlightColor ??
+        const Color(0xFFFFFFFF).withValues(alpha: _isPressed ? 0.5 : 1.0);
 
     return GestureDetector(
       onTapDown: _handleTapDown,
@@ -81,8 +90,10 @@ class _HomeCardShellState extends State<HomeCardShell> {
             border: widget.hasBorder
                 ? Border.all(
                     color: widget.borderColor ??
-                        const Color(0xFFFFFFFF).withValues(alpha: _isPressed ? 0.35 : 0.75),
-                    width: widget.borderWidth ?? 0.8,
+                        (widget.hasInnerHighlight
+                            ? effectiveHighlightColor
+                            : const Color(0xFFFFFFFF).withValues(alpha: _isPressed ? 0.35 : 0.75)),
+                    width: widget.borderWidth ?? (widget.hasInnerHighlight ? effectiveHighlightWidth : 0.8),
                   )
                 : null,
             boxShadow: widget.hasShadow
@@ -111,10 +122,19 @@ class _HomeCardShellState extends State<HomeCardShell> {
                   ]
                 : null,
           ),
-          child: Padding(
-            padding: widget.hasBorder ? const EdgeInsets.all(1) : EdgeInsets.zero,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(widget.hasBorder ? innerR : r),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(r),
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: widget.hasInnerHighlight
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(r),
+                      border: Border.all(
+                        color: effectiveHighlightColor,
+                        width: effectiveHighlightWidth,
+                      ),
+                    )
+                  : const BoxDecoration(),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: widget.backgroundColor,

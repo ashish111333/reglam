@@ -194,6 +194,7 @@ class _HomeScreenState extends State<HomeScreen> {
         hasBorder: true,
         borderColor: Colors.white,
         borderWidth: 1.4,
+        hasInnerHighlight: false,
         onTap: widget.onExploreTap ?? widget.onSeeAllTap ?? widget.onScanLookTap,
         child: Semantics(
           button: true,
