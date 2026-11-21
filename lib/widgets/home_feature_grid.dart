@@ -118,9 +118,9 @@ class _CopyLookCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 23,
+                  fontSize: 25,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: Color(0xFF382321),
                   letterSpacing: -0.3,
                 ),
               ),
@@ -173,10 +173,10 @@ class _ProductMatchCard extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 22,
+                fontSize: 24,
                 height: 1.08,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: Color(0xFF382321),
                 letterSpacing: -0.3,
               ),
             ),
@@ -236,7 +236,7 @@ class _MyGlamsCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: titleSize,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF4A1525), // Deep dark burgundy
+                            color: const Color(0xFF382321), // Dark espresso
                             letterSpacing: -0.5,
                           ),
                           maxLines: 1,
@@ -304,9 +304,9 @@ class _ColorPaletteCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 24,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: Color(0xFF382321),
                   letterSpacing: -0.3,
                 ),
               ),
