@@ -250,9 +250,7 @@ class _MyGlamsCard extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.centerRight,
                   child: Padding(
-                    padding: const EdgeInsets.only(
-                      right: 14.0,
-                    ),
+                    padding: const EdgeInsets.only(right: 14.0),
                     child: const Icon(
                       LucideIcons.chevronRight,
                       size: 20,
@@ -281,14 +279,47 @@ class _ColorPaletteCard extends StatelessWidget {
       child: Stack(
         children: [
           Positioned(
-            top: 16,
-            left: 12,
-            right: 12,
-            child: Image.asset(
-              HomeCardAssets.colorPaletteImage,
-              height: 64,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.high,
+            top: 8,
+            left: 8,
+            right: 8,
+            child: Center(
+              child: Transform.translate(
+                offset: const Offset(-4, -4),
+                child: Transform.scale(
+                  scale: 1.12,
+                  alignment: Alignment.topCenter,
+                  child: ColorFiltered(
+                    colorFilter: const ColorFilter.matrix([
+                      0.894661,
+                      0.069355,
+                      0.006984,
+                      0,
+                      0,
+                      0.020661,
+                      0.942355,
+                      0.006984,
+                      0,
+                      0,
+                      0.020661,
+                      0.069355,
+                      0.880,
+                      0,
+                      0,
+                      0,
+                      0,
+                      0,
+                      1,
+                      0,
+                    ]),
+                    child: Image.asset(
+                      HomeCardAssets.colorPaletteImage,
+                      height: 74,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.high,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
           const Positioned(
