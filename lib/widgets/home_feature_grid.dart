@@ -208,7 +208,7 @@ class _MyGlamsCard extends StatelessWidget {
         builder: (context, constraints) {
           final iconWidth = constraints.maxWidth * 0.23;
           final iconHeight = constraints.maxHeight * 0.70;
-          final titleSize = constraints.maxWidth < 320 ? 28.0 : 32.0;
+          final titleSize = constraints.maxWidth < 320 ? 25.0 : 29.0;
           return Stack(
             children: [
               Positioned.fill(
@@ -231,7 +231,7 @@ class _MyGlamsCard extends StatelessWidget {
                       SizedBox(width: constraints.maxWidth * 0.05),
                       Expanded(
                         child: Text(
-                          'My Glams',
+                          'Saved Glams',
                           style: TextStyle(
                             fontSize: titleSize,
                             fontWeight: FontWeight.w700,
