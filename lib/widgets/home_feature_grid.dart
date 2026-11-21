@@ -300,7 +300,7 @@ class _ColorPaletteCard extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Text(
-                'Color Palette',
+                'Color Lab',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
