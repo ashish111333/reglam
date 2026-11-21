@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../config/home_card_assets.dart';
-import '../theme/app_theme.dart';
 import 'home_card_shell.dart';
 
 /// Asymmetric Home feature layout from the ReGlam style 2 reference.
