@@ -275,15 +275,15 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Intro subtitle
+                    // Intro subtitle / tip text
                     const Text(
-                      'Upload any makeup look from Pinterest, Instagram, or Photos to decode its pigments and adapt the steps to your face.',
+                      'Upload any makeup look, decode the glam and try it on.',
                       style: TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w400,
-                        color: Color(0xFF6E5652),
-                        height: 1.4,
-                        letterSpacing: -0.1,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF5E4844),
+                        height: 1.35,
+                        letterSpacing: -0.2,
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -291,7 +291,7 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
                     // Elongated Luxury Upload Viewport Card (with 3D Pinterest icon)
                     _buildUploadViewport(hasImage),
 
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 22),
 
                     // Dual Actions Row: Photos / Pinterest & Take Photo
                     if (!hasImage)
@@ -340,7 +340,7 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
   /// Dashed border, 4 viewfinder corner brackets, 3D Pinterest photo icon.
   Widget _buildUploadViewport(bool hasImage) {
     return Container(
-      height: 420, // Elongated to fill canvas gracefully
+      height: 495, // Elongated to fill canvas and reduce empty vertical space
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
@@ -571,16 +571,16 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
   }) {
     return HomeCardShell(
       onTap: onTap,
-      borderRadius: 32,
+      borderRadius: 35,
       child: Container(
-        height: 64,
+        height: 70,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               icon,
-              size: 24,
+              size: 26,
               color: const Color(0xFFC4869A),
             ),
             const SizedBox(width: 10),
@@ -588,7 +588,7 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
               child: Text(
                 label,
                 style: const TextStyle(
-                  fontSize: 16.5,
+                  fontSize: 17,
                   fontWeight: FontWeight.w700,
                   color: _ScanLookTheme.espresso,
                   height: 1.15,
