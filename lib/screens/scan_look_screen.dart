@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../config/home_card_assets.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/dashed_border_box.dart';
 import '../widgets/home_card_shell.dart';
@@ -193,7 +192,7 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
           children: [
             const SizedBox(height: 8),
 
-            // Top Navigation Bar matching reference: Left Arrow, Center Logo, Right Profile
+            // Top Navigation Bar: Left Back Arrow & Centered "Scan Look" Title
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: SizedBox(
@@ -228,35 +227,15 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
                       ),
                     ),
 
-                    // Centered ReGlam Logo
-                    Center(
-                      child: Image.asset(
-                        HomeCardAssets.logo,
-                        height: 38,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-
-                    // Right Profile Button
-                    Positioned(
-                      right: 0,
-                      child: GestureDetector(
-                        onTap: () => widget.onTabSelected(3),
-                        behavior: HitTestBehavior.opaque,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFFDECEF),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Center(
-                            child: Icon(
-                              LucideIcons.user,
-                              size: 17,
-                              color: _ScanLookTheme.espresso,
-                            ),
-                          ),
+                    // Centered "Scan Look" Title
+                    const Center(
+                      child: Text(
+                        'Scan Look',
+                        style: TextStyle(
+                          fontSize: 20.5,
+                          fontWeight: FontWeight.w800,
+                          color: _ScanLookTheme.espresso,
+                          letterSpacing: -0.4,
                         ),
                       ),
                     ),
