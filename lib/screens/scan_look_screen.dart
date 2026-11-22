@@ -196,30 +196,24 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: SizedBox(
-                height: 42,
+                height: 44,
                 child: Stack(
+                  clipBehavior: Clip.none,
                   alignment: Alignment.center,
                   children: [
-                    // Back Button
+                    // Circular Tactile Back Button matching the screen's card buttons
                     Positioned(
                       left: 0,
-                      child: GestureDetector(
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          widget.onBack();
-                        },
-                        behavior: HitTestBehavior.opaque,
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: const BoxDecoration(
-                            color: Colors.transparent,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Center(
+                      child: HomeCardShell(
+                        onTap: widget.onBack,
+                        borderRadius: 20,
+                        child: const SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: Center(
                             child: Icon(
                               LucideIcons.chevronLeft,
-                              size: 24,
+                              size: 21,
                               color: _ScanLookTheme.espresso,
                             ),
                           ),
