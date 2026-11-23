@@ -1230,13 +1230,11 @@ class _LiquidGlassSlabPainter extends CustomPainter {
   }
 }
 
-/// Renders Concept 03: Architectural Topography
-/// Ultra-fine hair-thin golden aesthetician elevation curves that progressively increase in number,
-/// mapping bone structure and facial volume across the scan.
+/// Renders Geometric Facial Poly-Mesh with Progressive Dot-to-Dot Connections in Dim Pink
 class _FacialMeshPainter extends CustomPainter {
   final DetectedFaceData faceData;
   final double progress; // 0.0 to 1.0 from slab sweep controller
-  final double scanProgress; // 0.0 to 1.0 overall scan progress (governs progressive curve emergence)
+  final double scanProgress; // 0.0 to 1.0 overall scan progress (governs progressive dot connection)
   final double sweepY;
   final double glassHeight;
 
@@ -1265,12 +1263,7 @@ class _FacialMeshPainter extends CustomPainter {
 
     final slabCenterY = sweepY + (glassHeight / 2.0);
 
-    // Luxury Architectural Golden Palette
-    const goldLine = Color(0xFFDFBA98);
-    const goldBright = Color(0xFFF9E7D0);
-    const goldCore = Color(0xFFFFFDF8);
-
-    // Derive face bounding box geometry
+    // Bounding box geometry
     final box = faceData.boundingBox;
     final fLeft = offsetX + box.left * scale;
     final fTop = offsetY + box.top * scale;
@@ -1281,216 +1274,220 @@ class _FacialMeshPainter extends CustomPainter {
     final fw = fRight - fLeft;
     final fh = fBottom - fTop;
 
-    // Build the master library of architectural topographical curves
-    final List<Path> topoCurves = [];
+    // 1. Gather all anatomical 3D facial mesh dots
+    final List<Offset> dots = [];
 
-    // 1. Forehead Elevation Waves (5 sweeping curves stacked above brows)
-    for (int k = 0; k < 5; k++) {
-      final yLevel = cy - fh * (0.22 + k * 0.048);
-      final spanX = fw * (0.30 + k * 0.022);
-      final arcLift = fh * (0.026 + k * 0.010);
-      final p = Path();
-      p.moveTo(cx - spanX, yLevel);
-      p.quadraticBezierTo(cx, yLevel - arcLift, cx + spanX, yLevel);
-      topoCurves.add(p);
-    }
-
-    // 2. Left Zygomatic Cheekbone Waves (5 sweeping curves)
-    final lCheek = Offset(cx - fw * 0.24, cy + fh * 0.06);
-    for (int k = 0; k < 5; k++) {
-      final p = Path();
-      final start = Offset(cx - fw * (0.05 + k * 0.015), cy + fh * (0.02 + k * 0.035));
-      final ctrl = Offset(lCheek.dx - k * 3.5, cy + fh * (0.12 + k * 0.042));
-      final end = Offset(cx - fw * (0.42 + k * 0.025), cy - fh * (0.02 - k * 0.025));
-      p.moveTo(start.dx, start.dy);
-      p.quadraticBezierTo(ctrl.dx, ctrl.dy, end.dx, end.dy);
-      topoCurves.add(p);
-    }
-
-    // 3. Right Zygomatic Cheekbone Waves (5 sweeping curves, symmetrical)
-    final rCheek = Offset(cx + fw * 0.24, cy + fh * 0.06);
-    for (int k = 0; k < 5; k++) {
-      final p = Path();
-      final start = Offset(cx + fw * (0.05 + k * 0.015), cy + fh * (0.02 + k * 0.035));
-      final ctrl = Offset(rCheek.dx + k * 3.5, cy + fh * (0.12 + k * 0.042));
-      final end = Offset(cx + fw * (0.42 + k * 0.025), cy - fh * (0.02 - k * 0.025));
-      p.moveTo(start.dx, start.dy);
-      p.quadraticBezierTo(ctrl.dx, ctrl.dy, end.dx, end.dy);
-      topoCurves.add(p);
-    }
-
-    // 4. Mandibular Chin & Jaw Curves (5 concentric elevation tiers)
-    for (int k = 0; k < 5; k++) {
-      final p = Path();
-      final jawY = cy + fh * (0.30 + k * 0.032);
-      final spanX = fw * (0.28 - k * 0.035);
-      final dipY = cy + fh * (0.42 + k * 0.025);
-      p.moveTo(cx - spanX, jawY);
-      p.quadraticBezierTo(cx, dipY, cx + spanX, jawY);
-      topoCurves.add(p);
-    }
-
-    // 5. Append detected biometric feature contours (Eyes, Brows, Lips, Nose)
-    for (final contour in faceData.contours) {
-      if (contour.length < 2) continue;
-      final p = Path();
-      final p0 = toVp(contour.first);
-      p.moveTo(p0.dx, p0.dy);
-      for (int i = 1; i < contour.length; i++) {
-        final pi = toVp(contour[i]);
-        p.lineTo(pi.dx, pi.dy);
+    // Helper to sample N evenly-spaced points from a contour
+    List<Offset> sampleContour(List<Offset> pts, int count) {
+      if (pts.isEmpty) return [];
+      if (pts.length <= count) return pts.map(toVp).toList();
+      final res = <Offset>[];
+      for (int i = 0; i < count; i++) {
+        final idx = (i * (pts.length - 1) / (count - 1)).round();
+        res.add(toVp(pts[idx]));
       }
-      topoCurves.add(p);
+      return res;
     }
 
-    // --- Progressive Curve Emergence Engine ---
-    // The number of curves progressively increases over the scan duration (scanProgress 0.0 -> 1.0)
-    final totalCurves = topoCurves.length;
-    for (int i = 0; i < totalCurves; i++) {
-      final curve = topoCurves[i];
+    // A. Jawline (0..8) - 9 points from left temple to chin to right temple
+    List<Offset> jawPts = [];
+    if (faceData.contours.isNotEmpty) {
+      jawPts = sampleContour(faceData.contours.first, 9);
+    }
+    while (jawPts.length < 9) {
+      final i = jawPts.length;
+      final angle = math.pi * (0.05 + 0.90 * (i / 8.0));
+      jawPts.add(Offset(cx + fw * 0.44 * math.cos(angle), cy + fh * 0.46 * math.sin(angle)));
+    }
+    dots.addAll(jawPts); // 0..8
 
-      // Stagger appearance across the first 72% of the scan
-      final double appearStart = (i / totalCurves) * 0.72;
-      const double appearDuration = 0.16;
-      final double curveProgress = ((scanProgress - appearStart) / appearDuration).clamp(0.0, 1.0);
-      if (curveProgress <= 0.0) continue; // Curve has not yet appeared
+    // B. Forehead Arc (9..13) - 5 points
+    dots.add(Offset(cx - fw * 0.36, cy - fh * 0.32)); // 9: left temple
+    dots.add(Offset(cx - fw * 0.18, cy - fh * 0.38)); // 10: left mid forehead
+    dots.add(Offset(cx, cy - fh * 0.40));             // 11: center forehead
+    dots.add(Offset(cx + fw * 0.18, cy - fh * 0.38)); // 12: right mid forehead
+    dots.add(Offset(cx + fw * 0.36, cy - fh * 0.32)); // 13: right temple
 
-      final metrics = curve.computeMetrics().toList();
-      if (metrics.isEmpty) continue;
-      final metric = metrics.first;
-      final totalLen = metric.length;
-      if (totalLen <= 0) continue;
+    // C. Left Eyebrow (14..17) & Right Eyebrow (18..21)
+    if (faceData.contours.length >= 5) {
+      dots.addAll(sampleContour(faceData.contours[1], 4)); // 14..17
+      dots.addAll(sampleContour(faceData.contours[3], 4)); // 18..21
+    }
+    while (dots.length < 22) {
+      final i = dots.length;
+      if (i < 18) {
+        dots.add(Offset(cx - fw * (0.35 - (i - 14) * 0.08), cy - fh * 0.22));
+      } else {
+        dots.add(Offset(cx + fw * (0.11 + (i - 18) * 0.08), cy - fh * 0.22));
+      }
+    }
 
-      // The line smoothly draws itself into existence
-      final drawnLen = totalLen * curveProgress;
-      final drawnPath = metric.extractPath(0, drawnLen);
+    // D. Left Eye (22..25) & Right Eye (26..29)
+    if (faceData.contours.length >= 7) {
+      dots.addAll(sampleContour(faceData.contours[5], 4)); // 22..25
+      dots.addAll(sampleContour(faceData.contours[6], 4)); // 26..29
+    }
+    while (dots.length < 30) {
+      final i = dots.length;
+      if (i < 26) {
+        dots.add(Offset(cx - fw * 0.22 + (i - 22) * 8.0, cy - fh * 0.12));
+      } else {
+        dots.add(Offset(cx + fw * 0.14 + (i - 26) * 8.0, cy - fh * 0.12));
+      }
+    }
+
+    // E. Nose (30..34) - glabella, mid bridge, nose tip, left nostril, right nostril
+    dots.add(Offset(cx, cy - fh * 0.14));             // 30: glabella
+    dots.add(Offset(cx, cy + fh * 0.01));              // 31: mid bridge
+    dots.add(Offset(cx, cy + fh * 0.09));              // 32: nose tip
+    dots.add(Offset(cx - fw * 0.085, cy + fh * 0.075)); // 33: left nostril
+    dots.add(Offset(cx + fw * 0.085, cy + fh * 0.075)); // 34: right nostril
+
+    // F. Cheeks (35..36)
+    dots.add(Offset(cx - fw * 0.26, cy + fh * 0.08)); // 35: left cheek apex
+    dots.add(Offset(cx + fw * 0.26, cy + fh * 0.08)); // 36: right cheek apex
+
+    // G. Lips (37..42) - corners, cupid bow, lower lip
+    dots.add(Offset(cx - fw * 0.16, cy + fh * 0.24)); // 37: mouth left
+    dots.add(Offset(cx, cy + fh * 0.20));             // 38: cupid bow center
+    dots.add(Offset(cx + fw * 0.16, cy + fh * 0.24)); // 39: mouth right
+    dots.add(Offset(cx, cy + fh * 0.27));             // 40: lower lip center
+    dots.add(Offset(cx - fw * 0.08, cy + fh * 0.21)); // 41: cupid left
+    dots.add(Offset(cx + fw * 0.08, cy + fh * 0.21)); // 42: cupid right
+
+    // 2. Anatomical Triangulation Mesh Connections
+    // Arranged in progressive connection waves: Primary structure -> Facial planes -> Fine triangulation
+    final List<(int, int)> meshEdges = [
+      // Wave 1: Primary Structural Anchors (appear first)
+      (0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8), // jawline
+      (9, 10), (10, 11), (11, 12), (12, 13), // forehead arch
+      (9, 0), (13, 8), // temples to jaw
+      (30, 31), (31, 32), // nose bridge
+      (17, 30), (18, 30), // glabella to nose
+      (37, 38), (38, 39), (39, 40), (40, 37), // lip frame
+      (40, 4), (37, 4), (39, 4), // mouth to chin
+
+      // Wave 2: Facial Planes & Eye/Brow Triangulation (appear next)
+      (14, 15), (15, 16), (16, 17), // left brow
+      (18, 19), (19, 20), (20, 21), // right brow
+      (17, 18), // brow bridge
+      (22, 23), (23, 24), (24, 25), (25, 22), // left eye
+      (26, 27), (27, 28), (28, 29), (29, 26), // right eye
+      (9, 14), (10, 15), (11, 17), (11, 18), (12, 20), (13, 21), // forehead to brows
+      (14, 22), (15, 23), (16, 23), (17, 24), // left brow to eye
+      (18, 26), (19, 27), (20, 27), (21, 28), // right brow to eye
+      (24, 31), (26, 31), // inner eyes to nose bridge
+      (31, 33), (31, 34), (33, 32), (34, 32), // nostrils to tip
+      (33, 38), (34, 38), (32, 38), // nose to cupid bow
+
+      // Wave 3: Zygomatic Cheeks & Subdivided Poly-Mesh (appear final)
+      (22, 35), (25, 35), (33, 35), (37, 35), // left cheek connections
+      (0, 35), (1, 35), (2, 35), (3, 35), // left cheek to jaw
+      (28, 36), (29, 36), (34, 36), (39, 36), // right cheek connections
+      (8, 36), (7, 36), (6, 36), (5, 36), // right cheek to jaw
+      (37, 3), (39, 5), // mouth corners to jaw
+      (10, 16), (12, 19), // forehead cross diagonals
+      (38, 41), (38, 42), (41, 37), (42, 39), // cupid bow facets
+      (24, 30), (26, 30), // inner eyes to glabella
+      (22, 0), (28, 8), // outer eye corners to ear terminals
+    ];
+
+    // Dim Pink Color Palette
+    const dimPink = Color(0xFFE0537E);
+    const dimPinkGlow = Color(0xFFF48FB1);
+    const dimPinkCore = Color(0xFFFFF0F5);
+
+    // Track active dots that have been connected
+    final activeDots = <int, double>{};
+
+    // 3. Progressively connect the mesh dots with dim pink lines
+    final totalEdges = meshEdges.length;
+    for (int i = 0; i < totalEdges; i++) {
+      final edge = meshEdges[i];
+      if (edge.$1 >= dots.length || edge.$2 >= dots.length) continue;
+
+      final pA = dots[edge.$1];
+      final pB = dots[edge.$2];
+
+      // Progressive emergence timing: edges connect one after another across the scan
+      final double appearStart = (i / totalEdges) * 0.82;
+      const double appearDuration = 0.09;
+      final double edgeProgress = ((scanProgress - appearStart) / appearDuration).clamp(0.0, 1.0);
+      if (edgeProgress <= 0.0) continue; // Not connected yet
+
+      // Register active dots for rendering
+      activeDots[edge.$1] = math.max(activeDots[edge.$1] ?? 0.0, edgeProgress);
+      activeDots[edge.$2] = math.max(activeDots[edge.$2] ?? 0.0, edgeProgress);
+
+      // The line draws itself smoothly from dot A to dot B
+      final currentEnd = Offset.lerp(pA, pB, edgeProgress)!;
 
       // Proximity to the moving Honey Rose liquid glass slab
-      final midTangent = metric.getTangentForOffset(drawnLen * 0.5);
-      final curveY = midTangent?.position.dy ?? cy;
-      final distToSlab = (curveY - slabCenterY).abs();
-      final proximity = (1.0 - (distToSlab / 110.0)).clamp(0.0, 1.0);
+      final midY = (pA.dy + currentEnd.dy) / 2.0;
+      final distToSlab = (midY - slabCenterY).abs();
+      final proximity = (1.0 - (distToSlab / 100.0)).clamp(0.0, 1.0);
 
-      // Fine Topographical Base Line (Ultra-thin 0.95px golden hairline with progressive fade-in)
-      final lineAlpha = (0.20 + 0.65 * proximity) * curveProgress;
-      canvas.drawPath(
-        drawnPath,
+      // Dim pink line with subtle opacity
+      final lineAlpha = (0.20 + 0.55 * proximity) * edgeProgress;
+      canvas.drawLine(
+        pA,
+        currentEnd,
         Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.95 + 0.40 * proximity
+          ..strokeWidth = 0.90 + 0.35 * proximity
           ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
           ..color = Color.lerp(
-            goldLine.withValues(alpha: lineAlpha),
-            goldBright.withValues(alpha: lineAlpha),
+            dimPink.withValues(alpha: lineAlpha),
+            dimPinkGlow.withValues(alpha: lineAlpha),
             proximity,
           )!,
       );
 
-      // Inside the Slab: Warm Specular Core Sheen
-      if (proximity > 0.35) {
-        final coreAlpha = (((proximity - 0.35) / 0.65) * curveProgress).clamp(0.0, 1.0);
-        canvas.drawPath(
-          drawnPath,
+      // Specular highlight when directly covered by the Honey Rose liquid glass slab
+      if (proximity > 0.40) {
+        final coreAlpha = (((proximity - 0.40) / 0.60) * edgeProgress).clamp(0.0, 1.0);
+        canvas.drawLine(
+          pA,
+          currentEnd,
           Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.75
+            ..strokeWidth = 0.70
             ..strokeCap = StrokeCap.round
-            ..strokeJoin = StrokeJoin.round
-            ..color = goldCore.withValues(alpha: coreAlpha * 0.92),
+            ..color = dimPinkCore.withValues(alpha: coreAlpha * 0.85),
         );
-      }
-
-      // Drawing head spark: While the line is actively drawing, illuminate a fine golden tip
-      if (curveProgress < 1.0) {
-        final leadTangent = metric.getTangentForOffset(drawnLen);
-        if (leadTangent != null) {
-          canvas.drawCircle(
-            leadTangent.position,
-            1.5,
-            Paint()
-              ..color = goldBright.withValues(alpha: 0.90)
-              ..style = PaintingStyle.fill,
-          );
-        }
       }
     }
 
-    // 2. Anatomical Biometric Crosshairs (anchors at key landmarks)
-    for (int lIdx = 0; lIdx < faceData.landmarkPoints.length; lIdx++) {
-      final lp = toVp(faceData.landmarkPoints[lIdx]);
-      final distToSlab = (lp.dy - slabCenterY).abs();
-      final proximity = (1.0 - (distToSlab / 95.0)).clamp(0.0, 1.0);
-      final inSlab = distToSlab < (glassHeight / 2.0 + 12.0);
+    // 4. Render the Mesh Dots that are connected
+    activeDots.forEach((dotIdx, dotVisibility) {
+      if (dotIdx >= dots.length) return;
+      final pt = dots[dotIdx];
+      final distToSlab = (pt.dy - slabCenterY).abs();
+      final proximity = (1.0 - (distToSlab / 90.0)).clamp(0.0, 1.0);
 
-      // Fade-in reticles progressively
-      final reticleAlpha = ((0.25 + 0.65 * proximity) * scanProgress).clamp(0.0, 1.0);
-      if (reticleAlpha <= 0.02) continue;
+      // Dim pink node
+      final dotAlpha = (0.35 + 0.55 * proximity) * dotVisibility;
 
-      const arm = 3.8;
-      final reticlePaint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8
-        ..color = goldBright.withValues(alpha: reticleAlpha);
-
-      canvas.drawLine(Offset(lp.dx - arm, lp.dy), Offset(lp.dx + arm, lp.dy), reticlePaint);
-      canvas.drawLine(Offset(lp.dx, lp.dy - arm), Offset(lp.dx, lp.dy + arm), reticlePaint);
+      // Outer soft halo
       canvas.drawCircle(
-        lp,
-        1.4,
+        pt,
+        3.0 + proximity * 1.5,
         Paint()
-          ..color = goldCore.withValues(alpha: reticleAlpha)
-          ..style = PaintingStyle.fill,
+          ..color = dimPink.withValues(alpha: dotAlpha * 0.30)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.0),
       );
 
-      // Active radar breath when the glass slab glides across this anatomical node
-      if (inSlab) {
-        final ringPhase = ((progress * 2.5 + (lIdx * 0.19)) % 1.0);
-        final ringRadius = 5.0 + (ringPhase * 16.0);
-        final ringAlpha = ((1.0 - ringPhase) * 0.55 * proximity).clamp(0.0, 1.0);
-
-        canvas.drawCircle(
-          lp,
-          ringRadius,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.9
-            ..color = goldBright.withValues(alpha: ringAlpha),
-        );
-      }
-    }
-
-    // 3. Subtle Editorial Elevation Tag (Zygomatic apex)
-    if (faceData.landmarkPoints.length >= 8 && scanProgress > 0.35) {
-      final leftCheek = toVp(faceData.landmarkPoints[7]); // left cheek apex
-      final cheekDist = (leftCheek.dy - slabCenterY).abs();
-      if (cheekDist < 85) {
-        final tagAlpha = (1.0 - (cheekDist / 85.0)).clamp(0.0, 1.0);
-        final tagPainter = TextPainter(
-          text: TextSpan(
-            text: 'ZYGOMATIC // +14° ELEVATION',
-            style: TextStyle(
-              fontSize: 7.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
-              color: goldBright.withValues(alpha: 0.88 * tagAlpha),
-            ),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        tagPainter.paint(
-          canvas,
-          Offset(leftCheek.dx + 16, leftCheek.dy - 6),
-        );
-        canvas.drawLine(
-          Offset(leftCheek.dx + 5, leftCheek.dy),
-          Offset(leftCheek.dx + 13, leftCheek.dy),
-          Paint()
-            ..strokeWidth = 0.7
-            ..color = goldLine.withValues(alpha: 0.70 * tagAlpha),
-        );
-      }
-    }
+      // Core dim pink mesh dot
+      canvas.drawCircle(
+        pt,
+        1.8 + proximity * 0.5,
+        Paint()
+          ..color = Color.lerp(
+            dimPink.withValues(alpha: dotAlpha),
+            dimPinkCore.withValues(alpha: dotAlpha),
+            proximity,
+          )!
+          ..style = PaintingStyle.fill,
+      );
+    });
   }
 
   @override
