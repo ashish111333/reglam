@@ -27,6 +27,13 @@ class DetectedFaceData {
   });
 }
 
+/// The 3 distinct cosmetic scanner overlay styles available for user testing
+enum ScannerStyle {
+  razorLaser,
+  studioSoftbox,
+  pureMesh,
+}
+
 /// Luxury color tokens matching HomeScreen and user reference.
 class _ScanLookTheme {
   static const Color canvas = Color(0xFFF6F3EF);
@@ -96,6 +103,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
   int _scanStageIndex = 0;
   Timer? _stageTimer;
   late final AnimationController _scanProgressController;
+  ScannerStyle _selectedScannerStyle = ScannerStyle.razorLaser;
 
   final List<String> _scanStages = const [
     'Deconstructing cosmetic layers & finishes...',
@@ -609,6 +617,9 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                       ),
 
                     if (hasImage) ...[
+                      // 3-Option Interactive Style Switcher for user testing
+                      _buildStyleSwitcher(),
+                      const SizedBox(height: 12),
                       // Primary CTA: Deconstruct & Adapt Routine
                       _buildScanButton(),
                     ],
@@ -714,6 +725,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                               child: _LuxuryScanAnimationOverlay(
                                 faceData: _detectedFace,
                                 scanProgress: _scanProgressController,
+                                scannerStyle: _selectedScannerStyle,
                               ),
                             ),
                         ],
@@ -954,18 +966,120 @@ class _ScanLookScreenState extends State<ScanLookScreen>
       ),
     );
   }
+
+  /// Compact, luxury 3-option style switcher for user testing
+  Widget _buildStyleSwitcher() {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEDE3D9),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.95),
+          width: 1.2,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x10000000),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          _buildStylePill(
+            style: ScannerStyle.razorLaser,
+            title: 'Prism Laser',
+            icon: LucideIcons.zap,
+          ),
+          _buildStylePill(
+            style: ScannerStyle.studioSoftbox,
+            title: 'Softbox',
+            icon: LucideIcons.sun,
+          ),
+          _buildStylePill(
+            style: ScannerStyle.pureMesh,
+            title: 'Pure Mesh',
+            icon: LucideIcons.scan,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStylePill({
+    required ScannerStyle style,
+    required String title,
+    required IconData icon,
+  }) {
+    final isSelected = _selectedScannerStyle == style;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          setState(() {
+            _selectedScannerStyle = style;
+          });
+        },
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? _ScanLookTheme.espresso : Colors.transparent,
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: _ScanLookTheme.espresso.withValues(alpha: 0.25),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 13.5,
+                color: isSelected ? _ScanLookTheme.accentPink : const Color(0xFF8A726E),
+              ),
+              const SizedBox(width: 5),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 12.0,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  color: isSelected ? Colors.white : const Color(0xFF6B5551),
+                  letterSpacing: -0.2,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-/// Refractive Honey Rose Liquid Glass Slab Scanner Overlay
-/// Simulates a thick, raised optical glass slab in a warm honey gold + rose blush mix
-/// hovering and gliding smoothly over the user's uploaded makeup portrait.
+/// Multi-Style Luxury Cosmetic Scanner Animation Overlay
+/// Supports 3 distinct aesthetic directions for user testing:
+/// 1. Razor Prism Laser: Ultra-thin optical laser filament with prismatic dispersion
+/// 2. Studio Softbox: Editorial ring-light/softbox exposure veil
+/// 3. Pure Mesh: Zero external sweeper, self-illuminating traveling pigment pulses & cosmetic HUD reticles
 class _LuxuryScanAnimationOverlay extends StatefulWidget {
   final DetectedFaceData? faceData;
   final Animation<double>? scanProgress;
+  final ScannerStyle scannerStyle;
 
   const _LuxuryScanAnimationOverlay({
     this.faceData,
     this.scanProgress,
+    this.scannerStyle = ScannerStyle.razorLaser,
   });
 
   @override
@@ -981,7 +1095,7 @@ class _LuxuryScanAnimationOverlayState extends State<_LuxuryScanAnimationOverlay
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 3050),
+      duration: const Duration(milliseconds: 2750),
     )..repeat();
   }
 
@@ -1004,30 +1118,20 @@ class _LuxuryScanAnimationOverlayState extends State<_LuxuryScanAnimationOverlay
           builder: (context, constraints) {
             final h = constraints.maxHeight;
             final w = constraints.maxWidth;
-            const glassH = 92.0; // Thick raised glass slab
-            final travelDist = h + glassH * 1.35;
-            final sweepY = -glassH * 0.70 + _controller.value * travelDist;
 
-            // Honey Rose optical glass configuration (Goldish + delicate pinkish mix)
-            const blurSigma = 11.5;
-            final slabTint = LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                const Color(0xFFFCE6CE).withValues(alpha: 0.46), // Golden honey
-                const Color(0xFFF9DDD0).withValues(alpha: 0.38), // Honey-rose blend
-                const Color(0xFFF4D0C2).withValues(alpha: 0.40), // Warm blush
-              ],
-            );
-            final slabBorder = const Color(0xFFFFEEDD).withValues(alpha: 0.88);
-            final shadowColor = const Color(0xFF4A2535).withValues(alpha: 0.28);
+            // Smooth easeInOut ping-pong sweep
+            final pingPong = (_controller.value < 0.5)
+                ? _controller.value * 2.0
+                : (1.0 - _controller.value) * 2.0;
+            final curvedProgress = Curves.easeInOutSine.transform(pingPong);
+            final sweepY = curvedProgress * h;
 
             return ClipRRect(
               borderRadius: BorderRadius.circular(22),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  // 0. Biometric Facial Landmark Mesh & Progressive Architectural Topography
+                  // 1. Biometric Facial Landmark Poly-Mesh with Dim Pink Lines & Live Tracking
                   if (widget.faceData != null)
                     CustomPaint(
                       painter: _FacialMeshPainter(
@@ -1035,71 +1139,32 @@ class _LuxuryScanAnimationOverlayState extends State<_LuxuryScanAnimationOverlay
                         progress: _controller.value,
                         scanProgress: widget.scanProgress?.value ?? _controller.value,
                         sweepY: sweepY,
-                        glassHeight: glassH,
+                        scannerStyle: widget.scannerStyle,
                       ),
                       size: Size(w, h),
                     ),
 
-                  // 1. Physical 3D Drop Shadow cast by the raised slab onto the photo (HomeCard espresso tone)
-                  Positioned(
-                    top: sweepY,
-                    left: 0,
-                    right: 0,
-                    height: glassH,
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 2),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        boxShadow: [
-                          BoxShadow(
-                            color: shadowColor,
-                            blurRadius: 24,
-                            spreadRadius: 1,
-                            offset: const Offset(0, 11),
-                          ),
-                          BoxShadow(
-                            color: const Color(0xFF4A2535).withValues(alpha: 0.12),
-                            blurRadius: 8,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
+                  // 2. Option 1: Razor Prism Laser Overlay (Razor 1.5px beam + prismatic aura)
+                  if (widget.scannerStyle == ScannerStyle.razorLaser)
+                    CustomPaint(
+                      painter: _RazorPrismLaserPainter(
+                        laserY: sweepY,
+                        progress: _controller.value,
                       ),
+                      size: Size(w, h),
                     ),
-                  ),
 
-                  // 2. Optical BackdropFilter frosted glass slab (Real-time refraction of photo & mesh)
-                  Positioned(
-                    top: sweepY,
-                    left: 0,
-                    right: 0,
-                    height: glassH,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            gradient: slabTint,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: slabBorder,
-                              width: 1.2,
-                            ),
-                          ),
-                        ),
+                  // 3. Option 2: Studio Softbox Overlay (Feathered studio lighting veil + radial skin bloom)
+                  if (widget.scannerStyle == ScannerStyle.studioSoftbox)
+                    CustomPaint(
+                      painter: _StudioSoftboxPainter(
+                        softboxY: sweepY,
+                        progress: _controller.value,
                       ),
+                      size: Size(w, h),
                     ),
-                  ),
 
-                  // 3. 3D Bevels, Thickness Lip, Specular Highlights & Glint
-                  CustomPaint(
-                    painter: _LiquidGlassSlabPainter(
-                      progress: _controller.value,
-                      sweepY: sweepY,
-                      glassHeight: glassH,
-                    ),
-                    size: Size(w, h),
-                  ),
+                  // 4. Option 3: Pure Mesh (Zero external sweeper! Pure facial geometry & traveling pulses)
                 ],
               ),
             );
@@ -1110,140 +1175,158 @@ class _LuxuryScanAnimationOverlayState extends State<_LuxuryScanAnimationOverlay
   }
 }
 
-class _LiquidGlassSlabPainter extends CustomPainter {
+/// Option 1: Razor-Sharp Optical Laser Beam with Prismatic Dispersion Aura
+class _RazorPrismLaserPainter extends CustomPainter {
+  final double laserY;
   final double progress;
-  final double sweepY;
-  final double glassHeight;
 
-  _LiquidGlassSlabPainter({
+  _RazorPrismLaserPainter({
+    required this.laserY,
     required this.progress,
-    required this.sweepY,
-    required this.glassHeight,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.width <= 0 || size.height <= 0) return;
+    final w = size.width;
 
-    final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(22));
-
-    canvas.save();
-    canvas.clipRRect(rrect);
-
-    // Fade in/out at the boundaries to prevent sharp pop-in
-    double edgeFade = 1.0;
-    if (progress < 0.08) {
-      edgeFade = (progress / 0.08).clamp(0.0, 1.0);
-    } else if (progress > 0.92) {
-      edgeFade = ((1.0 - progress) / 0.08).clamp(0.0, 1.0);
-    }
-
-    final barRect = Rect.fromLTWH(0, sweepY, size.width, glassHeight);
-    final slabRRect = RRect.fromRectAndRadius(barRect, const Radius.circular(18));
-
-    // 1. Ambient Volumetric Scanner Glow Beam
-    final beamRect = Rect.fromLTWH(0, sweepY - 38, size.width, glassHeight + 76);
-    const beamColor = Color(0xFFFAE6D6);
-
-    final beamPaint = Paint()
+    // A. Soft Prismatic Refraction Aura (24px chromatic dispersion tail)
+    final auraRect = Rect.fromLTWH(0, laserY - 14, w, 28);
+    final auraPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
           Colors.transparent,
-          beamColor.withValues(alpha: 0.14 * edgeFade),
-          Colors.white.withValues(alpha: 0.18 * edgeFade),
-          beamColor.withValues(alpha: 0.16 * edgeFade),
+          const Color(0xFFE0537E).withValues(alpha: 0.12),
+          const Color(0xFFFCE4EC).withValues(alpha: 0.28),
+          const Color(0xFFE0537E).withValues(alpha: 0.12),
           Colors.transparent,
         ],
         stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
-      ).createShader(beamRect);
-    canvas.drawRect(beamRect, beamPaint);
+      ).createShader(auraRect);
+    canvas.drawRect(auraRect, auraPaint);
 
-    // 2. 3D Internal Thickness Chamfer Lip (gives the slab physical glass depth)
-    final innerBevelRRect = slabRRect.deflate(3.5);
-    final innerBevelPaint = Paint()
+    // B. Razor-Sharp 1.5px Laser Filament Beam
+    final laserLinePath = Path()
+      ..moveTo(8, laserY)
+      ..lineTo(w - 8, laserY);
+
+    // Wide soft laser glow
+    final glowPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
-      ..color = const Color(0xFFFFF2EB).withValues(alpha: 0.38 * edgeFade);
-    canvas.drawRRect(innerBevelRRect, innerBevelPaint);
+      ..strokeWidth = 3.6
+      ..color = const Color(0xFFF77299).withValues(alpha: 0.45)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5);
+    canvas.drawPath(laserLinePath, glowPaint);
 
-    // 3. Top Specular Bevel Line (Direct incident light reflection - clean, no star glint)
-    final topHighlight = Path();
-    topHighlight.moveTo(18, sweepY);
-    topHighlight.lineTo(size.width - 18, sweepY);
-
-    final topSpecularPaint = Paint()
+    // Ultra-sharp core filament line
+    final corePaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.6
-      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.3
       ..shader = LinearGradient(
         colors: [
-          const Color(0xFFFFF6EE).withValues(alpha: 0.30 * edgeFade),
-          const Color(0xFFFFFFFF).withValues(alpha: 0.96 * edgeFade),
-          const Color(0xFFFFF0E6).withValues(alpha: 0.40 * edgeFade),
+          const Color(0x00FFFFFF),
+          const Color(0xFFF77299),
+          const Color(0xFFFFFFFF),
+          const Color(0xFFF77299),
+          const Color(0x00FFFFFF),
         ],
-        stops: const [0.0, 0.5, 1.0],
-      ).createShader(barRect);
-    canvas.drawPath(topHighlight, topSpecularPaint);
+        stops: const [0.0, 0.15, 0.5, 0.85, 1.0],
+      ).createShader(Rect.fromLTWH(0, laserY - 1, w, 2));
+    canvas.drawPath(laserLinePath, corePaint);
 
-    // 4. Bottom Total Internal Reflection Rim (Total internal refraction shelf)
-    final bottomRim = Path();
-    bottomRim.moveTo(18, sweepY + glassHeight);
-    bottomRim.lineTo(size.width - 18, sweepY + glassHeight);
-
-    const bottomColor = Color(0xFFE5AB93);
-    const bottomBloomAlpha = 0.34;
-
-    // Soft blurred bloom under the bottom edge
-    final bottomGlow = Paint()
+    // C. Precision Laser Emitter Bracket Ticks on Left and Right borders
+    final bracketPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 5.0
-      ..color = bottomColor.withValues(alpha: bottomBloomAlpha * edgeFade)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.5);
-    canvas.drawPath(bottomRim, bottomGlow);
+      ..strokeWidth = 1.5
+      ..color = const Color(0xFFFFADC2);
 
-    // Sharp bottom core line
-    final bottomCore = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round
-      ..shader = LinearGradient(
-        colors: [
-          const Color(0xFFF7D8C4).withValues(alpha: 0.35 * edgeFade),
-          bottomColor.withValues(alpha: 0.98 * edgeFade),
-          const Color(0xFFF2C6BA).withValues(alpha: 0.40 * edgeFade),
-        ],
-        stops: const [0.0, 0.5, 1.0],
-      ).createShader(barRect);
-    canvas.drawPath(bottomRim, bottomCore);
+    // Left bracket tick
+    canvas.drawLine(Offset(8, laserY - 5), Offset(8, laserY + 5), bracketPaint);
+    canvas.drawCircle(Offset(12, laserY), 1.5, Paint()..color = Colors.white);
 
-    canvas.restore();
+    // Right bracket tick
+    canvas.drawLine(Offset(w - 8, laserY - 5), Offset(w - 8, laserY + 5), bracketPaint);
+    canvas.drawCircle(Offset(w - 12, laserY), 1.5, Paint()..color = Colors.white);
   }
 
   @override
-  bool shouldRepaint(covariant _LiquidGlassSlabPainter oldDelegate) {
-    return oldDelegate.progress != progress ||
-        oldDelegate.sweepY != sweepY ||
-        oldDelegate.glassHeight != glassHeight;
+  bool shouldRepaint(covariant _RazorPrismLaserPainter oldDelegate) {
+    return oldDelegate.laserY != laserY || oldDelegate.progress != progress;
+  }
+}
+
+/// Option 2: Editorial Studio Lighting Softbox Sweep
+class _StudioSoftboxPainter extends CustomPainter {
+  final double softboxY;
+  final double progress;
+
+  _StudioSoftboxPainter({
+    required this.softboxY,
+    required this.progress,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
+    final w = size.width;
+    const boxH = 160.0;
+
+    // A. Feathered Editorial Studio Light Exposure (Vertical Gradient Veil)
+    final boxRect = Rect.fromLTWH(0, softboxY - boxH / 2, w, boxH);
+    final exposurePaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Colors.transparent,
+          const Color(0xFFFFECE5).withValues(alpha: 0.14),
+          const Color(0xFFFFF7F2).withValues(alpha: 0.32),
+          const Color(0xFFFFECE5).withValues(alpha: 0.14),
+          Colors.transparent,
+        ],
+        stops: const [0.0, 0.30, 0.5, 0.70, 1.0],
+      ).createShader(boxRect);
+    canvas.drawRect(boxRect, exposurePaint);
+
+    // B. Central Editorial Ring-Light / Spotlight Bloom
+    final radialCenter = Offset(w / 2, softboxY);
+    final radialPaint = Paint()
+      ..shader = RadialGradient(
+        center: Alignment.center,
+        radius: 0.75,
+        colors: [
+          Colors.white.withValues(alpha: 0.22),
+          const Color(0xFFFFD1DC).withValues(alpha: 0.10),
+          Colors.transparent,
+        ],
+        stops: const [0.0, 0.55, 1.0],
+      ).createShader(Rect.fromCircle(center: radialCenter, radius: 140));
+    canvas.drawCircle(radialCenter, 140, radialPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _StudioSoftboxPainter oldDelegate) {
+    return oldDelegate.softboxY != softboxY || oldDelegate.progress != progress;
   }
 }
 
 /// Renders Geometric Facial Poly-Mesh with Progressive Dot-to-Dot Connections in Dim Pink
+/// Adapted for Razor Laser, Studio Softbox, or Pure Mesh with traveling pigment pulses & HUD reticles
 class _FacialMeshPainter extends CustomPainter {
   final DetectedFaceData faceData;
-  final double progress; // 0.0 to 1.0 from slab sweep controller
+  final double progress; // 0.0 to 1.0 cyclic sweeper progress
   final double scanProgress; // 0.0 to 1.0 overall scan progress (governs progressive dot connection)
   final double sweepY;
-  final double glassHeight;
+  final ScannerStyle scannerStyle;
 
   _FacialMeshPainter({
     required this.faceData,
     required this.progress,
     required this.scanProgress,
     required this.sweepY,
-    required this.glassHeight,
+    required this.scannerStyle,
   });
 
   @override
@@ -1260,8 +1343,6 @@ class _FacialMeshPainter extends CustomPainter {
     final offsetY = (size.height - renderedH) / 2.0;
 
     Offset toVp(Offset p) => Offset(offsetX + p.dx * scale, offsetY + p.dy * scale);
-
-    final slabCenterY = sweepY + (glassHeight / 2.0);
 
     // Bounding box geometry
     final box = faceData.boundingBox;
@@ -1422,18 +1503,24 @@ class _FacialMeshPainter extends CustomPainter {
       // The line draws itself smoothly from dot A to dot B
       final currentEnd = Offset.lerp(pA, pB, edgeProgress)!;
 
-      // Proximity to the moving Honey Rose liquid glass slab
+      // Proximity to active scanner
       final midY = (pA.dy + currentEnd.dy) / 2.0;
-      final distToSlab = (midY - slabCenterY).abs();
-      final proximity = (1.0 - (distToSlab / 100.0)).clamp(0.0, 1.0);
+      double proximity = 0.0;
+      if (scannerStyle == ScannerStyle.razorLaser) {
+        final dist = (midY - sweepY).abs();
+        proximity = (1.0 - (dist / 32.0)).clamp(0.0, 1.0);
+      } else if (scannerStyle == ScannerStyle.studioSoftbox) {
+        final dist = (midY - sweepY).abs();
+        proximity = (1.0 - (dist / 95.0)).clamp(0.0, 1.0);
+      }
 
       // Dim pink line with subtle opacity
-      final lineAlpha = (0.20 + 0.55 * proximity) * edgeProgress;
+      final lineAlpha = (0.22 + 0.55 * proximity) * edgeProgress;
       canvas.drawLine(
         pA,
         currentEnd,
         Paint()
-          ..strokeWidth = 0.90 + 0.35 * proximity
+          ..strokeWidth = 0.90 + 0.40 * proximity
           ..strokeCap = StrokeCap.round
           ..color = Color.lerp(
             dimPink.withValues(alpha: lineAlpha),
@@ -1442,16 +1529,36 @@ class _FacialMeshPainter extends CustomPainter {
           )!,
       );
 
-      // Specular highlight when directly covered by the Honey Rose liquid glass slab
-      if (proximity > 0.40) {
-        final coreAlpha = (((proximity - 0.40) / 0.60) * edgeProgress).clamp(0.0, 1.0);
+      // Specular highlight when crossed by laser/softbox
+      if (proximity > 0.42) {
+        final coreAlpha = (((proximity - 0.42) / 0.58) * edgeProgress).clamp(0.0, 1.0);
         canvas.drawLine(
           pA,
           currentEnd,
           Paint()
             ..strokeWidth = 0.70
             ..strokeCap = StrokeCap.round
-            ..color = dimPinkCore.withValues(alpha: coreAlpha * 0.85),
+            ..color = dimPinkCore.withValues(alpha: coreAlpha * 0.90),
+        );
+      }
+
+      // Option 3: Traveling Cosmetic Pigment Pulses along connected edges
+      if (scannerStyle == ScannerStyle.pureMesh && edgeProgress >= 1.0) {
+        final pulsePhase = ((progress * 2.2) + (i * 0.15)) % 1.0;
+        final pulsePos = Offset.lerp(pA, pB, pulsePhase)!;
+        // Soft outer pink halo
+        canvas.drawCircle(
+          pulsePos,
+          2.2,
+          Paint()
+            ..color = const Color(0xFFF48FB1).withValues(alpha: 0.55)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.4),
+        );
+        // Bright pearl core
+        canvas.drawCircle(
+          pulsePos,
+          1.1,
+          Paint()..color = Colors.white,
         );
       }
     }
@@ -1460,8 +1567,15 @@ class _FacialMeshPainter extends CustomPainter {
     activeDots.forEach((dotIdx, dotVisibility) {
       if (dotIdx >= dots.length) return;
       final pt = dots[dotIdx];
-      final distToSlab = (pt.dy - slabCenterY).abs();
-      final proximity = (1.0 - (distToSlab / 90.0)).clamp(0.0, 1.0);
+
+      double proximity = 0.0;
+      if (scannerStyle == ScannerStyle.razorLaser) {
+        final dist = (pt.dy - sweepY).abs();
+        proximity = (1.0 - (dist / 26.0)).clamp(0.0, 1.0);
+      } else if (scannerStyle == ScannerStyle.studioSoftbox) {
+        final dist = (pt.dy - sweepY).abs();
+        proximity = (1.0 - (dist / 80.0)).clamp(0.0, 1.0);
+      }
 
       // Dim pink node
       final dotAlpha = (0.35 + 0.55 * proximity) * dotVisibility;
@@ -1487,7 +1601,113 @@ class _FacialMeshPainter extends CustomPainter {
           )!
           ..style = PaintingStyle.fill,
       );
+
+      // In Razor Laser: 4-Point Diamond Sparkle Star when crossed
+      if (scannerStyle == ScannerStyle.razorLaser && proximity > 0.65) {
+        final glintPath = Path()
+          ..moveTo(pt.dx, pt.dy - 5.5)
+          ..lineTo(pt.dx + 1.2, pt.dy)
+          ..lineTo(pt.dx, pt.dy + 5.5)
+          ..lineTo(pt.dx - 1.2, pt.dy)
+          ..close()
+          ..moveTo(pt.dx - 5.5, pt.dy)
+          ..lineTo(pt.dx, pt.dy + 1.2)
+          ..lineTo(pt.dx + 5.5, pt.dy)
+          ..lineTo(pt.dx, pt.dy - 1.2)
+          ..close();
+        canvas.drawPath(
+          glintPath,
+          Paint()..color = Colors.white.withValues(alpha: 0.95),
+        );
+      }
     });
+
+    // 5. Option 3: High-Tech Cosmetic Calibration HUD Reticles
+    if (scannerStyle == ScannerStyle.pureMesh) {
+      void drawCosmeticReticle(Offset anchor, String label, double appearProgress, bool alignRight) {
+        final alpha = appearProgress.clamp(0.0, 1.0);
+        if (alpha <= 0.0) return;
+
+        final textPainter = TextPainter(
+          text: TextSpan(
+            text: label,
+            style: TextStyle(
+              color: const Color(0xFFFFBBD0).withValues(alpha: alpha * 0.95),
+              fontSize: 7.8,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.9,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+
+        final tagW = textPainter.width + 12;
+        const tagH = 16.0;
+        final tagX = alignRight ? (anchor.dx + 22) : (anchor.dx - 22 - tagW);
+        final tagY = anchor.dy - tagH / 2;
+
+        // Delicate hairline guide line
+        final guidePath = Path()
+          ..moveTo(anchor.dx, anchor.dy)
+          ..lineTo(alignRight ? anchor.dx + 12 : anchor.dx - 12, anchor.dy)
+          ..lineTo(alignRight ? tagX : tagX + tagW, tagY + tagH / 2);
+        canvas.drawPath(
+          guidePath,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.8
+            ..color = const Color(0xFFE0537E).withValues(alpha: alpha * 0.60),
+        );
+
+        // Micro reticle pill badge
+        final pillRRect = RRect.fromRectAndRadius(
+          Rect.fromLTWH(tagX, tagY, tagW, tagH),
+          const Radius.circular(5),
+        );
+        canvas.drawRRect(
+          pillRRect,
+          Paint()..color = const Color(0xCF2E151E).withValues(alpha: alpha * 0.85),
+        );
+        canvas.drawRRect(
+          pillRRect,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.7
+            ..color = const Color(0xFFE0537E).withValues(alpha: alpha * 0.50),
+        );
+
+        // Text
+        textPainter.paint(canvas, Offset(tagX + 6, tagY + 2.5));
+
+        // Anchor target crosshair ring
+        canvas.drawCircle(
+          anchor,
+          3.5,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.0
+            ..color = Colors.white.withValues(alpha: alpha * 0.80),
+        );
+      }
+
+      if (dots.length > 38) {
+        // A. Brow Arch (dot 15)
+        final browProgress = ((scanProgress - 0.22) / 0.12).clamp(0.0, 1.0);
+        drawCosmeticReticle(dots[15], 'BROW ARCH // SYMMETRIC', browProgress, false);
+
+        // B. Nasal Contour 3D (dot 31)
+        final noseProgress = ((scanProgress - 0.38) / 0.12).clamp(0.0, 1.0);
+        drawCosmeticReticle(dots[31], '3D DEPTH // #E6A594', noseProgress, true);
+
+        // C. Zygomatic Cheekbone (dot 35)
+        final cheekProgress = ((scanProgress - 0.52) / 0.12).clamp(0.0, 1.0);
+        drawCosmeticReticle(dots[35], 'ZYGOMATIC // 32° LIFT', cheekProgress, false);
+
+        // D. Lip Pigment Extraction (dot 38)
+        final lipProgress = ((scanProgress - 0.66) / 0.12).clamp(0.0, 1.0);
+        drawCosmeticReticle(dots[38], 'LIP PIGMENT // 96% SAT', lipProgress, true);
+      }
+    }
   }
 
   @override
@@ -1495,7 +1715,7 @@ class _FacialMeshPainter extends CustomPainter {
     return oldDelegate.progress != progress ||
         oldDelegate.scanProgress != scanProgress ||
         oldDelegate.sweepY != sweepY ||
-        oldDelegate.glassHeight != glassHeight ||
+        oldDelegate.scannerStyle != scannerStyle ||
         oldDelegate.faceData != faceData;
   }
 }
