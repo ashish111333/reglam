@@ -1240,7 +1240,47 @@ class _FacialMeshPainter extends CustomPainter {
 
     final slabCenterY = sweepY + (glassHeight / 2.0);
 
-    // 1. Draw glowing contour lines & moving particles
+    // Helper to paint a traveling neon pink pulse segment along a glass tube
+    void drawNeonPulseSegment(PathMetric metric, double start, double end, double proximity) {
+      if (end <= start) return;
+      final pulsePath = metric.extractPath(start, end);
+
+      // Layer 1: Diffuse Electric Pink Radiant Neon Bloom
+      canvas.drawPath(
+        pulsePath,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 9.0 + proximity * 3.5
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..color = const Color(0xFFFF2A85).withValues(alpha: (0.42 + 0.35 * proximity).clamp(0.0, 1.0))
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.5),
+      );
+
+      // Layer 2: High-Voltage Saturated Pink Neon Tube Body
+      canvas.drawPath(
+        pulsePath,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3.2
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..color = const Color(0xFFFF1D7A).withValues(alpha: 0.95),
+      );
+
+      // Layer 3: White-Hot High-Energy Core Plasma Filament
+      canvas.drawPath(
+        pulsePath,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..color = const Color(0xFFFFF0F6).withValues(alpha: 0.98),
+      );
+    }
+
+    // 1. Draw Liquid Glass Neon Tubes along facial coordinates
     for (int cIdx = 0; cIdx < faceData.contours.length; cIdx++) {
       final contour = faceData.contours[cIdx];
       if (contour.length < 2) continue;
@@ -1254,7 +1294,7 @@ class _FacialMeshPainter extends CustomPainter {
         path.lineTo(pi.dx, pi.dy);
       }
 
-      // Proximity to the liquid glass slab
+      // Proximity to the moving Honey Rose liquid glass slab
       double avgY = 0;
       for (final p in contour) {
         avgY += p.dy;
@@ -1264,72 +1304,128 @@ class _FacialMeshPainter extends CustomPainter {
       final distToSlab = (avgY - slabCenterY).abs();
       final proximity = (1.0 - (distToSlab / 110.0)).clamp(0.0, 1.0);
 
-      // Delicate luxury champagne thread
-      final lineAlpha = 0.20 + (proximity * 0.55);
-      final linePaint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0 + (proximity * 0.8)
-        ..color = Color.lerp(
-          const Color(0xFFE5AB93).withValues(alpha: lineAlpha),
-          const Color(0xFFFFF2EB).withValues(alpha: lineAlpha),
-          proximity,
-        )!;
-      canvas.drawPath(path, linePaint);
+      // --- Glass Tube Housing Structure ---
+      // A. Tube Outer Glass Shadow / Depth
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 5.2
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..color = const Color(0x284A2535),
+      );
 
-      // 2. Moving Luminous Pulse / Particle along the facial contour
-      final double cycleOffset = (cIdx * 0.19);
-      final double t = (progress * 1.5 + cycleOffset) % 1.0;
-      final int targetIndex = (t * (contour.length - 1)).floor();
-      final double frac = (t * (contour.length - 1)) - targetIndex;
+      // B. Translucent Frosted Glass Tube Pipe (Pale Rose Crystal casing)
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3.8
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..color = const Color(0x3DFFB8D0),
+      );
 
-      final pCurrent = toVp(contour[targetIndex]);
-      final nextIdx = math.min(targetIndex + 1, contour.length - 1);
-      final pNext = toVp(contour[nextIdx]);
-      final particlePos = Offset.lerp(pCurrent, pNext, frac) ?? pCurrent;
+      // C. Resting Idle Neon Gas Filament (Subtle soft pink line)
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..color = const Color(0x55FF2E7E).withValues(alpha: 0.25 + 0.25 * proximity),
+      );
 
-      final particleDist = (particlePos.dy - slabCenterY).abs();
-      final particleProximity = (1.0 - (particleDist / 90.0)).clamp(0.0, 1.0);
+      // D. Cylindrical Specular Glint Reflection on the top of the glass tube
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.8
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..color = Colors.white.withValues(alpha: 0.30 + 0.25 * proximity),
+      );
 
-      // Particle outer glow
-      final glowPaint = Paint()
-        ..color = const Color(0xFFFAE6D6).withValues(alpha: 0.25 + 0.50 * particleProximity)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0);
-      canvas.drawCircle(particlePos, 4.0 + particleProximity * 2.5, glowPaint);
+      // --- Animated Traveling Pink Neon Surge Wave ---
+      final metrics = path.computeMetrics().toList();
+      if (metrics.isEmpty) continue;
+      final metric = metrics.first;
+      final totalLen = metric.length;
+      if (totalLen <= 0) continue;
 
-      // Particle core pearl
-      final beadPaint = Paint()
-        ..color = Color.lerp(
-          const Color(0xFFFCE6CE),
-          Colors.white,
-          particleProximity,
-        )!
-        ..style = PaintingStyle.fill;
-      canvas.drawCircle(particlePos, 1.8 + particleProximity * 1.0, beadPaint);
+      final double pulseLen = (totalLen * 0.42).clamp(24.0, 140.0);
+      final double cycleOffset = (cIdx * 0.17);
+      final double head = (progress * 1.35 + cycleOffset) % 1.0;
+      final double endD = head * totalLen;
+      final double startD = endD - pulseLen;
+
+      if (startD < 0) {
+        drawNeonPulseSegment(metric, totalLen + startD, totalLen, proximity);
+        drawNeonPulseSegment(metric, 0, endD, proximity);
+      } else {
+        drawNeonPulseSegment(metric, startD, endD, proximity);
+      }
+
+      // Leading Head Light Burst (Glow point leading the surge)
+      final tangent = metric.getTangentForOffset(endD);
+      if (tangent != null) {
+        final headPos = tangent.position;
+        // Outer pink aura burst
+        canvas.drawCircle(
+          headPos,
+          4.5 + proximity * 2.0,
+          Paint()
+            ..color = const Color(0xFFFF2A85).withValues(alpha: 0.55 + 0.35 * proximity)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0),
+        );
+        // White-hot plasma core tip
+        canvas.drawCircle(
+          headPos,
+          1.8,
+          Paint()
+            ..color = Colors.white
+            ..style = PaintingStyle.fill,
+        );
+      }
     }
 
-    // 3. Focal Landmark Reticles (Pupils, Nose tip, Lip peaks, Cheeks)
+    // 2. Micro Liquid Glass Terminal Junctions (Clean anatomical terminals)
     for (int lIdx = 0; lIdx < faceData.landmarkPoints.length; lIdx++) {
       final lp = toVp(faceData.landmarkPoints[lIdx]);
       final distToSlab = (lp.dy - slabCenterY).abs();
       final inSlab = distToSlab < (glassHeight / 2.0 + 15.0);
       final proximity = (1.0 - (distToSlab / 80.0)).clamp(0.0, 1.0);
 
-      // Subtle base node
-      final baseNodePaint = Paint()
-        ..color = const Color(0xFFE5AB93).withValues(alpha: 0.35 + 0.50 * proximity)
-        ..style = PaintingStyle.fill;
-      canvas.drawCircle(lp, 2.2 + proximity * 1.0, baseNodePaint);
+      // Glass junction node
+      canvas.drawCircle(
+        lp,
+        2.6 + proximity * 0.8,
+        Paint()
+          ..color = const Color(0x66FF2A85).withValues(alpha: 0.40 + 0.45 * proximity)
+          ..style = PaintingStyle.fill,
+      );
+      canvas.drawCircle(
+        lp,
+        2.6 + proximity * 0.8,
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.50 + 0.35 * proximity)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.8,
+      );
 
-      // Active radar pulse ring when illuminated by the slab
+      // Active radial neon ripple ring when illuminated by the slab
       if (inSlab) {
         final ringPhase = ((progress * 3.0 + (lIdx * 0.23)) % 1.0);
-        final ringRadius = 4.0 + (ringPhase * 12.0);
-        final ringAlpha = ((1.0 - ringPhase) * 0.60 * proximity).clamp(0.0, 1.0);
+        final ringRadius = 3.5 + (ringPhase * 12.0);
+        final ringAlpha = ((1.0 - ringPhase) * 0.65 * proximity).clamp(0.0, 1.0);
 
         final ringPaint = Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.0
-          ..color = const Color(0xFFFFEEDD).withValues(alpha: ringAlpha);
+          ..color = const Color(0xFFFF549B).withValues(alpha: ringAlpha);
         canvas.drawCircle(lp, ringRadius, ringPaint);
       }
     }
