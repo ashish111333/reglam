@@ -1208,8 +1208,8 @@ class _LiquidGlassSlabPainter extends CustomPainter {
   }
 }
 
-/// Renders authentic detected facial landmarks and flowing coordinate points
-/// mapped with BoxFit.contain onto the portrait.
+/// Renders Concept 03: Architectural Topography
+/// Ultra-fine hair-thin golden aesthetician elevation curves mapping bone structure and facial volume.
 class _FacialMeshPainter extends CustomPainter {
   final DetectedFaceData faceData;
   final double progress;
@@ -1240,47 +1240,12 @@ class _FacialMeshPainter extends CustomPainter {
 
     final slabCenterY = sweepY + (glassHeight / 2.0);
 
-    // Helper to paint a traveling neon pink pulse segment along a glass tube
-    void drawNeonPulseSegment(PathMetric metric, double start, double end, double proximity) {
-      if (end <= start) return;
-      final pulsePath = metric.extractPath(start, end);
+    // Luxury Architectural Golden Palette
+    const goldLine = Color(0xFFDFBA98);
+    const goldBright = Color(0xFFF9E7D0);
+    const goldCore = Color(0xFFFFFDF8);
 
-      // Layer 1: Diffuse Electric Pink Radiant Neon Bloom
-      canvas.drawPath(
-        pulsePath,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 9.0 + proximity * 3.5
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..color = const Color(0xFFFF2A85).withValues(alpha: (0.42 + 0.35 * proximity).clamp(0.0, 1.0))
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.5),
-      );
-
-      // Layer 2: High-Voltage Saturated Pink Neon Tube Body
-      canvas.drawPath(
-        pulsePath,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3.2
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..color = const Color(0xFFFF1D7A).withValues(alpha: 0.95),
-      );
-
-      // Layer 3: White-Hot High-Energy Core Plasma Filament
-      canvas.drawPath(
-        pulsePath,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.2
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..color = const Color(0xFFFFF0F6).withValues(alpha: 0.98),
-      );
-    }
-
-    // 1. Draw Liquid Glass Neon Tubes along facial coordinates
+    // 1. Draw Architectural Contour Hairlines (Eyes, Brows, Lips, Nose, Jawline)
     for (int cIdx = 0; cIdx < faceData.contours.length; cIdx++) {
       final contour = faceData.contours[cIdx];
       if (contour.length < 2) continue;
@@ -1304,129 +1269,173 @@ class _FacialMeshPainter extends CustomPainter {
       final distToSlab = (avgY - slabCenterY).abs();
       final proximity = (1.0 - (distToSlab / 110.0)).clamp(0.0, 1.0);
 
-      // --- Glass Tube Housing Structure ---
-      // A. Tube Outer Glass Shadow / Depth
+      // A. Fine Topographical Base Line (Ultra-thin 0.95px golden hairline)
+      final baseAlpha = 0.18 + 0.65 * proximity;
       canvas.drawPath(
         path,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 5.2
+          ..strokeWidth = 0.95 + 0.45 * proximity
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
-          ..color = const Color(0x284A2535),
+          ..color = Color.lerp(
+            goldLine.withValues(alpha: baseAlpha),
+            goldBright.withValues(alpha: baseAlpha),
+            proximity,
+          )!,
       );
 
-      // B. Translucent Frosted Glass Tube Pipe (Pale Rose Crystal casing)
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3.8
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..color = const Color(0x3DFFB8D0),
-      );
-
-      // C. Resting Idle Neon Gas Filament (Subtle soft pink line)
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..color = const Color(0x55FF2E7E).withValues(alpha: 0.25 + 0.25 * proximity),
-      );
-
-      // D. Cylindrical Specular Glint Reflection on the top of the glass tube
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.8
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..color = Colors.white.withValues(alpha: 0.30 + 0.25 * proximity),
-      );
-
-      // --- Animated Traveling Pink Neon Surge Wave ---
-      final metrics = path.computeMetrics().toList();
-      if (metrics.isEmpty) continue;
-      final metric = metrics.first;
-      final totalLen = metric.length;
-      if (totalLen <= 0) continue;
-
-      final double pulseLen = (totalLen * 0.42).clamp(24.0, 140.0);
-      final double cycleOffset = (cIdx * 0.17);
-      final double head = (progress * 1.35 + cycleOffset) % 1.0;
-      final double endD = head * totalLen;
-      final double startD = endD - pulseLen;
-
-      if (startD < 0) {
-        drawNeonPulseSegment(metric, totalLen + startD, totalLen, proximity);
-        drawNeonPulseSegment(metric, 0, endD, proximity);
-      } else {
-        drawNeonPulseSegment(metric, startD, endD, proximity);
+      // B. Inside the Slab: Warm Specular Core Sheen
+      if (proximity > 0.35) {
+        final coreAlpha = ((proximity - 0.35) / 0.65).clamp(0.0, 1.0);
+        canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.75
+            ..strokeCap = StrokeCap.round
+            ..strokeJoin = StrokeJoin.round
+            ..color = goldCore.withValues(alpha: coreAlpha * 0.90),
+        );
       }
 
-      // Leading Head Light Burst (Glow point leading the surge)
-      final tangent = metric.getTangentForOffset(endD);
-      if (tangent != null) {
-        final headPos = tangent.position;
-        // Outer pink aura burst
+      // C. Coherent Shimmer Pulse along the Topographical Contour
+      final metrics = path.computeMetrics().toList();
+      if (metrics.isNotEmpty) {
+        final metric = metrics.first;
+        final totalLen = metric.length;
+        if (totalLen > 15) {
+          final double pulseLen = (totalLen * 0.35).clamp(18.0, 90.0);
+          final double head = (progress * 1.25 + cIdx * 0.14) % 1.0;
+          final double endD = head * totalLen;
+          final double startD = endD - pulseLen;
+
+          void drawShimmer(double s, double e) {
+            if (e <= s) return;
+            final sub = metric.extractPath(s, e);
+            canvas.drawPath(
+              sub,
+              Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 1.6 + 0.6 * proximity
+                ..strokeCap = StrokeCap.round
+                ..color = goldBright.withValues(alpha: (0.40 + 0.50 * proximity).clamp(0.0, 1.0))
+                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+            );
+            canvas.drawPath(
+              sub,
+              Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 0.9
+                ..strokeCap = StrokeCap.round
+                ..color = goldCore.withValues(alpha: (0.60 + 0.38 * proximity).clamp(0.0, 1.0)),
+            );
+          }
+
+          if (startD < 0) {
+            drawShimmer(totalLen + startD, totalLen);
+            drawShimmer(0, endD);
+          } else {
+            drawShimmer(startD, endD);
+          }
+        }
+      }
+    }
+
+    // 2. Concentric Zygomatic Cheekbone Topographical Elevation Curves
+    // Uses detected cheek landmarks to draw 3 concentric biometric volume isolines
+    for (int lIdx = 0; lIdx < faceData.landmarkPoints.length; lIdx++) {
+      final lp = toVp(faceData.landmarkPoints[lIdx]);
+      final distToSlab = (lp.dy - slabCenterY).abs();
+      final proximity = (1.0 - (distToSlab / 95.0)).clamp(0.0, 1.0);
+      final inSlab = distToSlab < (glassHeight / 2.0 + 12.0);
+
+      // Only for prominent landmarks (cheeks / chin / nose tip)
+      // Draw 3 calm concentric topographical isolines charting 3D volume
+      if (lIdx == 0 || lIdx == 1 || lIdx == 4 || lIdx == 7 || lIdx == 8) {
+        for (int ring = 1; ring <= 3; ring++) {
+          final rX = ring * 14.0;
+          final rY = ring * 9.5;
+          final ringAlpha = (0.12 + 0.55 * proximity) / ring;
+
+          final ovalRect = Rect.fromCenter(center: lp, width: rX * 2, height: rY * 2);
+          canvas.drawOval(
+            ovalRect,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 0.8
+              ..color = goldLine.withValues(alpha: ringAlpha.clamp(0.0, 1.0)),
+          );
+        }
+      }
+
+      // Micro Biometric Crosshair / Reticle at Anatomical Anchors
+      final reticleAlpha = (0.25 + 0.65 * proximity).clamp(0.0, 1.0);
+      const arm = 4.0;
+      final reticlePaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8
+        ..color = goldBright.withValues(alpha: reticleAlpha);
+
+      // Crosshair arms
+      canvas.drawLine(Offset(lp.dx - arm, lp.dy), Offset(lp.dx + arm, lp.dy), reticlePaint);
+      canvas.drawLine(Offset(lp.dx, lp.dy - arm), Offset(lp.dx, lp.dy + arm), reticlePaint);
+      canvas.drawCircle(
+        lp,
+        1.5,
+        Paint()
+          ..color = goldCore.withValues(alpha: reticleAlpha)
+          ..style = PaintingStyle.fill,
+      );
+
+      // Active radar breath when the glass slab glides across this anatomical node
+      if (inSlab) {
+        final ringPhase = ((progress * 2.5 + (lIdx * 0.19)) % 1.0);
+        final ringRadius = 5.0 + (ringPhase * 16.0);
+        final ringAlpha = ((1.0 - ringPhase) * 0.55 * proximity).clamp(0.0, 1.0);
+
         canvas.drawCircle(
-          headPos,
-          4.5 + proximity * 2.0,
+          lp,
+          ringRadius,
           Paint()
-            ..color = const Color(0xFFFF2A85).withValues(alpha: 0.55 + 0.35 * proximity)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0),
-        );
-        // White-hot plasma core tip
-        canvas.drawCircle(
-          headPos,
-          1.8,
-          Paint()
-            ..color = Colors.white
-            ..style = PaintingStyle.fill,
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.9
+            ..color = goldBright.withValues(alpha: ringAlpha),
         );
       }
     }
 
-    // 2. Micro Liquid Glass Terminal Junctions (Clean anatomical terminals)
-    for (int lIdx = 0; lIdx < faceData.landmarkPoints.length; lIdx++) {
-      final lp = toVp(faceData.landmarkPoints[lIdx]);
-      final distToSlab = (lp.dy - slabCenterY).abs();
-      final inSlab = distToSlab < (glassHeight / 2.0 + 15.0);
-      final proximity = (1.0 - (distToSlab / 80.0)).clamp(0.0, 1.0);
-
-      // Glass junction node
-      canvas.drawCircle(
-        lp,
-        2.6 + proximity * 0.8,
-        Paint()
-          ..color = const Color(0x66FF2A85).withValues(alpha: 0.40 + 0.45 * proximity)
-          ..style = PaintingStyle.fill,
-      );
-      canvas.drawCircle(
-        lp,
-        2.6 + proximity * 0.8,
-        Paint()
-          ..color = Colors.white.withValues(alpha: 0.50 + 0.35 * proximity)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.8,
-      );
-
-      // Active radial neon ripple ring when illuminated by the slab
-      if (inSlab) {
-        final ringPhase = ((progress * 3.0 + (lIdx * 0.23)) % 1.0);
-        final ringRadius = 3.5 + (ringPhase * 12.0);
-        final ringAlpha = ((1.0 - ringPhase) * 0.65 * proximity).clamp(0.0, 1.0);
-
-        final ringPaint = Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.0
-          ..color = const Color(0xFFFF549B).withValues(alpha: ringAlpha);
-        canvas.drawCircle(lp, ringRadius, ringPaint);
+    // 3. Subtle Editorial Aesthetician Elevation Annotation Tags
+    // Illuminates cleanly at the zygomatic apex when the slab passes over
+    if (faceData.landmarkPoints.length >= 8) {
+      final leftCheek = toVp(faceData.landmarkPoints[7]); // left cheek apex
+      final cheekDist = (leftCheek.dy - slabCenterY).abs();
+      if (cheekDist < 85) {
+        final tagAlpha = (1.0 - (cheekDist / 85.0)).clamp(0.0, 1.0);
+        final tagPainter = TextPainter(
+          text: TextSpan(
+            text: 'ZYGOMATIC // +14° ELEVATION',
+            style: TextStyle(
+              fontSize: 7.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.2,
+              color: goldBright.withValues(alpha: 0.88 * tagAlpha),
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tagPainter.paint(
+          canvas,
+          Offset(leftCheek.dx + 16, leftCheek.dy - 6),
+        );
+        // Fine golden pointer line from reticle to label
+        canvas.drawLine(
+          Offset(leftCheek.dx + 5, leftCheek.dy),
+          Offset(leftCheek.dx + 13, leftCheek.dy),
+          Paint()
+            ..strokeWidth = 0.7
+            ..color = goldLine.withValues(alpha: 0.70 * tagAlpha),
+        );
       }
     }
   }
