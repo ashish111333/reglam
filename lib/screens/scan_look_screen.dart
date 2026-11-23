@@ -529,19 +529,37 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
                   children: [
-                    // Circular Tactile Back Button matching the screen's card buttons
+                    // Flatter, refined tactile Back Button
                     Positioned(
                       left: 0,
-                      child: HomeCardShell(
-                        onTap: widget.onBack,
-                        borderRadius: 20,
-                        child: const SizedBox(
-                          width: 40,
-                          height: 40,
-                          child: Center(
+                      child: GestureDetector(
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          widget.onBack();
+                        },
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEFE7E0),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.90),
+                              width: 1.0,
+                            ),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x0D382321),
+                                blurRadius: 5,
+                                offset: Offset(0, 1.5),
+                              ),
+                            ],
+                          ),
+                          child: const Center(
                             child: Icon(
                               LucideIcons.chevronLeft,
-                              size: 21,
+                              size: 20,
                               color: _ScanLookTheme.espresso,
                             ),
                           ),
