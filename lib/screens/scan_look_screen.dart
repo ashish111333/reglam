@@ -103,7 +103,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
   int _scanStageIndex = 0;
   Timer? _stageTimer;
   late final AnimationController _scanProgressController;
-  ScannerStyle _selectedScannerStyle = ScannerStyle.razorLaser;
+  final ScannerStyle _selectedScannerStyle = ScannerStyle.studioSoftbox;
 
   final List<String> _scanStages = const [
     'Deconstructing cosmetic layers & finishes...',
@@ -617,9 +617,6 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                       ),
 
                     if (hasImage) ...[
-                      // 3-Option Interactive Style Switcher for user testing
-                      _buildStyleSwitcher(),
-                      const SizedBox(height: 12),
                       // Primary CTA: Deconstruct & Adapt Routine
                       _buildScanButton(),
                     ],
@@ -962,104 +959,6 @@ class _ScanLookScreenState extends State<ScanLookScreen>
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  /// Compact, luxury 3-option style switcher for user testing
-  Widget _buildStyleSwitcher() {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEDE3D9),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.95),
-          width: 1.2,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x10000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          _buildStylePill(
-            style: ScannerStyle.razorLaser,
-            title: 'Prism Laser',
-            icon: LucideIcons.zap,
-          ),
-          _buildStylePill(
-            style: ScannerStyle.studioSoftbox,
-            title: 'Softbox',
-            icon: LucideIcons.sun,
-          ),
-          _buildStylePill(
-            style: ScannerStyle.pureMesh,
-            title: 'Pure Mesh',
-            icon: LucideIcons.scan,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStylePill({
-    required ScannerStyle style,
-    required String title,
-    required IconData icon,
-  }) {
-    final isSelected = _selectedScannerStyle == style;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          setState(() {
-            _selectedScannerStyle = style;
-          });
-        },
-        behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: isSelected ? _ScanLookTheme.espresso : Colors.transparent,
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: _ScanLookTheme.espresso.withValues(alpha: 0.25),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 13.5,
-                color: isSelected ? _ScanLookTheme.accentPink : const Color(0xFF8A726E),
-              ),
-              const SizedBox(width: 5),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 12.0,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                  color: isSelected ? Colors.white : const Color(0xFF6B5551),
-                  letterSpacing: -0.2,
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );
