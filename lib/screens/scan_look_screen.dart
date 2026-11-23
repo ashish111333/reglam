@@ -56,12 +56,12 @@ class _ScanLookTheme {
   ];
 }
 
-/// Liquid Glass Slab styles (Real physical refractive optical glass variants).
-enum LiquidGlassStyle {
-  clearSlab,        // Pure optical clear heavy slab (Zero tint, pure diamond bevels)
-  frostedSlab,      // Frosted chamber slab (Heavy diffusion, satin chamfered bevel)
-  champagnePrism,   // Warm champagne prism slab (Warm ivory luxury glass, subtle caustic dispersion)
-  smokyQuartz,      // Smoky quartz slab (Dim, muted nude-quartz crystal, refined depth)
+/// Champagne Liquid Glass Slab styles (Real physical refractive optical glass in luxury champagne tones).
+enum ChampagneGlassStyle {
+  brutCrystal,     // Brut Crystal (Sparkling ultra-clear champagne, crisp diamond bevels)
+  silkFrost,       // Silk Frost (Velvety satin cream champagne, soft deep diffusion)
+  vintageGold,     // Vintage Gold (Rich warm honey-amber champagne, deep golden caustics)
+  auraPrism,       // Aura Prism (Luminous champagne with iridescent pearl-gold prism flares)
 }
 
 class ScanLookScreen extends StatefulWidget {
@@ -83,7 +83,7 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
   XFile? _uploadedImage;
   bool _isScanning = false;
   bool _isPreviewing = false;
-  LiquidGlassStyle _selectedGlassStyle = LiquidGlassStyle.clearSlab;
+  ChampagneGlassStyle _selectedGlassStyle = ChampagneGlassStyle.brutCrystal;
   int _scanStageIndex = 0;
   Timer? _stageTimer;
   Timer? _previewTimer;
@@ -102,7 +102,7 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
     super.dispose();
   }
 
-  void _selectGlassStyle(LiquidGlassStyle style) {
+  void _selectGlassStyle(ChampagneGlassStyle style) {
     HapticFeedback.selectionClick();
     setState(() {
       _selectedGlassStyle = style;
@@ -666,13 +666,13 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
     );
   }
 
-  /// Interactive Liquid Glass Slab Picker to compare physical optic styles.
+  /// Interactive Champagne Liquid Glass Picker to compare luxury champagne treatments.
   Widget _buildAnimationStylePicker() {
     final styles = [
-      (LiquidGlassStyle.clearSlab, 'Clear Slab'),
-      (LiquidGlassStyle.frostedSlab, 'Frosted'),
-      (LiquidGlassStyle.champagnePrism, 'Champagne'),
-      (LiquidGlassStyle.smokyQuartz, 'Smoky Quartz'),
+      (ChampagneGlassStyle.brutCrystal, 'Brut Crystal'),
+      (ChampagneGlassStyle.silkFrost, 'Silk Frost'),
+      (ChampagneGlassStyle.vintageGold, 'Vintage Gold'),
+      (ChampagneGlassStyle.auraPrism, 'Aura Prism'),
     ];
 
     return Container(
@@ -729,10 +729,10 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
   }
 }
 
-/// Refractive Liquid Glass Slab Scanner Overlay
-/// Simulates a thick, raised optical glass slab hovering and gliding over the makeup photo.
+/// Refractive Champagne Liquid Glass Slab Scanner Overlay
+/// Simulates a thick, raised champagne optical glass slab hovering and gliding over the makeup photo.
 class _LuxuryScanAnimationOverlay extends StatefulWidget {
-  final LiquidGlassStyle style;
+  final ChampagneGlassStyle style;
 
   const _LuxuryScanAnimationOverlay({required this.style});
 
@@ -772,68 +772,68 @@ class _LuxuryScanAnimationOverlayState extends State<_LuxuryScanAnimationOverlay
             final travelDist = h + glassH * 1.35;
             final sweepY = -glassH * 0.70 + _controller.value * travelDist;
 
-            // Optical configuration per liquid glass slab style
+            // Optical configuration per champagne glass slab style
             final double blurSigma;
             final LinearGradient slabTint;
             final Color slabBorder;
             final Color shadowColor;
 
             switch (widget.style) {
-              case LiquidGlassStyle.clearSlab:
-                blurSigma = 10.5;
+              case ChampagneGlassStyle.brutCrystal:
+                blurSigma = 9.0;
                 slabTint = LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.white.withValues(alpha: 0.28),
-                    Colors.white.withValues(alpha: 0.10),
-                    Colors.white.withValues(alpha: 0.22),
+                    Colors.white.withValues(alpha: 0.35),
+                    const Color(0xFFFFFDF8).withValues(alpha: 0.14),
+                    const Color(0xFFF6ECE0).withValues(alpha: 0.22),
                   ],
                 );
-                slabBorder = Colors.white.withValues(alpha: 0.85);
-                shadowColor = const Color(0x40000000);
+                slabBorder = const Color(0xFFFFFDF7).withValues(alpha: 0.88);
+                shadowColor = const Color(0x3E000000);
                 break;
-              case LiquidGlassStyle.frostedSlab:
-                blurSigma = 18.0;
+              case ChampagneGlassStyle.silkFrost:
+                blurSigma = 17.0;
                 slabTint = LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.white.withValues(alpha: 0.45),
-                    const Color(0xFFFAF7F3).withValues(alpha: 0.28),
-                    Colors.white.withValues(alpha: 0.38),
+                    Colors.white.withValues(alpha: 0.44),
+                    const Color(0xFFFAF4EC).withValues(alpha: 0.28),
+                    const Color(0xFFF3E6D7).withValues(alpha: 0.36),
                   ],
                 );
-                slabBorder = Colors.white.withValues(alpha: 0.90);
+                slabBorder = const Color(0xFFFFFBF5).withValues(alpha: 0.92);
                 shadowColor = const Color(0x38000000);
                 break;
-              case LiquidGlassStyle.champagnePrism:
-                blurSigma = 11.5;
-                slabTint = LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.32),
-                    const Color(0xFFFBF4EB).withValues(alpha: 0.18),
-                    const Color(0xFFF3E7DC).withValues(alpha: 0.24),
-                  ],
-                );
-                slabBorder = const Color(0xFFFFF7ED).withValues(alpha: 0.80);
-                shadowColor = const Color(0x40000000);
-                break;
-              case LiquidGlassStyle.smokyQuartz:
+              case ChampagneGlassStyle.vintageGold:
                 blurSigma = 12.0;
                 slabTint = LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.white.withValues(alpha: 0.28),
-                    const Color(0xFFEFE8E6).withValues(alpha: 0.16),
-                    const Color(0xFFDCCFCB).withValues(alpha: 0.22),
+                    Colors.white.withValues(alpha: 0.30),
+                    const Color(0xFFF9EEDD).withValues(alpha: 0.20),
+                    const Color(0xFFECCEA6).withValues(alpha: 0.28),
                   ],
                 );
-                slabBorder = Colors.white.withValues(alpha: 0.65);
+                slabBorder = const Color(0xFFFFEED5).withValues(alpha: 0.80);
                 shadowColor = const Color(0x42000000);
+                break;
+              case ChampagneGlassStyle.auraPrism:
+                blurSigma = 11.5;
+                slabTint = LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.white.withValues(alpha: 0.34),
+                    const Color(0xFFFCF8F2).withValues(alpha: 0.16),
+                    const Color(0xFFEFE3D5).withValues(alpha: 0.26),
+                  ],
+                );
+                slabBorder = const Color(0xFFFFF6ED).withValues(alpha: 0.85);
+                shadowColor = const Color(0x40000000);
                 break;
             }
 
@@ -915,7 +915,7 @@ class _LuxuryScanAnimationOverlayState extends State<_LuxuryScanAnimationOverlay
 
 class _LiquidGlassSlabPainter extends CustomPainter {
   final double progress;
-  final LiquidGlassStyle style;
+  final ChampagneGlassStyle style;
   final double sweepY;
   final double glassHeight;
 
@@ -951,17 +951,17 @@ class _LiquidGlassSlabPainter extends CustomPainter {
     final beamRect = Rect.fromLTWH(0, sweepY - 38, size.width, glassHeight + 76);
     final Color beamColor;
     switch (style) {
-      case LiquidGlassStyle.clearSlab:
-        beamColor = Colors.white;
+      case ChampagneGlassStyle.brutCrystal:
+        beamColor = const Color(0xFFFFF7EA);
         break;
-      case LiquidGlassStyle.frostedSlab:
-        beamColor = const Color(0xFFFBF9F6);
+      case ChampagneGlassStyle.silkFrost:
+        beamColor = const Color(0xFFF9F3EA);
         break;
-      case LiquidGlassStyle.champagnePrism:
-        beamColor = const Color(0xFFF7ECE1);
+      case ChampagneGlassStyle.vintageGold:
+        beamColor = const Color(0xFFF2D9B3);
         break;
-      case LiquidGlassStyle.smokyQuartz:
-        beamColor = const Color(0xFFE4DAD6);
+      case ChampagneGlassStyle.auraPrism:
+        beamColor = const Color(0xFFF8EFE4);
         break;
     }
 
@@ -985,7 +985,9 @@ class _LiquidGlassSlabPainter extends CustomPainter {
     final innerBevelPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0
-      ..color = Colors.white.withValues(alpha: (style == LiquidGlassStyle.frostedSlab ? 0.40 : 0.28) * edgeFade);
+      ..color = Colors.white.withValues(
+        alpha: (style == ChampagneGlassStyle.silkFrost ? 0.40 : 0.28) * edgeFade,
+      );
     canvas.drawRRect(innerBevelRRect, innerBevelPaint);
 
     // 3. Top Specular Bevel Line (Direct incident light reflection)
@@ -1015,30 +1017,30 @@ class _LiquidGlassSlabPainter extends CustomPainter {
     final Color bottomColor;
     final double bottomBloomAlpha;
     switch (style) {
-      case LiquidGlassStyle.clearSlab:
-        bottomColor = Colors.white;
-        bottomBloomAlpha = 0.25;
+      case ChampagneGlassStyle.brutCrystal:
+        bottomColor = const Color(0xFFF7E7D0);
+        bottomBloomAlpha = 0.28;
         break;
-      case LiquidGlassStyle.frostedSlab:
-        bottomColor = Colors.white;
+      case ChampagneGlassStyle.silkFrost:
+        bottomColor = const Color(0xFFF2E0CD);
+        bottomBloomAlpha = 0.38;
+        break;
+      case ChampagneGlassStyle.vintageGold:
+        bottomColor = const Color(0xFFDCA96A);
         bottomBloomAlpha = 0.35;
         break;
-      case LiquidGlassStyle.champagnePrism:
-        bottomColor = const Color(0xFFF3DEC8);
-        bottomBloomAlpha = 0.30;
-        break;
-      case LiquidGlassStyle.smokyQuartz:
-        bottomColor = const Color(0xFFD6C4BF);
-        bottomBloomAlpha = 0.22;
+      case ChampagneGlassStyle.auraPrism:
+        bottomColor = const Color(0xFFF6DFC8);
+        bottomBloomAlpha = 0.32;
         break;
     }
 
     // Soft blurred bloom under the bottom edge
     final bottomGlow = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 4.5
+      ..strokeWidth = (style == ChampagneGlassStyle.silkFrost ? 5.5 : 4.5)
       ..color = bottomColor.withValues(alpha: bottomBloomAlpha * edgeFade)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.0);
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.5);
     canvas.drawPath(bottomRim, bottomGlow);
 
     // Sharp bottom core line
@@ -1049,7 +1051,7 @@ class _LiquidGlassSlabPainter extends CustomPainter {
       ..shader = LinearGradient(
         colors: [
           bottomColor.withValues(alpha: 0.30 * edgeFade),
-          bottomColor.withValues(alpha: 0.92 * edgeFade),
+          bottomColor.withValues(alpha: 0.95 * edgeFade),
           bottomColor.withValues(alpha: 0.35 * edgeFade),
         ],
         stops: const [0.0, 0.5, 1.0],
@@ -1064,9 +1066,12 @@ class _LiquidGlassSlabPainter extends CustomPainter {
     // Glint halo
     canvas.drawCircle(
       Offset(glintX, glintY),
-      12.0,
+      style == ChampagneGlassStyle.auraPrism ? 15.0 : 12.0,
       Paint()
-        ..color = Colors.white.withValues(alpha: 0.35 * edgeFade)
+        ..color = (style == ChampagneGlassStyle.vintageGold
+                ? const Color(0xFFFFECC4)
+                : Colors.white)
+            .withValues(alpha: 0.38 * edgeFade)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7.0),
     );
     // Pinpoint center
@@ -1077,25 +1082,38 @@ class _LiquidGlassSlabPainter extends CustomPainter {
     );
     // Diamond cross flare
     final flarePaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.85 * edgeFade)
+      ..color = Colors.white.withValues(alpha: 0.88 * edgeFade)
       ..strokeWidth = 1.2;
     canvas.drawLine(Offset(glintX - 9, glintY), Offset(glintX + 9, glintY), flarePaint);
     canvas.drawLine(Offset(glintX, glintY - 9), Offset(glintX, glintY + 9), flarePaint);
 
+    // Extra secondary glintlet for Aura Prism
+    if (style == ChampagneGlassStyle.auraPrism) {
+      final subX = glintX - 16;
+      final subY = glintY + 3;
+      if (subX > 18) {
+        canvas.drawCircle(
+          Offset(subX, subY),
+          1.4,
+          Paint()..color = const Color(0xFFFFF2D9).withValues(alpha: 0.75 * edgeFade),
+        );
+      }
+    }
+
     // 6. Micro Engraved Watermark Badge
     final String hudText;
     switch (style) {
-      case LiquidGlassStyle.clearSlab:
-        hudText = 'OPTIC CLEAR // THICK SLAB';
+      case ChampagneGlassStyle.brutCrystal:
+        hudText = 'CHAMPAGNE BRUT // CRISTAL SLAB';
         break;
-      case LiquidGlassStyle.frostedSlab:
-        hudText = 'FROSTED SATIN // DEPTH SCAN';
+      case ChampagneGlassStyle.silkFrost:
+        hudText = 'CHAMPAGNE SILK // SATIN FROST';
         break;
-      case LiquidGlassStyle.champagnePrism:
-        hudText = 'CHAMPAGNE PRISM // REFRACTIVE';
+      case ChampagneGlassStyle.vintageGold:
+        hudText = 'VINTAGE RESERVE // HONEY GOLD';
         break;
-      case LiquidGlassStyle.smokyQuartz:
-        hudText = 'SMOKY QUARTZ // 98.6% CLARITY';
+      case ChampagneGlassStyle.auraPrism:
+        hudText = 'AURA PRISM // SPECTRAL CAUSTIC';
         break;
     }
 
