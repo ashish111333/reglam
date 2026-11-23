@@ -108,16 +108,39 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
     super.dispose();
   }
 
+  Future<Size> _resolveImageSize(String imagePath) async {
+    try {
+      final completer = Completer<Size>();
+      final fileImage = FileImage(File(imagePath));
+      final stream = fileImage.resolve(const ImageConfiguration());
+      late final ImageStreamListener listener;
+      listener = ImageStreamListener(
+        (ImageInfo info, bool _) {
+          final size = Size(
+            info.image.width.toDouble(),
+            info.image.height.toDouble(),
+          );
+          stream.removeListener(listener);
+          if (!completer.isCompleted) completer.complete(size);
+        },
+        onError: (dynamic error, StackTrace? _) {
+          stream.removeListener(listener);
+          if (!completer.isCompleted) {
+            completer.complete(const Size(1000, 1000));
+          }
+        },
+      );
+      stream.addListener(listener);
+      return await completer.future;
+    } catch (_) {
+      return const Size(1000, 1000);
+    }
+  }
+
   /// Extracts biometric facial landmarks and contours using on-device ML Kit
   Future<DetectedFaceData?> _detectFaceInImage(String imagePath) async {
     try {
-      final file = File(imagePath);
-      final bytes = await file.readAsBytes();
-      final codec = await instantiateImageCodec(bytes);
-      final frame = await codec.getNextFrame();
-      final img = frame.image;
-      final imageSize = Size(img.width.toDouble(), img.height.toDouble());
-
+      final imageSize = await _resolveImageSize(imagePath);
       final inputImage = InputImage.fromFilePath(imagePath);
       final options = FaceDetectorOptions(
         enableContours: true,
@@ -127,9 +150,13 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
       final detector = FaceDetector(options: options);
       try {
         final faces = await detector.processImage(inputImage);
-        if (faces.isEmpty) return null;
+        if (faces.isEmpty) {
+          debugPrint('ML Kit: No face detected in $imagePath');
+          return null;
+        }
 
         final face = faces.first;
+        debugPrint('ML Kit: Face detected! imageSize=$imageSize, bbox=${face.boundingBox}');
         final List<List<Offset>> contourList = [];
         final List<Offset> landmarkList = [];
 
@@ -155,6 +182,8 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
             );
           }
         }
+
+        debugPrint('ML Kit: Extracted ${contourList.length} contour paths, ${landmarkList.length} landmark points');
 
         return DetectedFaceData(
           imageSize: imageSize,
