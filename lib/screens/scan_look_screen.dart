@@ -43,26 +43,26 @@ class _ScanLookTheme {
   static const Color warmCreamBottom = Color(0xFFF0E6DE);
 
   static const List<BoxShadow> physicalCardShadows = [
-    // Ambient deep float shadow (lifts the card off the canvas)
+    // Ambient deep float shadow (raised elevation reduced by 20%: offset 18 -> 14.4, blur 38 -> 30)
     BoxShadow(
-      color: Color(0x224A2535),
-      blurRadius: 38,
+      color: Color(0x1B4A2535),
+      blurRadius: 30,
       spreadRadius: 0,
-      offset: Offset(0, 18),
+      offset: Offset(0, 14.4),
     ),
-    // Mid-range body volume shadow
+    // Mid-range body volume shadow (reduced by 20%: offset 7 -> 5.6, blur 16 -> 12.8)
     BoxShadow(
-      color: Color(0x184A2535),
-      blurRadius: 16,
+      color: Color(0x134A2535),
+      blurRadius: 12.8,
       spreadRadius: 0,
-      offset: Offset(0, 7),
+      offset: Offset(0, 5.6),
     ),
-    // Crisp rim contact shadow for tactile depth
+    // Crisp rim contact shadow (reduced by 20%: offset 2 -> 1.6, blur 6 -> 4.8)
     BoxShadow(
-      color: Color(0x104A2535),
-      blurRadius: 6,
+      color: Color(0x0C4A2535),
+      blurRadius: 4.8,
       spreadRadius: 0,
-      offset: Offset(0, 2),
+      offset: Offset(0, 1.6),
     ),
   ];
 }
@@ -930,7 +930,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
   }
 }
 
-/// Raised Carbonation Pink Tactile Scan Button with 3D elevation and specular highlights
+/// Soft ivory raised scan button styled after the Take Photo reference.
 class _TactileRaisedScanButton extends StatefulWidget {
   final bool isScanning;
   final VoidCallback? onTap;
@@ -962,46 +962,39 @@ class _TactileRaisedScanButtonState extends State<_TactileRaisedScanButton> {
       onTapCancel: () => setState(() => _isPressed = false),
       behavior: HitTestBehavior.opaque,
       child: AnimatedScale(
-        scale: pressed ? 0.975 : 1.0,
+        scale: pressed ? 0.985 : 1.0,
         duration: const Duration(milliseconds: 110),
         curve: Curves.easeOutCubic,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 140),
-          height: 56,
+          height: 60,
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color(0xFFFF5A9E), // Fizzy carbonation pink highlight
-                Color(0xFFF13580), // Core vibrant carbonation pink
-                Color(0xFFD21665), // Deep rich base
+                Color(0xFFF8F3EA),
+                Color(0xFFF1E9DE),
+                Color(0xFFEAE0D3),
               ],
-              stops: [0.0, 0.52, 1.0],
             ),
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(30),
             border: Border.all(
-              color: const Color(0xFFFFB8D6).withValues(alpha: 0.88),
-              width: 1.2,
+              color: const Color(0xFFFAF4EA),
+              width: 1.0,
             ),
             boxShadow: [
-              // Raised ambient carbonation glow
+              // Soft warm lift with a light contact edge.
               BoxShadow(
-                color: const Color(0xFFE82E78).withValues(alpha: pressed ? 0.22 : 0.44),
-                blurRadius: pressed ? 10 : 22,
-                spreadRadius: pressed ? -1 : 1,
-                offset: Offset(0, pressed ? 3 : 9),
+                color: const Color(0xFF8A6C5C).withValues(alpha: pressed ? 0.12 : 0.24),
+                blurRadius: pressed ? 6 : 15,
+                spreadRadius: pressed ? -2 : 0,
+                offset: Offset(0, pressed ? 2 : 6),
               ),
-              // Mid physical body shadow
               BoxShadow(
-                color: const Color(0xFFD21665).withValues(alpha: pressed ? 0.18 : 0.32),
-                blurRadius: pressed ? 4 : 10,
-                offset: Offset(0, pressed ? 1.5 : 4),
-              ),
-              // Grounding bottom contact shadow
-              BoxShadow(
-                color: const Color(0xFF381020).withValues(alpha: pressed ? 0.10 : 0.18),
-                blurRadius: pressed ? 2 : 5,
+                color: const Color(0xFF5A4438).withValues(alpha: pressed ? 0.06 : 0.10),
+                blurRadius: pressed ? 2 : 4,
                 offset: Offset(0, pressed ? 1 : 2),
               ),
             ],
@@ -1009,19 +1002,19 @@ class _TactileRaisedScanButtonState extends State<_TactileRaisedScanButton> {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              // Inner top specular lip (giving it physical raised pill thickness)
+              // Soft top specular lip.
               Positioned(
                 top: 1.5,
                 left: 20,
                 right: 20,
-                height: 1.2,
+                height: 1.0,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(1),
                     gradient: LinearGradient(
                       colors: [
                         Colors.white.withValues(alpha: 0.0),
-                        Colors.white.withValues(alpha: 0.75),
+                        Colors.white.withValues(alpha: 0.62),
                         Colors.white.withValues(alpha: 0.0),
                       ],
                     ),
@@ -1035,16 +1028,16 @@ class _TactileRaisedScanButtonState extends State<_TactileRaisedScanButton> {
                   Icon(
                     widget.isScanning ? LucideIcons.scanLine : LucideIcons.scan,
                     size: 20,
-                    color: Colors.white,
+                    color: const Color(0xFF262322),
                   ),
                   const SizedBox(width: 10),
                   Text(
                     widget.isScanning ? 'Scanning Look...' : 'Scan Look',
                     style: const TextStyle(
-                      fontSize: 16.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.3,
-                      color: Colors.white,
+                      fontSize: 17.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.3,
+                      color: Color(0xFF262322),
                     ),
                   ),
                 ],
