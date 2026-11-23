@@ -873,26 +873,6 @@ class _LiquidGlassSlabPainter extends CustomPainter {
       ).createShader(barRect);
     canvas.drawPath(bottomRim, bottomCore);
 
-    // 5. Micro Engraved Watermark Badge
-    const hudText = 'HONEY ROSE // GLASS SLAB';
-
-    final hudPainter = TextPainter(
-      text: TextSpan(
-        text: hudText,
-        style: TextStyle(
-          fontSize: 8.5,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 1.2,
-          color: const Color(0xFFFFF2EB).withValues(alpha: 0.80 * edgeFade),
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    hudPainter.paint(
-      canvas,
-      Offset(size.width - hudPainter.width - 20, sweepY + glassHeight - 19),
-    );
-
     canvas.restore();
   }
 
