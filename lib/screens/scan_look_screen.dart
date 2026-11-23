@@ -56,12 +56,12 @@ class _ScanLookTheme {
   ];
 }
 
-/// Gold-Rose Champagne Liquid Glass styles (Gold with a delicate touch of pink).
+/// Gold-Rose & Champagne Liquid Glass styles (Gold with delicate rose blush + Vintage Gold).
 enum ChampagneGlassStyle {
   roseGold,        // Rose Gold (Balanced champagne gold with soft rose blush)
+  vintageGold,     // Vintage Gold (Rich warm champagne gold / vintage reserve)
   honeyRose,       // Honey Rose (Golden honey dominance with subtle blush warmth)
   blushCrystal,    // Blush Crystal (Tender blush-rose quartz tint with champagne glow)
-  sunsetGold,      // Sunset Gold (Richer sunset champagne-rose with luminous warm caustics)
 }
 
 class ScanLookScreen extends StatefulWidget {
@@ -109,7 +109,7 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
       _isPreviewing = true;
     });
     _previewTimer?.cancel();
-    _previewTimer = Timer(const Duration(milliseconds: 3900), () {
+    _previewTimer = Timer(const Duration(milliseconds: 3500), () {
       if (!mounted) return;
       setState(() {
         _isPreviewing = false;
@@ -666,13 +666,13 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
     );
   }
 
-  /// Interactive Gold-Rose Champagne Liquid Glass Picker.
+  /// Interactive Gold-Rose & Vintage Gold Champagne Liquid Glass Picker.
   Widget _buildAnimationStylePicker() {
     final styles = [
       (ChampagneGlassStyle.roseGold, 'Rose Gold'),
+      (ChampagneGlassStyle.vintageGold, 'Vintage Gold'),
       (ChampagneGlassStyle.honeyRose, 'Honey Rose'),
       (ChampagneGlassStyle.blushCrystal, 'Blush Crystal'),
-      (ChampagneGlassStyle.sunsetGold, 'Sunset Gold'),
     ];
 
     return Container(
@@ -749,7 +749,7 @@ class _LuxuryScanAnimationOverlayState extends State<_LuxuryScanAnimationOverlay
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 3400),
+      duration: const Duration(milliseconds: 3050),
     )..repeat();
   }
 
@@ -794,6 +794,20 @@ class _LuxuryScanAnimationOverlayState extends State<_LuxuryScanAnimationOverlay
                 slabBorder = const Color(0xFFFFF0E4).withValues(alpha: 0.90);
                 shadowColor = const Color(0xFF4A2535).withValues(alpha: 0.28);
                 break;
+              case ChampagneGlassStyle.vintageGold:
+                blurSigma = 11.5;
+                slabTint = LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    const Color(0xFFFFF0DC).withValues(alpha: 0.44), // Champagne gold
+                    const Color(0xFFF9E7D0).withValues(alpha: 0.38), // Warm gold core
+                    const Color(0xFFECCCA4).withValues(alpha: 0.42), // Rich vintage amber-gold
+                  ],
+                );
+                slabBorder = const Color(0xFFFFEED5).withValues(alpha: 0.88);
+                shadowColor = const Color(0xFF4A2535).withValues(alpha: 0.28);
+                break;
               case ChampagneGlassStyle.honeyRose:
                 blurSigma = 11.5;
                 slabTint = LinearGradient(
@@ -821,20 +835,6 @@ class _LuxuryScanAnimationOverlayState extends State<_LuxuryScanAnimationOverlay
                 );
                 slabBorder = const Color(0xFFFFF2EB).withValues(alpha: 0.90);
                 shadowColor = const Color(0xFF4A2535).withValues(alpha: 0.28);
-                break;
-              case ChampagneGlassStyle.sunsetGold:
-                blurSigma = 12.0;
-                slabTint = LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    const Color(0xFFFBE2CD).withValues(alpha: 0.48), // Sunset gold
-                    const Color(0xFFF4C8BA).withValues(alpha: 0.42), // Amber-rose fusion
-                    const Color(0xFFEAAFA1).withValues(alpha: 0.45), // Sunset rose
-                  ],
-                );
-                slabBorder = const Color(0xFFFFE8D8).withValues(alpha: 0.86);
-                shadowColor = const Color(0xFF4A2535).withValues(alpha: 0.30);
                 break;
             }
 
@@ -955,14 +955,14 @@ class _LiquidGlassSlabPainter extends CustomPainter {
       case ChampagneGlassStyle.roseGold:
         beamColor = const Color(0xFFF9E4D8);
         break;
+      case ChampagneGlassStyle.vintageGold:
+        beamColor = const Color(0xFFF8E9D6);
+        break;
       case ChampagneGlassStyle.honeyRose:
         beamColor = const Color(0xFFFAE6D6);
         break;
       case ChampagneGlassStyle.blushCrystal:
         beamColor = const Color(0xFFF9E1DA);
-        break;
-      case ChampagneGlassStyle.sunsetGold:
-        beamColor = const Color(0xFFF7D9CB);
         break;
     }
 
@@ -1020,6 +1020,10 @@ class _LiquidGlassSlabPainter extends CustomPainter {
         bottomColor = const Color(0xFFE8B4A2);
         bottomBloomAlpha = 0.35;
         break;
+      case ChampagneGlassStyle.vintageGold:
+        bottomColor = const Color(0xFFDCA96A);
+        bottomBloomAlpha = 0.34;
+        break;
       case ChampagneGlassStyle.honeyRose:
         bottomColor = const Color(0xFFE5AB93);
         bottomBloomAlpha = 0.34;
@@ -1027,10 +1031,6 @@ class _LiquidGlassSlabPainter extends CustomPainter {
       case ChampagneGlassStyle.blushCrystal:
         bottomColor = const Color(0xFFE2A69A);
         bottomBloomAlpha = 0.36;
-        break;
-      case ChampagneGlassStyle.sunsetGold:
-        bottomColor = const Color(0xFFDE9E8F);
-        bottomBloomAlpha = 0.38;
         break;
     }
 
@@ -1063,14 +1063,14 @@ class _LiquidGlassSlabPainter extends CustomPainter {
       case ChampagneGlassStyle.roseGold:
         hudText = 'ROSE GOLD // GLASS SLAB';
         break;
+      case ChampagneGlassStyle.vintageGold:
+        hudText = 'VINTAGE GOLD // REGLAM SLAB';
+        break;
       case ChampagneGlassStyle.honeyRose:
         hudText = 'HONEY ROSE // GLASS SLAB';
         break;
       case ChampagneGlassStyle.blushCrystal:
         hudText = 'BLUSH CRYSTAL // GLASS SLAB';
-        break;
-      case ChampagneGlassStyle.sunsetGold:
-        hudText = 'SUNSET GOLD // GLASS SLAB';
         break;
     }
 
