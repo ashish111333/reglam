@@ -65,19 +65,6 @@ class _ScanLookTheme {
       offset: Offset(0, 2),
     ),
   ];
-
-  static const List<BoxShadow> pillButtonShadows = [
-    BoxShadow(
-      color: Color(0x38E0537E),
-      blurRadius: 18,
-      offset: Offset(0, 6),
-    ),
-    BoxShadow(
-      color: Color(0x1CE0537E),
-      blurRadius: 6,
-      offset: Offset(0, 2),
-    ),
-  ];
 }
 
 class ScanLookScreen extends StatefulWidget {
@@ -934,49 +921,136 @@ class _ScanLookScreenState extends State<ScanLookScreen>
     );
   }
 
-  /// Primary CTA button with the signature rich pink gradient and glossy inner highlight.
+  /// Primary CTA button: Raised carbonation pink tactile Scan Button
   Widget _buildScanButton() {
+    return _TactileRaisedScanButton(
+      isScanning: _isScanning,
+      onTap: _onScanPressed,
+    );
+  }
+}
+
+/// Raised Carbonation Pink Tactile Scan Button with 3D elevation and specular highlights
+class _TactileRaisedScanButton extends StatefulWidget {
+  final bool isScanning;
+  final VoidCallback? onTap;
+
+  const _TactileRaisedScanButton({
+    required this.isScanning,
+    required this.onTap,
+  });
+
+  @override
+  State<_TactileRaisedScanButton> createState() => _TactileRaisedScanButtonState();
+}
+
+class _TactileRaisedScanButtonState extends State<_TactileRaisedScanButton> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final pressed = _isPressed && !widget.isScanning;
+
     return GestureDetector(
-      onTap: _isScanning ? null : _onScanPressed,
+      onTapDown: widget.isScanning ? null : (_) => setState(() => _isPressed = true),
+      onTapUp: widget.isScanning
+          ? null
+          : (_) {
+              setState(() => _isPressed = false);
+              widget.onTap?.call();
+            },
+      onTapCancel: () => setState(() => _isPressed = false),
       behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        height: 54,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFE85D88),
-              Color(0xFFD44470),
+      child: AnimatedScale(
+        scale: pressed ? 0.975 : 1.0,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOutCubic,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          height: 56,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFFFF5A9E), // Fizzy carbonation pink highlight
+                Color(0xFFF13580), // Core vibrant carbonation pink
+                Color(0xFFD21665), // Deep rich base
+              ],
+              stops: [0.0, 0.52, 1.0],
+            ),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(
+              color: const Color(0xFFFFB8D6).withValues(alpha: 0.88),
+              width: 1.2,
+            ),
+            boxShadow: [
+              // Raised ambient carbonation glow
+              BoxShadow(
+                color: const Color(0xFFE82E78).withValues(alpha: pressed ? 0.22 : 0.44),
+                blurRadius: pressed ? 10 : 22,
+                spreadRadius: pressed ? -1 : 1,
+                offset: Offset(0, pressed ? 3 : 9),
+              ),
+              // Mid physical body shadow
+              BoxShadow(
+                color: const Color(0xFFD21665).withValues(alpha: pressed ? 0.18 : 0.32),
+                blurRadius: pressed ? 4 : 10,
+                offset: Offset(0, pressed ? 1.5 : 4),
+              ),
+              // Grounding bottom contact shadow
+              BoxShadow(
+                color: const Color(0xFF381020).withValues(alpha: pressed ? 0.10 : 0.18),
+                blurRadius: pressed ? 2 : 5,
+                offset: Offset(0, pressed ? 1 : 2),
+              ),
             ],
           ),
-          borderRadius: BorderRadius.circular(27),
-          border: Border.all(
-            color: const Color(0xFFFFADC2),
-            width: 0.9,
-          ),
-          boxShadow: _ScanLookTheme.pillButtonShadows,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              LucideIcons.sparkles,
-              size: 19,
-              color: Colors.white,
-            ),
-            const SizedBox(width: 9),
-            Text(
-              _isScanning ? 'Deconstructing Glam...' : 'Deconstruct & Adapt Routine',
-              style: const TextStyle(
-                fontSize: 15.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.2,
-                color: Colors.white,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Inner top specular lip (giving it physical raised pill thickness)
+              Positioned(
+                top: 1.5,
+                left: 20,
+                right: 20,
+                height: 1.2,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(1),
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.white.withValues(alpha: 0.0),
+                        Colors.white.withValues(alpha: 0.75),
+                        Colors.white.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ],
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    widget.isScanning ? LucideIcons.scanLine : LucideIcons.scan,
+                    size: 20,
+                    color: Colors.white,
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    widget.isScanning ? 'Scanning Look...' : 'Scan Look',
+                    style: const TextStyle(
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.3,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
