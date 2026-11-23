@@ -1,14 +1,31 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/dashed_border_box.dart';
 import '../widgets/home_card_shell.dart';
+
+/// Internal representation of detected facial coordinates and contours
+class DetectedFaceData {
+  final Size imageSize;
+  final Rect boundingBox;
+  final List<List<Offset>> contours;
+  final List<Offset> landmarkPoints;
+
+  const DetectedFaceData({
+    required this.imageSize,
+    required this.boundingBox,
+    required this.contours,
+    required this.landmarkPoints,
+  });
+}
 
 /// Luxury color tokens matching HomeScreen and user reference.
 class _ScanLookTheme {
@@ -73,6 +90,7 @@ class ScanLookScreen extends StatefulWidget {
 class _ScanLookScreenState extends State<ScanLookScreen> {
   final ImagePicker _picker = ImagePicker();
   XFile? _uploadedImage;
+  DetectedFaceData? _detectedFace;
   bool _isScanning = false;
   int _scanStageIndex = 0;
   Timer? _stageTimer;
@@ -90,6 +108,69 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
     super.dispose();
   }
 
+  /// Extracts biometric facial landmarks and contours using on-device ML Kit
+  Future<DetectedFaceData?> _detectFaceInImage(String imagePath) async {
+    try {
+      final file = File(imagePath);
+      final bytes = await file.readAsBytes();
+      final codec = await instantiateImageCodec(bytes);
+      final frame = await codec.getNextFrame();
+      final img = frame.image;
+      final imageSize = Size(img.width.toDouble(), img.height.toDouble());
+
+      final inputImage = InputImage.fromFilePath(imagePath);
+      final options = FaceDetectorOptions(
+        enableContours: true,
+        enableLandmarks: true,
+        performanceMode: FaceDetectorMode.accurate,
+      );
+      final detector = FaceDetector(options: options);
+      try {
+        final faces = await detector.processImage(inputImage);
+        if (faces.isEmpty) return null;
+
+        final face = faces.first;
+        final List<List<Offset>> contourList = [];
+        final List<Offset> landmarkList = [];
+
+        for (final contourType in FaceContourType.values) {
+          final contour = face.contours[contourType];
+          if (contour != null && contour.points.isNotEmpty) {
+            contourList.add(
+              contour.points
+                  .map((p) => Offset(p.x.toDouble(), p.y.toDouble()))
+                  .toList(),
+            );
+          }
+        }
+
+        for (final landmarkType in FaceLandmarkType.values) {
+          final landmark = face.landmarks[landmarkType];
+          if (landmark != null) {
+            landmarkList.add(
+              Offset(
+                landmark.position.x.toDouble(),
+                landmark.position.y.toDouble(),
+              ),
+            );
+          }
+        }
+
+        return DetectedFaceData(
+          imageSize: imageSize,
+          boundingBox: face.boundingBox,
+          contours: contourList,
+          landmarkPoints: landmarkList,
+        );
+      } finally {
+        await detector.close();
+      }
+    } catch (e) {
+      debugPrint('Error detecting facial coordinates: $e');
+      return null;
+    }
+  }
+
   Future<void> _pickImage(ImageSource source) async {
     try {
       HapticFeedback.selectionClick();
@@ -97,6 +178,17 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
       if (picked != null) {
         setState(() {
           _uploadedImage = picked;
+          _detectedFace = null;
+          _isScanning = false;
+        });
+
+        // Pre-analyze face in background so scanner can trigger instantly
+        _detectFaceInImage(picked.path).then((data) {
+          if (mounted && _uploadedImage?.path == picked.path) {
+            setState(() {
+              _detectedFace = data;
+            });
+          }
         });
       }
     } catch (e) {
@@ -108,12 +200,48 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
     HapticFeedback.lightImpact();
     setState(() {
       _uploadedImage = null;
+      _detectedFace = null;
       _isScanning = false;
     });
     _stageTimer?.cancel();
   }
 
-  void _onScanPressed() {
+  void _showNoFaceError() {
+    HapticFeedback.heavyImpact();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: const Color(0xFF381F26),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        content: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE0537E).withValues(alpha: 0.25),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(LucideIcons.alertCircle, color: Color(0xFFF77299), size: 18),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text(
+                'No face detected. Please upload a clear face portrait to deconstruct the look.',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+        duration: const Duration(seconds: 4),
+      ),
+    );
+  }
+
+  Future<void> _onScanPressed() async {
     final hasLook = _uploadedImage != null;
     if (!hasLook || _isScanning) return;
 
@@ -123,6 +251,29 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
       _scanStageIndex = 0;
     });
 
+    // Verify or fetch face landmark coordinates
+    DetectedFaceData? faceData = _detectedFace;
+    if (faceData == null) {
+      faceData = await _detectFaceInImage(_uploadedImage!.path);
+      if (!mounted) return;
+      if (faceData == null) {
+        _stageTimer?.cancel();
+        setState(() {
+          _isScanning = false;
+          _detectedFace = null;
+        });
+        _showNoFaceError();
+        return;
+      }
+      setState(() {
+        _detectedFace = faceData;
+      });
+    }
+
+    _startScanStages();
+  }
+
+  void _startScanStages() {
     _stageTimer?.cancel();
     _stageTimer = Timer.periodic(const Duration(milliseconds: 950), (timer) {
       if (!mounted) return;
@@ -390,8 +541,10 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
                             fit: BoxFit.contain,
                           ),
                           if (_isScanning)
-                            const Positioned.fill(
-                              child: _LuxuryScanAnimationOverlay(),
+                            Positioned.fill(
+                              child: _LuxuryScanAnimationOverlay(
+                                faceData: _detectedFace,
+                              ),
                             ),
                         ],
                       ),
@@ -637,7 +790,11 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
 /// Simulates a thick, raised optical glass slab in a warm honey gold + rose blush mix
 /// hovering and gliding smoothly over the user's uploaded makeup portrait.
 class _LuxuryScanAnimationOverlay extends StatefulWidget {
-  const _LuxuryScanAnimationOverlay();
+  final DetectedFaceData? faceData;
+
+  const _LuxuryScanAnimationOverlay({
+    this.faceData,
+  });
 
   @override
   State<_LuxuryScanAnimationOverlay> createState() => _LuxuryScanAnimationOverlayState();
@@ -694,6 +851,18 @@ class _LuxuryScanAnimationOverlayState extends State<_LuxuryScanAnimationOverlay
               child: Stack(
                 fit: StackFit.expand,
                 children: [
+                  // 0. Biometric Facial Landmark Mesh & Moving Optical Coordinate Points (placed under frosted slab)
+                  if (widget.faceData != null)
+                    CustomPaint(
+                      painter: _FacialMeshPainter(
+                        faceData: widget.faceData!,
+                        progress: _controller.value,
+                        sweepY: sweepY,
+                        glassHeight: glassH,
+                      ),
+                      size: Size(w, h),
+                    ),
+
                   // 1. Physical 3D Drop Shadow cast by the raised slab onto the photo (HomeCard espresso tone)
                   Positioned(
                     top: sweepY,
@@ -721,7 +890,7 @@ class _LuxuryScanAnimationOverlayState extends State<_LuxuryScanAnimationOverlay
                     ),
                   ),
 
-                  // 2. Optical BackdropFilter frosted glass slab (Real-time refraction)
+                  // 2. Optical BackdropFilter frosted glass slab (Real-time refraction of photo & mesh)
                   Positioned(
                     top: sweepY,
                     left: 0,
@@ -881,5 +1050,141 @@ class _LiquidGlassSlabPainter extends CustomPainter {
     return oldDelegate.progress != progress ||
         oldDelegate.sweepY != sweepY ||
         oldDelegate.glassHeight != glassHeight;
+  }
+}
+
+/// Renders authentic detected facial landmarks and flowing coordinate points
+/// mapped with BoxFit.contain onto the portrait.
+class _FacialMeshPainter extends CustomPainter {
+  final DetectedFaceData faceData;
+  final double progress;
+  final double sweepY;
+  final double glassHeight;
+
+  _FacialMeshPainter({
+    required this.faceData,
+    required this.progress,
+    required this.sweepY,
+    required this.glassHeight,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.width <= 0 || size.height <= 0 || faceData.imageSize.width <= 0) return;
+
+    // Accurate BoxFit.contain transform from image coordinates to viewport coordinates
+    final imgW = faceData.imageSize.width;
+    final imgH = faceData.imageSize.height;
+    final scale = math.min(size.width / imgW, size.height / imgH);
+    final renderedW = imgW * scale;
+    final renderedH = imgH * scale;
+    final offsetX = (size.width - renderedW) / 2.0;
+    final offsetY = (size.height - renderedH) / 2.0;
+
+    Offset toVp(Offset p) => Offset(offsetX + p.dx * scale, offsetY + p.dy * scale);
+
+    final slabCenterY = sweepY + (glassHeight / 2.0);
+
+    // 1. Draw glowing contour lines & moving particles
+    for (int cIdx = 0; cIdx < faceData.contours.length; cIdx++) {
+      final contour = faceData.contours[cIdx];
+      if (contour.length < 2) continue;
+
+      final path = Path();
+      final p0 = toVp(contour.first);
+      path.moveTo(p0.dx, p0.dy);
+
+      for (int i = 1; i < contour.length; i++) {
+        final pi = toVp(contour[i]);
+        path.lineTo(pi.dx, pi.dy);
+      }
+
+      // Proximity to the liquid glass slab
+      double avgY = 0;
+      for (final p in contour) {
+        avgY += p.dy;
+      }
+      avgY = (avgY / contour.length) * scale + offsetY;
+
+      final distToSlab = (avgY - slabCenterY).abs();
+      final proximity = (1.0 - (distToSlab / 110.0)).clamp(0.0, 1.0);
+
+      // Delicate luxury champagne thread
+      final lineAlpha = 0.20 + (proximity * 0.55);
+      final linePaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0 + (proximity * 0.8)
+        ..color = Color.lerp(
+          const Color(0xFFE5AB93).withValues(alpha: lineAlpha),
+          const Color(0xFFFFF2EB).withValues(alpha: lineAlpha),
+          proximity,
+        )!;
+      canvas.drawPath(path, linePaint);
+
+      // 2. Moving Luminous Pulse / Particle along the facial contour
+      final double cycleOffset = (cIdx * 0.19);
+      final double t = (progress * 1.5 + cycleOffset) % 1.0;
+      final int targetIndex = (t * (contour.length - 1)).floor();
+      final double frac = (t * (contour.length - 1)) - targetIndex;
+
+      final pCurrent = toVp(contour[targetIndex]);
+      final nextIdx = math.min(targetIndex + 1, contour.length - 1);
+      final pNext = toVp(contour[nextIdx]);
+      final particlePos = Offset.lerp(pCurrent, pNext, frac) ?? pCurrent;
+
+      final particleDist = (particlePos.dy - slabCenterY).abs();
+      final particleProximity = (1.0 - (particleDist / 90.0)).clamp(0.0, 1.0);
+
+      // Particle outer glow
+      final glowPaint = Paint()
+        ..color = const Color(0xFFFAE6D6).withValues(alpha: 0.25 + 0.50 * particleProximity)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0);
+      canvas.drawCircle(particlePos, 4.0 + particleProximity * 2.5, glowPaint);
+
+      // Particle core pearl
+      final beadPaint = Paint()
+        ..color = Color.lerp(
+          const Color(0xFFFCE6CE),
+          Colors.white,
+          particleProximity,
+        )!
+        ..style = PaintingStyle.fill;
+      canvas.drawCircle(particlePos, 1.8 + particleProximity * 1.0, beadPaint);
+    }
+
+    // 3. Focal Landmark Reticles (Pupils, Nose tip, Lip peaks, Cheeks)
+    for (int lIdx = 0; lIdx < faceData.landmarkPoints.length; lIdx++) {
+      final lp = toVp(faceData.landmarkPoints[lIdx]);
+      final distToSlab = (lp.dy - slabCenterY).abs();
+      final inSlab = distToSlab < (glassHeight / 2.0 + 15.0);
+      final proximity = (1.0 - (distToSlab / 80.0)).clamp(0.0, 1.0);
+
+      // Subtle base node
+      final baseNodePaint = Paint()
+        ..color = const Color(0xFFE5AB93).withValues(alpha: 0.35 + 0.50 * proximity)
+        ..style = PaintingStyle.fill;
+      canvas.drawCircle(lp, 2.2 + proximity * 1.0, baseNodePaint);
+
+      // Active radar pulse ring when illuminated by the slab
+      if (inSlab) {
+        final ringPhase = ((progress * 3.0 + (lIdx * 0.23)) % 1.0);
+        final ringRadius = 4.0 + (ringPhase * 12.0);
+        final ringAlpha = ((1.0 - ringPhase) * 0.60 * proximity).clamp(0.0, 1.0);
+
+        final ringPaint = Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.0
+          ..color = const Color(0xFFFFEEDD).withValues(alpha: ringAlpha);
+        canvas.drawCircle(lp, ringRadius, ringPaint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _FacialMeshPainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.sweepY != sweepY ||
+        oldDelegate.glassHeight != glassHeight ||
+        oldDelegate.faceData != faceData;
   }
 }
