@@ -56,14 +56,6 @@ class _ScanLookTheme {
   ];
 }
 
-/// Gold-Rose & Champagne Liquid Glass styles (Gold with delicate rose blush + Vintage Gold).
-enum ChampagneGlassStyle {
-  roseGold,        // Rose Gold (Balanced champagne gold with soft rose blush)
-  vintageGold,     // Vintage Gold (Rich warm champagne gold / vintage reserve)
-  honeyRose,       // Honey Rose (Golden honey dominance with subtle blush warmth)
-  blushCrystal,    // Blush Crystal (Tender blush-rose quartz tint with champagne glow)
-}
-
 class ScanLookScreen extends StatefulWidget {
   final VoidCallback onBack;
   final ValueChanged<int> onTabSelected;
@@ -82,11 +74,8 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
   final ImagePicker _picker = ImagePicker();
   XFile? _uploadedImage;
   bool _isScanning = false;
-  bool _isPreviewing = false;
-  ChampagneGlassStyle _selectedGlassStyle = ChampagneGlassStyle.roseGold;
   int _scanStageIndex = 0;
   Timer? _stageTimer;
-  Timer? _previewTimer;
 
   final List<String> _scanStages = const [
     'Deconstructing cosmetic layers & finishes...',
@@ -98,23 +87,7 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
   @override
   void dispose() {
     _stageTimer?.cancel();
-    _previewTimer?.cancel();
     super.dispose();
-  }
-
-  void _selectGlassStyle(ChampagneGlassStyle style) {
-    HapticFeedback.selectionClick();
-    setState(() {
-      _selectedGlassStyle = style;
-      _isPreviewing = true;
-    });
-    _previewTimer?.cancel();
-    _previewTimer = Timer(const Duration(milliseconds: 3500), () {
-      if (!mounted) return;
-      setState(() {
-        _isPreviewing = false;
-      });
-    });
   }
 
   Future<void> _pickImage(ImageSource source) async {
@@ -136,10 +109,8 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
     setState(() {
       _uploadedImage = null;
       _isScanning = false;
-      _isPreviewing = false;
     });
     _stageTimer?.cancel();
-    _previewTimer?.cancel();
   }
 
   void _onScanPressed() {
@@ -318,9 +289,6 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
                       ),
 
                     if (hasImage) ...[
-                      // Animation Style Selector to preview and try all kinds
-                      _buildAnimationStylePicker(),
-                      const SizedBox(height: 14),
                       // Primary CTA: Deconstruct & Adapt Routine
                       _buildScanButton(),
                     ],
@@ -421,11 +389,9 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
                             File(_uploadedImage!.path),
                             fit: BoxFit.contain,
                           ),
-                          if (_isScanning || _isPreviewing)
-                            Positioned.fill(
-                              child: _LuxuryScanAnimationOverlay(
-                                style: _selectedGlassStyle,
-                              ),
+                          if (_isScanning)
+                            const Positioned.fill(
+                              child: _LuxuryScanAnimationOverlay(),
                             ),
                         ],
                       ),
@@ -665,76 +631,13 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
       ),
     );
   }
-
-  /// Interactive Gold-Rose & Vintage Gold Champagne Liquid Glass Picker.
-  Widget _buildAnimationStylePicker() {
-    final styles = [
-      (ChampagneGlassStyle.roseGold, 'Rose Gold'),
-      (ChampagneGlassStyle.vintageGold, 'Vintage Gold'),
-      (ChampagneGlassStyle.honeyRose, 'Honey Rose'),
-      (ChampagneGlassStyle.blushCrystal, 'Blush Crystal'),
-    ];
-
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFECE3DB),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.8),
-          width: 1,
-        ),
-      ),
-      child: Row(
-        children: styles.map((s) {
-          final isSelected = _selectedGlassStyle == s.$1;
-          return Expanded(
-            child: GestureDetector(
-              onTap: () => _selectGlassStyle(s.$1),
-              behavior: HitTestBehavior.opaque,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 1),
-                decoration: BoxDecoration(
-                  color: isSelected ? Colors.white : Colors.transparent,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: const Color(0xFF4A2535).withValues(alpha: 0.08),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Center(
-                  child: Text(
-                    s.$2,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                      color: isSelected ? _ScanLookTheme.espresso : const Color(0xFF8A6E6A),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
 }
 
-/// Refractive Champagne Liquid Glass Slab Scanner Overlay
-/// Simulates a thick, raised champagne optical glass slab hovering and gliding over the makeup photo.
+/// Refractive Honey Rose Liquid Glass Slab Scanner Overlay
+/// Simulates a thick, raised optical glass slab in a warm honey gold + rose blush mix
+/// hovering and gliding smoothly over the user's uploaded makeup portrait.
 class _LuxuryScanAnimationOverlay extends StatefulWidget {
-  final ChampagneGlassStyle style;
-
-  const _LuxuryScanAnimationOverlay({required this.style});
+  const _LuxuryScanAnimationOverlay();
 
   @override
   State<_LuxuryScanAnimationOverlay> createState() => _LuxuryScanAnimationOverlayState();
@@ -772,71 +675,19 @@ class _LuxuryScanAnimationOverlayState extends State<_LuxuryScanAnimationOverlay
             final travelDist = h + glassH * 1.35;
             final sweepY = -glassH * 0.70 + _controller.value * travelDist;
 
-            // Optical configuration per champagne glass slab style
-            // Tuned to the exact subtle cream-ivory & espresso palette of HomeCardShell
-            final double blurSigma;
-            final LinearGradient slabTint;
-            final Color slabBorder;
-            final Color shadowColor;
-
-            switch (widget.style) {
-              case ChampagneGlassStyle.roseGold:
-                blurSigma = 11.0;
-                slabTint = LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    const Color(0xFFFDECDA).withValues(alpha: 0.44), // Warm champagne gold
-                    const Color(0xFFF8DFD4).withValues(alpha: 0.38), // Golden peach-blush
-                    const Color(0xFFF3CDC4).withValues(alpha: 0.42), // Delicate rose blush
-                  ],
-                );
-                slabBorder = const Color(0xFFFFF0E4).withValues(alpha: 0.90);
-                shadowColor = const Color(0xFF4A2535).withValues(alpha: 0.28);
-                break;
-              case ChampagneGlassStyle.vintageGold:
-                blurSigma = 11.5;
-                slabTint = LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    const Color(0xFFFFF0DC).withValues(alpha: 0.44), // Champagne gold
-                    const Color(0xFFF9E7D0).withValues(alpha: 0.38), // Warm gold core
-                    const Color(0xFFECCCA4).withValues(alpha: 0.42), // Rich vintage amber-gold
-                  ],
-                );
-                slabBorder = const Color(0xFFFFEED5).withValues(alpha: 0.88);
-                shadowColor = const Color(0xFF4A2535).withValues(alpha: 0.28);
-                break;
-              case ChampagneGlassStyle.honeyRose:
-                blurSigma = 11.5;
-                slabTint = LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    const Color(0xFFFCE6CE).withValues(alpha: 0.46), // Golden honey
-                    const Color(0xFFF9DDD0).withValues(alpha: 0.38), // Honey-rose blend
-                    const Color(0xFFF4D0C2).withValues(alpha: 0.40), // Warm blush
-                  ],
-                );
-                slabBorder = const Color(0xFFFFEEDD).withValues(alpha: 0.88);
-                shadowColor = const Color(0xFF4A2535).withValues(alpha: 0.28);
-                break;
-              case ChampagneGlassStyle.blushCrystal:
-                blurSigma = 10.5;
-                slabTint = LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    const Color(0xFFFDECE5).withValues(alpha: 0.44), // Tender blush gold
-                    const Color(0xFFF7D5CD).withValues(alpha: 0.40), // Rose quartz
-                    const Color(0xFFECC0B6).withValues(alpha: 0.42), // Warm rose gold
-                  ],
-                );
-                slabBorder = const Color(0xFFFFF2EB).withValues(alpha: 0.90);
-                shadowColor = const Color(0xFF4A2535).withValues(alpha: 0.28);
-                break;
-            }
+            // Honey Rose optical glass configuration (Goldish + delicate pinkish mix)
+            const blurSigma = 11.5;
+            final slabTint = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                const Color(0xFFFCE6CE).withValues(alpha: 0.46), // Golden honey
+                const Color(0xFFF9DDD0).withValues(alpha: 0.38), // Honey-rose blend
+                const Color(0xFFF4D0C2).withValues(alpha: 0.40), // Warm blush
+              ],
+            );
+            final slabBorder = const Color(0xFFFFEEDD).withValues(alpha: 0.88);
+            final shadowColor = const Color(0xFF4A2535).withValues(alpha: 0.28);
 
             return ClipRRect(
               borderRadius: BorderRadius.circular(22),
@@ -898,7 +749,6 @@ class _LuxuryScanAnimationOverlayState extends State<_LuxuryScanAnimationOverlay
                   CustomPaint(
                     painter: _LiquidGlassSlabPainter(
                       progress: _controller.value,
-                      style: widget.style,
                       sweepY: sweepY,
                       glassHeight: glassH,
                     ),
@@ -916,13 +766,11 @@ class _LuxuryScanAnimationOverlayState extends State<_LuxuryScanAnimationOverlay
 
 class _LiquidGlassSlabPainter extends CustomPainter {
   final double progress;
-  final ChampagneGlassStyle style;
   final double sweepY;
   final double glassHeight;
 
   _LiquidGlassSlabPainter({
     required this.progress,
-    required this.style,
     required this.sweepY,
     required this.glassHeight,
   });
@@ -950,21 +798,7 @@ class _LiquidGlassSlabPainter extends CustomPainter {
 
     // 1. Ambient Volumetric Scanner Glow Beam
     final beamRect = Rect.fromLTWH(0, sweepY - 38, size.width, glassHeight + 76);
-    final Color beamColor;
-    switch (style) {
-      case ChampagneGlassStyle.roseGold:
-        beamColor = const Color(0xFFF9E4D8);
-        break;
-      case ChampagneGlassStyle.vintageGold:
-        beamColor = const Color(0xFFF8E9D6);
-        break;
-      case ChampagneGlassStyle.honeyRose:
-        beamColor = const Color(0xFFFAE6D6);
-        break;
-      case ChampagneGlassStyle.blushCrystal:
-        beamColor = const Color(0xFFF9E1DA);
-        break;
-    }
+    const beamColor = Color(0xFFFAE6D6);
 
     final beamPaint = Paint()
       ..shader = LinearGradient(
@@ -1013,26 +847,8 @@ class _LiquidGlassSlabPainter extends CustomPainter {
     bottomRim.moveTo(18, sweepY + glassHeight);
     bottomRim.lineTo(size.width - 18, sweepY + glassHeight);
 
-    final Color bottomColor;
-    final double bottomBloomAlpha;
-    switch (style) {
-      case ChampagneGlassStyle.roseGold:
-        bottomColor = const Color(0xFFE8B4A2);
-        bottomBloomAlpha = 0.35;
-        break;
-      case ChampagneGlassStyle.vintageGold:
-        bottomColor = const Color(0xFFDCA96A);
-        bottomBloomAlpha = 0.34;
-        break;
-      case ChampagneGlassStyle.honeyRose:
-        bottomColor = const Color(0xFFE5AB93);
-        bottomBloomAlpha = 0.34;
-        break;
-      case ChampagneGlassStyle.blushCrystal:
-        bottomColor = const Color(0xFFE2A69A);
-        bottomBloomAlpha = 0.36;
-        break;
-    }
+    const bottomColor = Color(0xFFE5AB93);
+    const bottomBloomAlpha = 0.34;
 
     // Soft blurred bloom under the bottom edge
     final bottomGlow = Paint()
@@ -1058,21 +874,7 @@ class _LiquidGlassSlabPainter extends CustomPainter {
     canvas.drawPath(bottomRim, bottomCore);
 
     // 5. Micro Engraved Watermark Badge
-    final String hudText;
-    switch (style) {
-      case ChampagneGlassStyle.roseGold:
-        hudText = 'ROSE GOLD // GLASS SLAB';
-        break;
-      case ChampagneGlassStyle.vintageGold:
-        hudText = 'VINTAGE GOLD // REGLAM SLAB';
-        break;
-      case ChampagneGlassStyle.honeyRose:
-        hudText = 'HONEY ROSE // GLASS SLAB';
-        break;
-      case ChampagneGlassStyle.blushCrystal:
-        hudText = 'BLUSH CRYSTAL // GLASS SLAB';
-        break;
-    }
+    const hudText = 'HONEY ROSE // GLASS SLAB';
 
     final hudPainter = TextPainter(
       text: TextSpan(
@@ -1097,7 +899,6 @@ class _LiquidGlassSlabPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _LiquidGlassSlabPainter oldDelegate) {
     return oldDelegate.progress != progress ||
-        oldDelegate.style != style ||
         oldDelegate.sweepY != sweepY ||
         oldDelegate.glassHeight != glassHeight;
   }
