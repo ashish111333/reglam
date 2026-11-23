@@ -87,13 +87,15 @@ class ScanLookScreen extends StatefulWidget {
   State<ScanLookScreen> createState() => _ScanLookScreenState();
 }
 
-class _ScanLookScreenState extends State<ScanLookScreen> {
+class _ScanLookScreenState extends State<ScanLookScreen>
+    with SingleTickerProviderStateMixin {
   final ImagePicker _picker = ImagePicker();
   XFile? _uploadedImage;
   DetectedFaceData? _detectedFace;
   bool _isScanning = false;
   int _scanStageIndex = 0;
   Timer? _stageTimer;
+  late final AnimationController _scanProgressController;
 
   final List<String> _scanStages = const [
     'Deconstructing cosmetic layers & finishes...',
@@ -103,8 +105,18 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _scanProgressController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 4600),
+    );
+  }
+
+  @override
   void dispose() {
     _stageTimer?.cancel();
+    _scanProgressController.dispose();
     super.dispose();
   }
 
@@ -353,6 +365,7 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
 
   void _clearImage() {
     HapticFeedback.lightImpact();
+    _scanProgressController.reset();
     setState(() {
       _uploadedImage = null;
       _detectedFace = null;
@@ -429,6 +442,7 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
   }
 
   void _startScanStages() {
+    _scanProgressController.forward(from: 0.0);
     _stageTimer?.cancel();
     _stageTimer = Timer.periodic(const Duration(milliseconds: 950), (timer) {
       if (!mounted) return;
@@ -699,6 +713,7 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
                             Positioned.fill(
                               child: _LuxuryScanAnimationOverlay(
                                 faceData: _detectedFace,
+                                scanProgress: _scanProgressController,
                               ),
                             ),
                         ],
@@ -946,9 +961,11 @@ class _ScanLookScreenState extends State<ScanLookScreen> {
 /// hovering and gliding smoothly over the user's uploaded makeup portrait.
 class _LuxuryScanAnimationOverlay extends StatefulWidget {
   final DetectedFaceData? faceData;
+  final Animation<double>? scanProgress;
 
   const _LuxuryScanAnimationOverlay({
     this.faceData,
+    this.scanProgress,
   });
 
   @override
@@ -976,8 +993,12 @@ class _LuxuryScanAnimationOverlayState extends State<_LuxuryScanAnimationOverlay
 
   @override
   Widget build(BuildContext context) {
+    final progressListenable = widget.scanProgress != null
+        ? Listenable.merge([_controller, widget.scanProgress!])
+        : _controller;
+
     return AnimatedBuilder(
-      animation: _controller,
+      animation: progressListenable,
       builder: (context, child) {
         return LayoutBuilder(
           builder: (context, constraints) {
@@ -1006,12 +1027,13 @@ class _LuxuryScanAnimationOverlayState extends State<_LuxuryScanAnimationOverlay
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  // 0. Biometric Facial Landmark Mesh & Moving Optical Coordinate Points (placed under frosted slab)
+                  // 0. Biometric Facial Landmark Mesh & Progressive Architectural Topography
                   if (widget.faceData != null)
                     CustomPaint(
                       painter: _FacialMeshPainter(
                         faceData: widget.faceData!,
                         progress: _controller.value,
+                        scanProgress: widget.scanProgress?.value ?? _controller.value,
                         sweepY: sweepY,
                         glassHeight: glassH,
                       ),
@@ -1209,16 +1231,19 @@ class _LiquidGlassSlabPainter extends CustomPainter {
 }
 
 /// Renders Concept 03: Architectural Topography
-/// Ultra-fine hair-thin golden aesthetician elevation curves mapping bone structure and facial volume.
+/// Ultra-fine hair-thin golden aesthetician elevation curves that progressively increase in number,
+/// mapping bone structure and facial volume across the scan.
 class _FacialMeshPainter extends CustomPainter {
   final DetectedFaceData faceData;
-  final double progress;
+  final double progress; // 0.0 to 1.0 from slab sweep controller
+  final double scanProgress; // 0.0 to 1.0 overall scan progress (governs progressive curve emergence)
   final double sweepY;
   final double glassHeight;
 
   _FacialMeshPainter({
     required this.faceData,
     required this.progress,
+    required this.scanProgress,
     required this.sweepY,
     required this.glassHeight,
   });
@@ -1245,144 +1270,174 @@ class _FacialMeshPainter extends CustomPainter {
     const goldBright = Color(0xFFF9E7D0);
     const goldCore = Color(0xFFFFFDF8);
 
-    // 1. Draw Architectural Contour Hairlines (Eyes, Brows, Lips, Nose, Jawline)
-    for (int cIdx = 0; cIdx < faceData.contours.length; cIdx++) {
-      final contour = faceData.contours[cIdx];
+    // Derive face bounding box geometry
+    final box = faceData.boundingBox;
+    final fLeft = offsetX + box.left * scale;
+    final fTop = offsetY + box.top * scale;
+    final fRight = offsetX + box.right * scale;
+    final fBottom = offsetY + box.bottom * scale;
+    final cx = (fLeft + fRight) / 2.0;
+    final cy = (fTop + fBottom) / 2.0;
+    final fw = fRight - fLeft;
+    final fh = fBottom - fTop;
+
+    // Build the master library of architectural topographical curves
+    final List<Path> topoCurves = [];
+
+    // 1. Forehead Elevation Waves (5 sweeping curves stacked above brows)
+    for (int k = 0; k < 5; k++) {
+      final yLevel = cy - fh * (0.22 + k * 0.048);
+      final spanX = fw * (0.30 + k * 0.022);
+      final arcLift = fh * (0.026 + k * 0.010);
+      final p = Path();
+      p.moveTo(cx - spanX, yLevel);
+      p.quadraticBezierTo(cx, yLevel - arcLift, cx + spanX, yLevel);
+      topoCurves.add(p);
+    }
+
+    // 2. Left Zygomatic Cheekbone Waves (5 sweeping curves)
+    final lCheek = Offset(cx - fw * 0.24, cy + fh * 0.06);
+    for (int k = 0; k < 5; k++) {
+      final p = Path();
+      final start = Offset(cx - fw * (0.05 + k * 0.015), cy + fh * (0.02 + k * 0.035));
+      final ctrl = Offset(lCheek.dx - k * 3.5, cy + fh * (0.12 + k * 0.042));
+      final end = Offset(cx - fw * (0.42 + k * 0.025), cy - fh * (0.02 - k * 0.025));
+      p.moveTo(start.dx, start.dy);
+      p.quadraticBezierTo(ctrl.dx, ctrl.dy, end.dx, end.dy);
+      topoCurves.add(p);
+    }
+
+    // 3. Right Zygomatic Cheekbone Waves (5 sweeping curves, symmetrical)
+    final rCheek = Offset(cx + fw * 0.24, cy + fh * 0.06);
+    for (int k = 0; k < 5; k++) {
+      final p = Path();
+      final start = Offset(cx + fw * (0.05 + k * 0.015), cy + fh * (0.02 + k * 0.035));
+      final ctrl = Offset(rCheek.dx + k * 3.5, cy + fh * (0.12 + k * 0.042));
+      final end = Offset(cx + fw * (0.42 + k * 0.025), cy - fh * (0.02 - k * 0.025));
+      p.moveTo(start.dx, start.dy);
+      p.quadraticBezierTo(ctrl.dx, ctrl.dy, end.dx, end.dy);
+      topoCurves.add(p);
+    }
+
+    // 4. Mandibular Chin & Jaw Curves (5 concentric elevation tiers)
+    for (int k = 0; k < 5; k++) {
+      final p = Path();
+      final jawY = cy + fh * (0.30 + k * 0.032);
+      final spanX = fw * (0.28 - k * 0.035);
+      final dipY = cy + fh * (0.42 + k * 0.025);
+      p.moveTo(cx - spanX, jawY);
+      p.quadraticBezierTo(cx, dipY, cx + spanX, jawY);
+      topoCurves.add(p);
+    }
+
+    // 5. Append detected biometric feature contours (Eyes, Brows, Lips, Nose)
+    for (final contour in faceData.contours) {
       if (contour.length < 2) continue;
-
-      final path = Path();
+      final p = Path();
       final p0 = toVp(contour.first);
-      path.moveTo(p0.dx, p0.dy);
-
+      p.moveTo(p0.dx, p0.dy);
       for (int i = 1; i < contour.length; i++) {
         final pi = toVp(contour[i]);
-        path.lineTo(pi.dx, pi.dy);
+        p.lineTo(pi.dx, pi.dy);
       }
+      topoCurves.add(p);
+    }
+
+    // --- Progressive Curve Emergence Engine ---
+    // The number of curves progressively increases over the scan duration (scanProgress 0.0 -> 1.0)
+    final totalCurves = topoCurves.length;
+    for (int i = 0; i < totalCurves; i++) {
+      final curve = topoCurves[i];
+
+      // Stagger appearance across the first 72% of the scan
+      final double appearStart = (i / totalCurves) * 0.72;
+      const double appearDuration = 0.16;
+      final double curveProgress = ((scanProgress - appearStart) / appearDuration).clamp(0.0, 1.0);
+      if (curveProgress <= 0.0) continue; // Curve has not yet appeared
+
+      final metrics = curve.computeMetrics().toList();
+      if (metrics.isEmpty) continue;
+      final metric = metrics.first;
+      final totalLen = metric.length;
+      if (totalLen <= 0) continue;
+
+      // The line smoothly draws itself into existence
+      final drawnLen = totalLen * curveProgress;
+      final drawnPath = metric.extractPath(0, drawnLen);
 
       // Proximity to the moving Honey Rose liquid glass slab
-      double avgY = 0;
-      for (final p in contour) {
-        avgY += p.dy;
-      }
-      avgY = (avgY / contour.length) * scale + offsetY;
-
-      final distToSlab = (avgY - slabCenterY).abs();
+      final midTangent = metric.getTangentForOffset(drawnLen * 0.5);
+      final curveY = midTangent?.position.dy ?? cy;
+      final distToSlab = (curveY - slabCenterY).abs();
       final proximity = (1.0 - (distToSlab / 110.0)).clamp(0.0, 1.0);
 
-      // A. Fine Topographical Base Line (Ultra-thin 0.95px golden hairline)
-      final baseAlpha = 0.18 + 0.65 * proximity;
+      // Fine Topographical Base Line (Ultra-thin 0.95px golden hairline with progressive fade-in)
+      final lineAlpha = (0.20 + 0.65 * proximity) * curveProgress;
       canvas.drawPath(
-        path,
+        drawnPath,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.95 + 0.45 * proximity
+          ..strokeWidth = 0.95 + 0.40 * proximity
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
           ..color = Color.lerp(
-            goldLine.withValues(alpha: baseAlpha),
-            goldBright.withValues(alpha: baseAlpha),
+            goldLine.withValues(alpha: lineAlpha),
+            goldBright.withValues(alpha: lineAlpha),
             proximity,
           )!,
       );
 
-      // B. Inside the Slab: Warm Specular Core Sheen
+      // Inside the Slab: Warm Specular Core Sheen
       if (proximity > 0.35) {
-        final coreAlpha = ((proximity - 0.35) / 0.65).clamp(0.0, 1.0);
+        final coreAlpha = (((proximity - 0.35) / 0.65) * curveProgress).clamp(0.0, 1.0);
         canvas.drawPath(
-          path,
+          drawnPath,
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 0.75
             ..strokeCap = StrokeCap.round
             ..strokeJoin = StrokeJoin.round
-            ..color = goldCore.withValues(alpha: coreAlpha * 0.90),
+            ..color = goldCore.withValues(alpha: coreAlpha * 0.92),
         );
       }
 
-      // C. Coherent Shimmer Pulse along the Topographical Contour
-      final metrics = path.computeMetrics().toList();
-      if (metrics.isNotEmpty) {
-        final metric = metrics.first;
-        final totalLen = metric.length;
-        if (totalLen > 15) {
-          final double pulseLen = (totalLen * 0.35).clamp(18.0, 90.0);
-          final double head = (progress * 1.25 + cIdx * 0.14) % 1.0;
-          final double endD = head * totalLen;
-          final double startD = endD - pulseLen;
-
-          void drawShimmer(double s, double e) {
-            if (e <= s) return;
-            final sub = metric.extractPath(s, e);
-            canvas.drawPath(
-              sub,
-              Paint()
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 1.6 + 0.6 * proximity
-                ..strokeCap = StrokeCap.round
-                ..color = goldBright.withValues(alpha: (0.40 + 0.50 * proximity).clamp(0.0, 1.0))
-                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
-            );
-            canvas.drawPath(
-              sub,
-              Paint()
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 0.9
-                ..strokeCap = StrokeCap.round
-                ..color = goldCore.withValues(alpha: (0.60 + 0.38 * proximity).clamp(0.0, 1.0)),
-            );
-          }
-
-          if (startD < 0) {
-            drawShimmer(totalLen + startD, totalLen);
-            drawShimmer(0, endD);
-          } else {
-            drawShimmer(startD, endD);
-          }
+      // Drawing head spark: While the line is actively drawing, illuminate a fine golden tip
+      if (curveProgress < 1.0) {
+        final leadTangent = metric.getTangentForOffset(drawnLen);
+        if (leadTangent != null) {
+          canvas.drawCircle(
+            leadTangent.position,
+            1.5,
+            Paint()
+              ..color = goldBright.withValues(alpha: 0.90)
+              ..style = PaintingStyle.fill,
+          );
         }
       }
     }
 
-    // 2. Concentric Zygomatic Cheekbone Topographical Elevation Curves
-    // Uses detected cheek landmarks to draw 3 concentric biometric volume isolines
+    // 2. Anatomical Biometric Crosshairs (anchors at key landmarks)
     for (int lIdx = 0; lIdx < faceData.landmarkPoints.length; lIdx++) {
       final lp = toVp(faceData.landmarkPoints[lIdx]);
       final distToSlab = (lp.dy - slabCenterY).abs();
       final proximity = (1.0 - (distToSlab / 95.0)).clamp(0.0, 1.0);
       final inSlab = distToSlab < (glassHeight / 2.0 + 12.0);
 
-      // Only for prominent landmarks (cheeks / chin / nose tip)
-      // Draw 3 calm concentric topographical isolines charting 3D volume
-      if (lIdx == 0 || lIdx == 1 || lIdx == 4 || lIdx == 7 || lIdx == 8) {
-        for (int ring = 1; ring <= 3; ring++) {
-          final rX = ring * 14.0;
-          final rY = ring * 9.5;
-          final ringAlpha = (0.12 + 0.55 * proximity) / ring;
+      // Fade-in reticles progressively
+      final reticleAlpha = ((0.25 + 0.65 * proximity) * scanProgress).clamp(0.0, 1.0);
+      if (reticleAlpha <= 0.02) continue;
 
-          final ovalRect = Rect.fromCenter(center: lp, width: rX * 2, height: rY * 2);
-          canvas.drawOval(
-            ovalRect,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 0.8
-              ..color = goldLine.withValues(alpha: ringAlpha.clamp(0.0, 1.0)),
-          );
-        }
-      }
-
-      // Micro Biometric Crosshair / Reticle at Anatomical Anchors
-      final reticleAlpha = (0.25 + 0.65 * proximity).clamp(0.0, 1.0);
-      const arm = 4.0;
+      const arm = 3.8;
       final reticlePaint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.8
         ..color = goldBright.withValues(alpha: reticleAlpha);
 
-      // Crosshair arms
       canvas.drawLine(Offset(lp.dx - arm, lp.dy), Offset(lp.dx + arm, lp.dy), reticlePaint);
       canvas.drawLine(Offset(lp.dx, lp.dy - arm), Offset(lp.dx, lp.dy + arm), reticlePaint);
       canvas.drawCircle(
         lp,
-        1.5,
+        1.4,
         Paint()
           ..color = goldCore.withValues(alpha: reticleAlpha)
           ..style = PaintingStyle.fill,
@@ -1405,9 +1460,8 @@ class _FacialMeshPainter extends CustomPainter {
       }
     }
 
-    // 3. Subtle Editorial Aesthetician Elevation Annotation Tags
-    // Illuminates cleanly at the zygomatic apex when the slab passes over
-    if (faceData.landmarkPoints.length >= 8) {
+    // 3. Subtle Editorial Elevation Tag (Zygomatic apex)
+    if (faceData.landmarkPoints.length >= 8 && scanProgress > 0.35) {
       final leftCheek = toVp(faceData.landmarkPoints[7]); // left cheek apex
       final cheekDist = (leftCheek.dy - slabCenterY).abs();
       if (cheekDist < 85) {
@@ -1428,7 +1482,6 @@ class _FacialMeshPainter extends CustomPainter {
           canvas,
           Offset(leftCheek.dx + 16, leftCheek.dy - 6),
         );
-        // Fine golden pointer line from reticle to label
         canvas.drawLine(
           Offset(leftCheek.dx + 5, leftCheek.dy),
           Offset(leftCheek.dx + 13, leftCheek.dy),
@@ -1443,6 +1496,7 @@ class _FacialMeshPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _FacialMeshPainter oldDelegate) {
     return oldDelegate.progress != progress ||
+        oldDelegate.scanProgress != scanProgress ||
         oldDelegate.sweepY != sweepY ||
         oldDelegate.glassHeight != glassHeight ||
         oldDelegate.faceData != faceData;
