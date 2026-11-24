@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../config/home_card_assets.dart';
 import '../theme/app_theme.dart';
 
 class SavedGlamItem {
@@ -51,6 +53,11 @@ class _MyGlamsScreenState extends State<MyGlamsScreen> {
   // Default state is empty
   final List<SavedGlamItem> _savedGlams = [];
 
+  static const Color _canvas = Color(0xFFF6F3EF);
+  static const Color _espresso = Color(0xFF382321);
+  static const Color _warmCreamTop = Color(0xFFF6EFE8);
+  static const Color _warmCreamBottom = Color(0xFFF0E6DE);
+
   @override
   Widget build(BuildContext context) {
     // Filter items based on selected tab
@@ -61,48 +68,71 @@ class _MyGlamsScreenState extends State<MyGlamsScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: _canvas,
       body: SafeArea(
-        bottom: true,
+        bottom: false,
         child: Column(
           children: [
             const SizedBox(height: 8),
 
-            // Top Bar
+            // Top Navigation Bar matching ScanLookScreen & HomeScreen
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: widget.onBack,
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      width: 38,
-                      height: 38,
-                      decoration: const BoxDecoration(
-                        color: AppColors.buttonBg,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Center(
-                        child: Icon(
-                          LucideIcons.arrowLeft,
-                          size: 18,
-                          color: AppColors.textPrimary,
+              child: SizedBox(
+                height: 44,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned(
+                      left: 0,
+                      child: GestureDetector(
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          widget.onBack();
+                        },
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEFE7E0),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.90),
+                              width: 1.0,
+                            ),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x0D382321),
+                                blurRadius: 5,
+                                offset: Offset(0, 1.5),
+                              ),
+                            ],
+                          ),
+                          child: const Center(
+                            child: Icon(
+                              LucideIcons.chevronLeft,
+                              size: 20,
+                              color: _espresso,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 14),
-                  const Text(
-                    'My Glams',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
-                      letterSpacing: -0.3,
+                    const Center(
+                      child: Text(
+                        'Saved Glams',
+                        style: TextStyle(
+                          fontSize: 20.5,
+                          fontWeight: FontWeight.w800,
+                          color: _espresso,
+                          letterSpacing: -0.4,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
 
@@ -174,99 +204,102 @@ class _MyGlamsScreenState extends State<MyGlamsScreen> {
   Widget _buildEmptyState() {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final screenWidth = MediaQuery.of(context).size.width;
-        // In the reference, illustration occupies ~88-92% of screen width
-        final illustrationWidth = (screenWidth * 0.90).clamp(280.0, 420.0);
-        // Responsive downward shift of the entire content group by ~160-200 logical pixels
-        // to create a visually balanced layout with the CTA sitting closer to the vertical middle.
-        final topSpacing = (constraints.maxHeight * 0.22).clamp(120.0, 200.0);
+        final bottomInset = MediaQuery.paddingOf(context).bottom;
 
         return SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SizedBox(height: topSpacing),
-
-              // Center Illustration (Supplied Polaroid Makeup Artwork)
-              Center(
-                child: SizedBox(
-                  width: illustrationWidth,
-                  child: Image.asset(
-                    'assets/images/empty_glams_look.png',
-                    fit: BoxFit.contain,
+          padding: EdgeInsets.fromLTRB(24, 24, 24, bottomInset + 32),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - bottomInset - 56).clamp(0.0, double.infinity),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Soft Warm-Cream Clay Pedestal (not an upload box) with 3D Pink Glam Journal
+                Container(
+                  width: 176,
+                  height: 176,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [_warmCreamTop, _warmCreamBottom],
+                    ),
+                    borderRadius: BorderRadius.circular(44),
+                    border: Border.all(
+                      color: Colors.white,
+                      width: 1.4,
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x184A2535),
+                        blurRadius: 28,
+                        offset: Offset(0, 14),
+                      ),
+                      BoxShadow(
+                        color: Color(0x0E4A2535),
+                        blurRadius: 10,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF4A2535).withValues(alpha: 0.14),
+                            blurRadius: 18,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: Image.asset(
+                        HomeCardAssets.myGlamsBookmarkIcon,
+                        height: 112,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 18),
+                const SizedBox(height: 28),
 
-              // Title
-              const Text(
-                'No glams yet',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                  letterSpacing: -0.4,
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Description
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 36),
-                child: const Text(
-                  'Try a look from Explore or scan any makeup photo to save it here with a routine and products.',
+                const Text(
+                  'No Saved Glams Yet',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 14.5,
-                    color: AppColors.textSecondary,
-                    height: 1.45,
-                    letterSpacing: -0.1,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: _espresso,
+                    letterSpacing: -0.4,
                   ),
                 ),
-              ),
-              const SizedBox(height: 32),
+                const SizedBox(height: 10),
 
-              // Primary Explore Pill CTA
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () {
-                      widget.onExploreTap?.call(2); // Navigate to Explore tab
-                    },
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.accentPink,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 17),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          'Explore Makeup Looks',
-                          style: TextStyle(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                        SizedBox(width: 8),
-                        Icon(LucideIcons.arrowRight, size: 17),
-                      ],
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    'All your virtual try-ons and unlocked glam routines will live here.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF8C706B),
+                      height: 1.45,
+                      letterSpacing: -0.2,
                     ),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 36),
+
+                // Milky Rose 30% Velvet Clay CTA matching ScanLookScreen
+                _TactileExploreButton(
+                  onTap: () => widget.onExploreTap?.call(2),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -732,6 +765,98 @@ class _MyGlamsScreenState extends State<MyGlamsScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Primary tactile CTA button in Milky Rose 30% Velvet Clay matching ScanLookScreen.
+class _TactileExploreButton extends StatefulWidget {
+  final VoidCallback onTap;
+
+  const _TactileExploreButton({required this.onTap});
+
+  @override
+  State<_TactileExploreButton> createState() => _TactileExploreButtonState();
+}
+
+class _TactileExploreButtonState extends State<_TactileExploreButton> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    const buttonColor = Color(0xFFF09EB7);
+
+    final shadows = [
+      BoxShadow(
+        color: const Color(0xFFBF617E),
+        offset: Offset(0, _isPressed ? 0.9 : 2.4),
+        blurRadius: 0,
+      ),
+      BoxShadow(
+        color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.10 : 0.18),
+        offset: Offset(0, _isPressed ? 2.0 : 5.5),
+        blurRadius: _isPressed ? 4.0 : 10.0,
+      ),
+      BoxShadow(
+        color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.05 : 0.10),
+        offset: Offset(0, _isPressed ? 3.5 : 12.0),
+        blurRadius: _isPressed ? 7.0 : 20.0,
+        spreadRadius: -2,
+      ),
+      BoxShadow(
+        color: Colors.white.withValues(alpha: 0.85),
+        offset: const Offset(0, -1.0),
+        blurRadius: 1.5,
+      ),
+    ];
+
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) {
+        setState(() => _isPressed = false);
+        HapticFeedback.lightImpact();
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _isPressed = false),
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedScale(
+        scale: _isPressed ? 0.965 : 1.0,
+        duration: Duration(milliseconds: _isPressed ? 90 : 200),
+        curve: _isPressed ? Curves.easeOutCubic : Curves.easeOutBack,
+        child: Container(
+          height: 70,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: buttonColor,
+            borderRadius: BorderRadius.circular(35),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.85),
+              width: 1.0,
+            ),
+            boxShadow: shadows,
+          ),
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'Explore Makeup Looks',
+                style: TextStyle(
+                  fontSize: 17.5,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              SizedBox(width: 10),
+              Icon(
+                LucideIcons.arrowRight,
+                size: 20,
+                color: Colors.white,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
