@@ -1027,17 +1027,9 @@ class _TactileRaisedScanButtonState extends State<_TactileRaisedScanButton> {
   Widget build(BuildContext context) {
     final pressed = _isPressed && !widget.isScanning;
 
-    // Milky Rose 30% gradient: soft, tactile matte polymer clay
-    const backgroundGradient = LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [
-        Color(0xFFFCD4E3), // Soft illuminated top-left
-        Color(0xFFF2A3BC), // Smooth matte clay body
-        Color(0xFFE581A0), // Deepened bottom contour
-      ],
-      stops: [0.0, 0.45, 1.0],
-    );
+    // Milky Rose 30% uniform velvety matte polymer clay
+    // Eliminates left-to-right directional gradient wash completely
+    const buttonColor = Color(0xFFF09EB7);
 
     // Balanced 2.4px micro-shelf & ambient depth
     final shadows = [
@@ -1088,7 +1080,7 @@ class _TactileRaisedScanButtonState extends State<_TactileRaisedScanButton> {
           padding: const EdgeInsets.symmetric(horizontal: 24),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(35),
-            gradient: backgroundGradient,
+            color: buttonColor,
             border: Border.all(
               color: Colors.white.withValues(alpha: 0.75),
               width: 0.8,
