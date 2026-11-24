@@ -10,7 +10,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/dashed_border_box.dart';
-import '../widgets/home_card_shell.dart';
 
 /// Internal representation of detected facial coordinates and contours
 class DetectedFaceData {
@@ -604,7 +603,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                       Row(
                         children: [
                           Expanded(
-                            child: _buildSecondaryActionButton(
+                            child: _TactileSecondaryButton(
                               icon: LucideIcons.images,
                               label: 'Photos /\nPinterest',
                               onTap: () => _pickImage(ImageSource.gallery),
@@ -612,7 +611,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: _buildSecondaryActionButton(
+                            child: _TactileSecondaryButton(
                               icon: LucideIcons.camera,
                               label: 'Take Photo',
                               onTap: () => _pickImage(ImageSource.camera),
@@ -622,7 +621,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                       ),
 
                     if (hasImage) ...[
-                      // Primary CTA: 3D Claymorphic Scan Button in Milky Rose 30%
+                      // Primary CTA: 3D Claymorphic Scan Button in Milky Rose 30% (Balanced Sculpt)
                       _buildScanButton(),
                     ],
                   ],
@@ -882,46 +881,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
     );
   }
 
-  /// Secondary action button using HomeCardShell physics.
-  Widget _buildSecondaryActionButton({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return HomeCardShell(
-      onTap: onTap,
-      borderRadius: 35,
-      child: Container(
-        height: 70,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 26,
-              color: const Color(0xFFC4869A),
-            ),
-            const SizedBox(width: 10),
-            Flexible(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: _ScanLookTheme.espresso,
-                  height: 1.15,
-                  letterSpacing: -0.3,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Primary CTA: 3D Claymorphic Scan Button in Milky Rose 30%
+  /// Primary CTA: 3D Claymorphic Scan Button in Milky Rose 30% (Balanced Sculpt)
   Widget _buildScanButton() {
     return _TactileRaisedScanButton(
       isScanning: _isScanning,
@@ -930,9 +890,123 @@ class _ScanLookScreenState extends State<ScanLookScreen>
   }
 }
 
-/// 3D tactile raised scan button in Milky Rose (30% intensity)
-/// Styled after the "Take Photo" reference with physical extruded clay edges,
-/// curved specular crest, and sink-down press physics.
+/// Tactile secondary action button (Photos / Pinterest & Take Photo) in signature
+/// warm cream/ivory clay, designed with the exact same 70px height, 35px stadium pill radius,
+/// 2.4px biscuit clay micro-shelf, and spring-back press physics as the Scan button.
+class _TactileSecondaryButton extends StatefulWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _TactileSecondaryButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  State<_TactileSecondaryButton> createState() => _TactileSecondaryButtonState();
+}
+
+class _TactileSecondaryButtonState extends State<_TactileSecondaryButton> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    const backgroundGradient = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Color(0xFFF6EFE8),
+        Color(0xFFF0E6DE),
+      ],
+    );
+
+    final shadows = [
+      // 1. Subtle 2.4px biscuit clay micro-shelf (exact physical depth from reference)
+      BoxShadow(
+        color: const Color(0xFFD8CABF),
+        offset: Offset(0, _isPressed ? 0.9 : 2.4),
+        blurRadius: 0,
+      ),
+      // 2. Direct contact drop shadow beneath the shelf
+      BoxShadow(
+        color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.08 : 0.14),
+        offset: Offset(0, _isPressed ? 2.0 : 5.0),
+        blurRadius: _isPressed ? 4.0 : 10.0,
+      ),
+      // 3. Ambient soft room float shadow
+      BoxShadow(
+        color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.04 : 0.08),
+        offset: Offset(0, _isPressed ? 3.0 : 10.0),
+        blurRadius: _isPressed ? 6.0 : 18.0,
+        spreadRadius: -2,
+      ),
+      // 4. Subtle top bevel rim highlight catching ambient overhead light
+      BoxShadow(
+        color: Colors.white.withValues(alpha: 0.90),
+        offset: const Offset(0, -1.0),
+        blurRadius: 1.5,
+      ),
+    ];
+
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) {
+        setState(() => _isPressed = false);
+        HapticFeedback.lightImpact();
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _isPressed = false),
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedScale(
+        scale: _isPressed ? 0.965 : 1.0,
+        duration: Duration(milliseconds: _isPressed ? 90 : 200),
+        curve: _isPressed ? Curves.easeOutCubic : Curves.easeOutBack,
+        child: Container(
+          height: 70,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(35),
+            gradient: backgroundGradient,
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.85),
+              width: 0.8,
+            ),
+            boxShadow: shadows,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                widget.icon,
+                size: 26,
+                color: const Color(0xFFC4869A),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  widget.label,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: _ScanLookTheme.espresso,
+                    height: 1.15,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Primary tactile CTA button in Milky Rose 30% (Balanced Sculpt), designed with the
+/// exact same 70px height, 35px stadium pill radius, 2.4px micro-shelf, and spring-back
+/// press physics as the secondary buttons.
 class _TactileRaisedScanButton extends StatefulWidget {
   final bool isScanning;
   final VoidCallback? onTap;
@@ -953,51 +1027,44 @@ class _TactileRaisedScanButtonState extends State<_TactileRaisedScanButton> {
   Widget build(BuildContext context) {
     final pressed = _isPressed && !widget.isScanning;
 
-    // Milky Rose (30% intensity) color profile matching the Take Photo 3D clay finish
-    const topLight = Color(0xFFFCD4E3);
-    const middleBody = Color(0xFFF2A3BC);
-    const bottomShade = Color(0xFFE581A0);
-    const extrusionColor = Color(0xFFB04D6B);
-    const borderColor = Color(0xFFFFE8F0);
-    const shadowColor = Color(0xFF631428);
-    const textColor = Color(0xFF281018);
-    const iconColor = Color(0xFF281018);
-
+    // Milky Rose 30% gradient: soft, tactile matte polymer clay
     const backgroundGradient = LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: [topLight, middleBody, bottomShade],
-      stops: [0.0, 0.48, 1.0],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Color(0xFFFCD4E3), // Soft illuminated top-left
+        Color(0xFFF2A3BC), // Smooth matte clay body
+        Color(0xFFE581A0), // Deepened bottom contour
+      ],
+      stops: [0.0, 0.45, 1.0],
     );
 
+    // Balanced 2.4px micro-shelf & ambient depth
     final shadows = [
-      // 1. Solid physical extruded clay bottom shelf (exact 3D depth from Take Photo)
+      // 1. Subtle 2.4px micro-shelf in deeper rose clay
       BoxShadow(
-        color: extrusionColor,
-        offset: Offset(0, pressed ? 1.4 : 3.8),
+        color: const Color(0xFFBF617E),
+        offset: Offset(0, pressed ? 0.9 : 2.4),
         blurRadius: 0,
-        spreadRadius: 0,
       ),
-      // 2. Direct contact drop shadow beneath the extruded shelf
+      // 2. Direct contact drop shadow under the shelf
       BoxShadow(
-        color: shadowColor.withValues(alpha: pressed ? 0.16 : 0.28),
-        offset: Offset(0, pressed ? 2.5 : 7.0),
-        blurRadius: pressed ? 4.0 : 12.0,
-        spreadRadius: 0,
+        color: const Color(0xFF4A2535).withValues(alpha: pressed ? 0.10 : 0.18),
+        offset: Offset(0, pressed ? 2.0 : 5.5),
+        blurRadius: pressed ? 4.0 : 10.0,
       ),
       // 3. Ambient soft room float shadow
       BoxShadow(
-        color: shadowColor.withValues(alpha: pressed ? 0.08 : 0.16),
-        offset: Offset(0, pressed ? 4.0 : 14.0),
-        blurRadius: pressed ? 8.0 : 22.0,
+        color: const Color(0xFF4A2535).withValues(alpha: pressed ? 0.05 : 0.10),
+        offset: Offset(0, pressed ? 3.5 : 12.0),
+        blurRadius: pressed ? 7.0 : 20.0,
         spreadRadius: -2,
       ),
-      // 4. Outer top halo rim catching ambient top light (matches Take Photo outer top bevel)
+      // 4. Subtle top bevel rim highlight catching ambient overhead light
       BoxShadow(
         color: Colors.white.withValues(alpha: 0.85),
-        offset: const Offset(0, -1.5),
-        blurRadius: 2.0,
-        spreadRadius: 0,
+        offset: const Offset(0, -1.0),
+        blurRadius: 1.5,
       ),
     ];
 
@@ -1007,70 +1074,68 @@ class _TactileRaisedScanButtonState extends State<_TactileRaisedScanButton> {
           ? null
           : (_) {
               setState(() => _isPressed = false);
+              HapticFeedback.lightImpact();
               widget.onTap?.call();
             },
       onTapCancel: () => setState(() => _isPressed = false),
       behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 110),
-        curve: Curves.easeOutCubic,
-        transform: Matrix4.translationValues(0, pressed ? 2.4 : 0, 0),
-        height: 64,
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        decoration: BoxDecoration(
-          gradient: backgroundGradient,
-          borderRadius: BorderRadius.circular(32),
-          border: Border.all(
-            color: borderColor.withValues(alpha: 0.85),
-            width: 1.0,
+      child: AnimatedScale(
+        scale: pressed ? 0.965 : 1.0,
+        duration: Duration(milliseconds: pressed ? 90 : 200),
+        curve: pressed ? Curves.easeOutCubic : Curves.easeOutBack,
+        child: Container(
+          height: 70,
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(35),
+            gradient: backgroundGradient,
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.75),
+              width: 0.8,
+            ),
+            boxShadow: shadows,
           ),
-          boxShadow: shadows,
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            // Curved inner top specular highlight crescent (curves with the pill radius)
-            Positioned(
-              top: 1.5,
-              left: 14,
-              right: 14,
-              height: 16,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.white.withValues(alpha: 0.60),
-                      Colors.white.withValues(alpha: 0.0),
-                    ],
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (widget.isScanning) ...[
+                const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.4,
+                    valueColor: AlwaysStoppedAnimation<Color>(_ScanLookTheme.espresso),
                   ),
                 ),
-              ),
-            ),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  widget.isScanning ? LucideIcons.scanLine : LucideIcons.scan,
-                  size: 21,
-                  color: iconColor,
+                const SizedBox(width: 12),
+                const Text(
+                  'Scanning...',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: _ScanLookTheme.espresso,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+              ] else ...[
+                const Icon(
+                  LucideIcons.scan,
+                  size: 26,
+                  color: _ScanLookTheme.espresso,
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  widget.isScanning ? 'Scanning...' : 'Scan',
-                  style: const TextStyle(
-                    fontSize: 18.5,
+                const Text(
+                  'Scan',
+                  style: TextStyle(
+                    fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: -0.2,
-                    color: textColor,
+                    color: _ScanLookTheme.espresso,
+                    letterSpacing: -0.3,
                   ),
                 ),
               ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
