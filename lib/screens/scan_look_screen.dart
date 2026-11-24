@@ -8,7 +8,6 @@ import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../widgets/bottom_nav_bar.dart';
 import '../widgets/dashed_border_box.dart';
 
 /// Internal representation of detected facial coordinates and contours
@@ -68,12 +67,12 @@ class _ScanLookTheme {
 
 class ScanLookScreen extends StatefulWidget {
   final VoidCallback onBack;
-  final ValueChanged<int> onTabSelected;
+  final ValueChanged<int>? onTabSelected;
 
   const ScanLookScreen({
     super.key,
     required this.onBack,
-    required this.onTabSelected,
+    this.onTabSelected,
   });
 
   @override
@@ -495,8 +494,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
   @override
   Widget build(BuildContext context) {
     final hasImage = _uploadedImage != null;
-    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
-    final bottomNavPadding = isIOS ? 118.0 : 104.0;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
       backgroundColor: _ScanLookTheme.canvas,
@@ -576,7 +574,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
             Expanded(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(20, 0, 20, bottomNavPadding + 28),
+                padding: EdgeInsets.fromLTRB(20, 0, 20, math.max(bottomInset, 16.0) + 16.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -596,7 +594,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                     // Elongated Luxury Upload Viewport Card (with 3D Pinterest icon)
                     _buildUploadViewport(hasImage),
 
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 22),
 
                     // Dual Actions Row: Photos / Pinterest & Take Photo
                     if (!hasImage)
@@ -630,13 +628,6 @@ class _ScanLookScreenState extends State<ScanLookScreen>
             ),
           ],
         ),
-      ),
-      bottomNavigationBar: BeautyBottomNavBar(
-        selectedIndex: 1, // Face/Scan tab highlighted
-        onTabSelected: (index) {
-          widget.onBack();
-          widget.onTabSelected(index);
-        },
       ),
     );
   }
