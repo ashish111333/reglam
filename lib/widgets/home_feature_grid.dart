@@ -280,44 +280,17 @@ class _ColorPaletteCard extends StatelessWidget {
         children: [
           Positioned(
             top: 8,
-            left: 8,
-            right: 8,
-            child: Center(
-              child: Transform.translate(
-                offset: const Offset(-4, -4),
-                child: Transform.scale(
-                  scale: 1.12,
-                  alignment: Alignment.topCenter,
-                  child: ColorFiltered(
-                    colorFilter: const ColorFilter.matrix([
-                      0.894661,
-                      0.069355,
-                      0.006984,
-                      0,
-                      0,
-                      0.020661,
-                      0.942355,
-                      0.006984,
-                      0,
-                      0,
-                      0.020661,
-                      0.069355,
-                      0.880,
-                      0,
-                      0,
-                      0,
-                      0,
-                      0,
-                      1,
-                      0,
-                    ]),
-                    child: Image.asset(
-                      HomeCardAssets.colorPaletteImage,
-                      height: 74,
-                      fit: BoxFit.contain,
-                      filterQuality: FilterQuality.high,
-                    ),
-                  ),
+            left: 11,
+            right: 11,
+            bottom: 52,
+            child: Align(
+              alignment: const Alignment(0, -0.42),
+              child: Transform.scale(
+                scale: 1.05,
+                child: Image.asset(
+                  HomeCardAssets.colorPaletteImage,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
                 ),
               ),
             ),
