@@ -1,9 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../config/home_card_assets.dart';
-import '../theme/app_theme.dart';
 import '../widgets/home_card_shell.dart';
 import '../widgets/home_feature_grid.dart';
 
@@ -68,39 +66,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               child: SizedBox(
                 height: 42,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Center(
-                      child: Image.asset(
-                        HomeCardAssets.logo,
-                        height: 42,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                    Positioned(
-                      right: 0,
-                      child: GestureDetector(
-                        onTap: widget.onProfileTap,
-                        behavior: HitTestBehavior.opaque,
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: const BoxDecoration(
-                            color: AppColors.buttonBg,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Center(
-                            child: Icon(
-                              LucideIcons.user,
-                              size: 18,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                child: Center(
+                  child: Image.asset(
+                    HomeCardAssets.logo,
+                    height: 42,
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
             ),
