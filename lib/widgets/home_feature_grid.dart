@@ -206,8 +206,8 @@ class _MyGlamsCard extends StatelessWidget {
       onTap: onTap,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final iconWidth = constraints.maxWidth * 0.23;
-          final iconHeight = constraints.maxHeight * 0.70;
+          final iconWidth = constraints.maxWidth * 0.2415;
+          final iconHeight = constraints.maxHeight * 0.735;
           final titleSize = constraints.maxWidth < 320 ? 24.0 : 28.0;
           return Stack(
             children: [
