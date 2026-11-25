@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reglam/main.dart';
 import 'package:reglam/screens/scan_look_screen.dart';
-import 'package:reglam/screens/my_glams_screen.dart';
+import 'package:reglam/screens/saved_glams_screen.dart';
 import 'package:reglam/screens/explore_screen.dart';
 
 void main() {
@@ -12,8 +12,8 @@ void main() {
 
     // Verify Home screen action cards are present
     expect(find.byType(Image), findsWidgets);
-    expect(find.text('My Glams'), findsOneWidget);
-    expect(find.text('Copy Look'), findsOneWidget);
+    expect(find.text('Saved Glams'), findsOneWidget);
+    expect(find.text('Scan Look'), findsOneWidget);
 
     // Verify navigating to Face Scanner via bottom nav bar
     final faceScannerNavIcon = find.byWidgetPredicate(
@@ -43,13 +43,13 @@ void main() {
     ).first;
     await tester.tap(homeNavIcon);
     await tester.pumpAndSettle();
-    expect(find.text('My Glams'), findsOneWidget);
+    expect(find.text('Saved Glams'), findsOneWidget);
 
-    // Verify tapping "Copy Look" action card opens ScanLookScreen with smooth transition
-    await tester.tap(find.text('Copy Look'));
+    // Verify tapping "Scan Look" action card opens ScanLookScreen with smooth transition
+    await tester.tap(find.text('Scan Look'));
     await tester.pumpAndSettle();
     expect(find.byType(ScanLookScreen), findsOneWidget);
-    expect(find.text('Upload a Photo'), findsOneWidget);
+    expect(find.text('Upload Any Makeup Look'), findsOneWidget);
 
     // Pop back to Home
     final backBtn = find.byWidgetPredicate(
@@ -57,13 +57,13 @@ void main() {
     ).first;
     await tester.tap(backBtn);
     await tester.pumpAndSettle();
-    expect(find.text('My Glams'), findsOneWidget);
+    expect(find.text('Saved Glams'), findsOneWidget);
 
-    // Verify tapping "My Glams" action card navigates to MyGlamsScreen (empty state by default)
-    await tester.tap(find.text('My Glams'));
+    // Verify tapping "Saved Glams" action card navigates to SavedGlamsScreen (empty state by default)
+    await tester.tap(find.text('Saved Glams'));
     await tester.pumpAndSettle();
-    expect(find.byType(MyGlamsScreen), findsOneWidget);
-    expect(find.text('No glams yet'), findsOneWidget);
+    expect(find.byType(SavedGlamsScreen), findsOneWidget);
+    expect(find.text('No Saved Glams Yet'), findsOneWidget);
     expect(find.text('Explore Makeup Looks'), findsOneWidget);
 
     // Pop back to Home
@@ -72,29 +72,29 @@ void main() {
     ).first;
     await tester.tap(glamsBackBtn);
     await tester.pumpAndSettle();
-    expect(find.text('My Glams'), findsOneWidget);
+    expect(find.text('Saved Glams'), findsOneWidget);
 
-    // Verify tapping "Explore Makeup Looks" inside MyGlamsScreen transitions forward to ExploreScreen
-    await tester.tap(find.text('My Glams'));
+    // Verify tapping "Explore Makeup Looks" inside SavedGlamsScreen transitions forward to ExploreScreen
+    await tester.tap(find.text('Saved Glams'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Explore Makeup Looks'));
     await tester.pumpAndSettle();
     expect(find.byType(ExploreScreen), findsOneWidget);
 
-    // Pop back from ExploreScreen to MyGlamsScreen
+    // Pop back from ExploreScreen to SavedGlamsScreen
     final exploreBack = find.byWidgetPredicate(
       (widget) => widget is GestureDetector && widget.child is Container,
     ).first;
     await tester.tap(exploreBack);
     await tester.pumpAndSettle();
-    expect(find.byType(MyGlamsScreen), findsOneWidget);
+    expect(find.byType(SavedGlamsScreen), findsOneWidget);
 
-    // Pop back from MyGlamsScreen to Home
+    // Pop back from SavedGlamsScreen to Home
     final glamsBackBtn2 = find.byWidgetPredicate(
       (widget) => widget is GestureDetector && widget.child is Container,
     ).first;
     await tester.tap(glamsBackBtn2);
     await tester.pumpAndSettle();
-    expect(find.text('My Glams'), findsOneWidget);
+    expect(find.text('Saved Glams'), findsOneWidget);
   });
 }

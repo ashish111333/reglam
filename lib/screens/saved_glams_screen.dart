@@ -33,21 +33,24 @@ class SavedGlamItem {
   });
 }
 
-class MyGlamsScreen extends StatefulWidget {
+class SavedGlamsScreen extends StatefulWidget {
   final VoidCallback onBack;
   final ValueChanged<int>? onExploreTap;
 
-  const MyGlamsScreen({
+  const SavedGlamsScreen({
     super.key,
     required this.onBack,
     this.onExploreTap,
   });
 
   @override
-  State<MyGlamsScreen> createState() => _MyGlamsScreenState();
+  State<SavedGlamsScreen> createState() => _SavedGlamsScreenState();
 }
 
-class _MyGlamsScreenState extends State<MyGlamsScreen> {
+/// Backwards compatibility alias
+typedef MyGlamsScreen = SavedGlamsScreen;
+
+class _SavedGlamsScreenState extends State<SavedGlamsScreen> {
   String _selectedFilter = 'All';
 
   // Default state is empty
