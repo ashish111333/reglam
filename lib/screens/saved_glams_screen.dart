@@ -287,18 +287,16 @@ class _SavedGlamsScreenState extends State<SavedGlamsScreen> {
                 ),
                 const SizedBox(height: 10),
 
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(
-                    'All your virtual try-ons and unlocked glam routines will live here.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: _roseTaupe,
-                      height: 1.45,
-                      letterSpacing: -0.2,
-                    ),
+                const Text(
+                  'Your try-ons & routines live here.',
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    color: _roseTaupe,
+                    letterSpacing: -0.2,
                   ),
                 ),
                 const SizedBox(height: 36),
