@@ -649,7 +649,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
         borderRadius: BorderRadius.circular(32),
         border: Border.all(
           color: Colors.white,
-          width: 1.2,
+          width: 0.96,
         ),
         boxShadow: _ScanLookTheme.physicalCardShadows,
       ),
@@ -824,7 +824,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                 behavior: HitTestBehavior.opaque,
                 child: DashedBorderContainer(
                   color: const Color(0xFFC4B3A7),
-                  strokeWidth: 2.4,
+                  strokeWidth: 1.92,
                   dashLength: 8.0,
                   dashGap: 5.5,
                   borderRadius: 32.0,
