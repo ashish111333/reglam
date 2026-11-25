@@ -58,8 +58,9 @@ class _SavedGlamsScreenState extends State<SavedGlamsScreen> {
 
   static const Color _canvas = Color(0xFFF6F3EF);
   static const Color _espresso = Color(0xFF382321);
-  static const Color _warmCreamTop = Color(0xFFF6EFE8);
-  static const Color _warmCreamBottom = Color(0xFFF0E6DE);
+  static const Color _warmCreamTop = Color(0xFFFCF9F6);
+  static const Color _warmCreamBottom = Color(0xFFFAF7F3);
+  static const Color _roseTaupe = Color(0xFFA57D77);
 
   @override
   Widget build(BuildContext context) {
@@ -233,18 +234,23 @@ class _SavedGlamsScreenState extends State<SavedGlamsScreen> {
                     borderRadius: BorderRadius.circular(44),
                     border: Border.all(
                       color: Colors.white,
-                      width: 1.4,
+                      width: 0.96,
                     ),
                     boxShadow: const [
                       BoxShadow(
-                        color: Color(0x184A2535),
-                        blurRadius: 28,
-                        offset: Offset(0, 14),
+                        color: Color(0x1B4A2535),
+                        blurRadius: 30,
+                        offset: Offset(0, 14.4),
                       ),
                       BoxShadow(
-                        color: Color(0x0E4A2535),
-                        blurRadius: 10,
-                        offset: Offset(0, 4),
+                        color: Color(0x134A2535),
+                        blurRadius: 12.8,
+                        offset: Offset(0, 5.6),
+                      ),
+                      BoxShadow(
+                        color: Color(0x0C4A2535),
+                        blurRadius: 4.8,
+                        offset: Offset(0, 1.6),
                       ),
                     ],
                   ),
@@ -289,7 +295,7 @@ class _SavedGlamsScreenState extends State<SavedGlamsScreen> {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF8C706B),
+                      color: _roseTaupe,
                       height: 1.45,
                       letterSpacing: -0.2,
                     ),
@@ -787,27 +793,35 @@ class _TactileExploreButtonState extends State<_TactileExploreButton> {
 
   @override
   Widget build(BuildContext context) {
-    const buttonColor = Color(0xFFF09EB7);
+    const backgroundGradient = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Color(0xFFF6EFE8),
+        Color(0xFFF0E6DE),
+      ],
+    );
 
     final shadows = [
+      // Subtle 2.4px biscuit clay micro-shelf matching ScanLookScreen secondary buttons
       BoxShadow(
-        color: const Color(0xFFBF617E),
+        color: const Color(0xFFD8CABF),
         offset: Offset(0, _isPressed ? 0.9 : 2.4),
         blurRadius: 0,
       ),
       BoxShadow(
-        color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.10 : 0.18),
-        offset: Offset(0, _isPressed ? 2.0 : 5.5),
+        color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.08 : 0.14),
+        offset: Offset(0, _isPressed ? 2.0 : 5.0),
         blurRadius: _isPressed ? 4.0 : 10.0,
       ),
       BoxShadow(
-        color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.05 : 0.10),
-        offset: Offset(0, _isPressed ? 3.5 : 12.0),
-        blurRadius: _isPressed ? 7.0 : 20.0,
+        color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.04 : 0.08),
+        offset: Offset(0, _isPressed ? 3.0 : 10.0),
+        blurRadius: _isPressed ? 6.0 : 18.0,
         spreadRadius: -2,
       ),
       BoxShadow(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: Colors.white.withValues(alpha: 0.90),
         offset: const Offset(0, -1.0),
         blurRadius: 1.5,
       ),
@@ -831,10 +845,10 @@ class _TactileExploreButtonState extends State<_TactileExploreButton> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 24),
           decoration: BoxDecoration(
-            color: buttonColor,
             borderRadius: BorderRadius.circular(35),
+            gradient: backgroundGradient,
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.75),
+              color: Colors.white.withValues(alpha: 0.85),
               width: 0.8,
             ),
             boxShadow: shadows,
@@ -842,20 +856,24 @@ class _TactileExploreButtonState extends State<_TactileExploreButton> {
           child: const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                'Explore Makeup Looks',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF382321),
-                  letterSpacing: -0.3,
+              Flexible(
+                child: Text(
+                  'Explore Makeup Looks',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF382321),
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
               SizedBox(width: 10),
               Icon(
                 LucideIcons.arrowRight,
                 size: 22,
-                color: Color(0xFF382321),
+                color: Color(0xFFC4869A),
               ),
             ],
           ),
