@@ -267,7 +267,7 @@ class _SavedGlamsScreenState extends State<SavedGlamsScreen> {
                       ),
                       child: Image.asset(
                         HomeCardAssets.myGlamsBookmarkIcon,
-                        height: 117.6,
+                        height: 106.4,
                         fit: BoxFit.contain,
                       ),
                     ),
