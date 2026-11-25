@@ -826,12 +826,13 @@ class _TactileExploreButtonState extends State<_TactileExploreButton> {
         child: Container(
           height: 70,
           width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           decoration: BoxDecoration(
             color: buttonColor,
             borderRadius: BorderRadius.circular(35),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.85),
-              width: 1.0,
+              color: Colors.white.withValues(alpha: 0.75),
+              width: 0.8,
             ),
             boxShadow: shadows,
           ),
@@ -841,17 +842,17 @@ class _TactileExploreButtonState extends State<_TactileExploreButton> {
               Text(
                 'Explore Makeup Looks',
                 style: TextStyle(
-                  fontSize: 17.5,
+                  fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: Color(0xFF382321),
                   letterSpacing: -0.3,
                 ),
               ),
               SizedBox(width: 10),
               Icon(
                 LucideIcons.arrowRight,
-                size: 20,
-                color: Colors.white,
+                size: 22,
+                color: Color(0xFF382321),
               ),
             ],
           ),
