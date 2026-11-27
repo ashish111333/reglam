@@ -67,9 +67,12 @@ class _HomeCardShellState extends State<HomeCardShell> {
               colors: [Color(0xFFF6EFE8), Color(0xFFF0E6DE)],
             ));
 
-    final effectiveHighlightWidth = widget.innerHighlightWidth ?? 0.5;
+    final effectiveHighlightWidth = widget.innerHighlightWidth ?? 1.0;
     final effectiveHighlightColor = widget.innerHighlightColor ??
-        const Color(0xFFFFFFFF).withValues(alpha: _isPressed ? 0.5 : 1.0);
+        const Color(0xFFFFFFFF).withValues(alpha: _isPressed ? 0.45 : 0.85);
+    final effectiveOuterBorderColor = widget.borderColor ??
+        const Color(0xFFE2D3C8).withValues(alpha: _isPressed ? 0.85 : 1.0);
+    final effectiveOuterBorderWidth = widget.borderWidth ?? 1.15;
 
     return GestureDetector(
       onTapDown: _handleTapDown,
@@ -89,33 +92,30 @@ class _HomeCardShellState extends State<HomeCardShell> {
             gradient: fillGradient,
             border: widget.hasBorder
                 ? Border.all(
-                    color: widget.borderColor ??
-                        (widget.hasInnerHighlight
-                            ? effectiveHighlightColor
-                            : const Color(0xFFFFFFFF).withValues(alpha: _isPressed ? 0.35 : 0.75)),
-                    width: widget.borderWidth ?? (widget.hasInnerHighlight ? effectiveHighlightWidth : 0.8),
+                    color: effectiveOuterBorderColor,
+                    width: effectiveOuterBorderWidth,
                   )
                 : null,
             boxShadow: widget.hasShadow
                 ? [
                     // Ambient elevation shadow (creates bold, lifted 3D float)
                     BoxShadow(
-                      color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.035 : 0.115),
-                      blurRadius: _isPressed ? 10 : 34,
+                      color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.04 : 0.135),
+                      blurRadius: _isPressed ? 10 : 32,
                       spreadRadius: _isPressed ? -3 : 0,
-                      offset: Offset(0, _isPressed ? 4 : 16),
+                      offset: Offset(0, _isPressed ? 4 : 15),
                     ),
                     // Mid-range body shadow (sculpts rich physical card volume)
                     BoxShadow(
-                      color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.03 : 0.09),
-                      blurRadius: _isPressed ? 5 : 15,
+                      color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.03 : 0.095),
+                      blurRadius: _isPressed ? 5 : 14,
                       spreadRadius: 0,
                       offset: Offset(0, _isPressed ? 2 : 6),
                     ),
-                    // Crisp contact shadow (grounds bottom rim with high-end definition)
+                    // Crisp contact shadow (grounds rim with clean separation)
                     BoxShadow(
-                      color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.02 : 0.06),
-                      blurRadius: _isPressed ? 2 : 5,
+                      color: const Color(0xFF4A2535).withValues(alpha: _isPressed ? 0.025 : 0.085),
+                      blurRadius: _isPressed ? 2 : 6,
                       spreadRadius: 0,
                       offset: Offset(0, _isPressed ? 1 : 2),
                     ),

@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../widgets/dashed_border_box.dart';
+import 'decoded_look_screen.dart';
 
 /// Internal representation of detected facial coordinates and contours
 class DetectedFaceData {
@@ -458,36 +459,11 @@ class _ScanLookScreenState extends State<ScanLookScreen>
 
   void _showScanCompleteDialog() {
     HapticFeedback.heavyImpact();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: _ScanLookTheme.espresso,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        content: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: const BoxDecoration(
-                color: _ScanLookTheme.accentPink,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(LucideIcons.sparkles, color: Colors.white, size: 16),
-            ),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: Text(
-                'Glam Deconstructed! Routine adapted for your face.',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-        duration: const Duration(seconds: 3),
-      ),
+    final imagePath = _uploadedImage?.path;
+    if (imagePath == null) return;
+    DecodedLookScreen.open(
+      context,
+      imagePath: imagePath,
     );
   }
 
