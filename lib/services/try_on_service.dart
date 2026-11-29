@@ -69,6 +69,7 @@ class TryOnService {
       model: defaultModel,
       generationConfig: GenerationConfig(
         responseModalities: [ResponseModalities.image],
+        thinkingConfig: ThinkingConfig.withThinkingLevel(ThinkingLevel.high),
       ),
     );
 
