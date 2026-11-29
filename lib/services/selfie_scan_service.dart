@@ -51,6 +51,8 @@ class SelfieAnalysisResult {
     return SelfieCalibration(
       skinDepth: skinTone.value,
       undertone: undertone.value,
+      skinType: skinType.value,
+      eyeShape: eyeShape.value,
       browColor: browColor,
       occlusionsAndFeatures: occlusionsAndFeatures,
       lightingSpec: lightingSpec,

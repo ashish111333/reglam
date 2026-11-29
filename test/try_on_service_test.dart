@@ -69,6 +69,8 @@ void main() {
       const calibration = SelfieCalibration(
         skinDepth: 'light-medium',
         undertone: 'cool',
+        skinType: 'oily',
+        eyeShape: 'hooded',
         browColor: 'ash brown',
         occlusionsAndFeatures: 'wire-frame glasses',
       );
@@ -77,8 +79,15 @@ void main() {
 
       expect(prompt, contains('- Skin Depth: light-medium'));
       expect(prompt, contains('- Undertone: cool'));
+      expect(prompt, contains('- Skin Type: oily'));
+      expect(prompt, contains('- Eye Shape: hooded'));
       expect(prompt, contains('- Natural Brow Color: ash brown'));
       expect(prompt, contains('- Facial Features/Occlusions to Respect: wire-frame glasses'));
+      expect(prompt, contains('Skin Prep & Foundation:'));
+      expect(prompt, contains('Concealer & Brightening:'));
+      expect(prompt, contains('Setting Powder & Finish Lock:'));
+      expect(prompt, contains('Highlighter & Skin Details:'));
+      expect(prompt, contains('Lip Fill, Gradient & Top Coat:'));
       expect(prompt, contains('1. BASE, CONCEALER & CONTOUR:'));
       expect(prompt, contains('5. LIPS:'));
     });

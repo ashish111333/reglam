@@ -5,6 +5,8 @@ import 'user_profile.dart';
 class SelfieCalibration {
   final String skinDepth;
   final String undertone;
+  final String skinType;
+  final String eyeShape;
   final String browColor;
   final String occlusionsAndFeatures;
   final String lightingSpec;
@@ -12,6 +14,8 @@ class SelfieCalibration {
   const SelfieCalibration({
     this.skinDepth = 'medium',
     this.undertone = 'neutral',
+    this.skinType = 'normal',
+    this.eyeShape = 'almond',
     this.browColor = 'natural dark brown',
     this.occlusionsAndFeatures =
         'no foreground occlusions; preserve distinct moles, hairline, and natural lashes',
@@ -27,6 +31,8 @@ class SelfieCalibration {
     return SelfieCalibration(
       skinDepth: profile?.skinTone?.value ?? 'medium',
       undertone: profile?.undertone?.value ?? 'neutral',
+      skinType: profile?.skinType?.value ?? 'normal',
+      eyeShape: profile?.eyeShape?.value ?? 'almond',
       browColor: browColor ?? 'natural dark brown',
       occlusionsAndFeatures: occlusionsAndFeatures ??
           'no foreground occlusions; preserve distinct moles, hairline, and natural lashes',
