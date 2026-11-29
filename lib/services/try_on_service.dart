@@ -1,6 +1,7 @@
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter/foundation.dart';
 
+import '../models/selfie_calibration.dart';
 import 'user_profile_service.dart';
 
 /// Thrown when a non-subscribed user attempts to run a Pro-only Try-On.
@@ -14,7 +15,7 @@ class PaywallRequiredException implements Exception {
   String toString() => message;
 }
 
-/// Optional per-zone strength overrides (0–100) for the `INTENSITY MIXER` block.
+/// Per-zone strength sliders (0–100) injected into the `INTENSITY MIXER` block.
 /// Defaults to 70% across all zones unless overridden from upstream.
 class TryOnIntensity {
   final int base;
@@ -29,19 +30,15 @@ class TryOnIntensity {
     this.lips = 70,
   });
 
-  String toMixerBlock() {
-    return [
-      'INTENSITY MIXER (APPLY EACH ZONE BELOW AT THIS EXACT STRENGTH):',
-      '- Face Base, Concealer & Contour: ${base.clamp(0, 100)}% strength',
-      '- Blush & Freckles: ${blush.clamp(0, 100)}% strength',
-      '- Eyebrows, Eyeshadow, Liner & Lashes: ${eyes.clamp(0, 100)}% strength',
-      '- Lips: ${lips.clamp(0, 100)}% strength',
-    ].join('\n');
-  }
+  int get safeBase => base.clamp(0, 100);
+  int get safeBlush => blush.clamp(0, 100);
+  int get safeEyes => eyes.clamp(0, 100);
+  int get safeLips => lips.clamp(0, 100);
 }
 
 /// Runs virtual makeup Try-On via Firebase AI Logic (`gemini-nano-banana-2.1`)
-/// after verifying `isPro` entitlement on `users/{uid}`.
+/// using a hardcoded pose/expression/occlusion/gaze-lock wrapper around a
+/// dynamic 5-section makeup block (from Library DB or Scan Look).
 class TryOnService {
   static const String defaultModel = 'gemini-nano-banana-2.1';
 
@@ -51,11 +48,48 @@ class TryOnService {
     UserProfileService? profileService,
   }) : _injectedProfileService = profileService;
 
-  /// Checks `users/{uid}.isPro` first, then edits [selfieBytes] in-place
-  /// using `gemini-nano-banana-2.1` and returns the generated image bytes.
+  /// Builds the deterministic Nano Banana 2.1 prompt by wrapping
+  /// [dynamicMakeupBlock] with hardcoded pixel-lock constraints, [calibration],
+  /// and [intensity] (defaulting to 70% across all zones).
+  static String buildNb21Prompt({
+    required String dynamicMakeupBlock,
+    SelfieCalibration calibration = const SelfieCalibration(),
+    TryOnIntensity? intensity,
+  }) {
+    final sliders = intensity ?? const TryOnIntensity();
+    final cleanedBlock = dynamicMakeupBlock.trim();
+
+    return '''
+IN-PLACE PIXEL-LEVEL MAKEUP OVERLAY — STRICT POSE, EXPRESSION, OCCLUSION & GAZE LOCK:
+Edit ONLY the makeup on the subject’s face in the input image to apply this exact makeup look, calibrated for her ${calibration.skinDepth}, ${calibration.undertone} skin tone. Apply cosmetics strictly as a surface layer onto the existing selfie without re-rendering or re-lighting the face.
+
+STRICT STRUCTURAL & IDENTITY CONSTRAINTS:
+- EYE GAZE & EYEBALLS: Keep the exact pixel position of the pupils, irises, catchlights, sclera, and eyelid openness/squint 100% untouched—do not shift eye gaze, tilt eyes, or redraw the eyeballs.
+- MICRO-EXPRESSION & MUSCLE TENSION: Preserve every subtle facial expression exactly as-is (lip closure or parting, mouth corner curvature, cheek/smile creases, brow position/arch, and nostril alignment). Never relax, flatten, or neutralize the subject's expression.
+- USER-SPECIFIC OCCLUSIONS & FEATURES TO LOCK: ${calibration.occlusionsAndFeatures} — keep all of these 100% unchanged and never paint makeup over hands, fingers, nails, piercings, glasses, baby hairs, or distinct facial moles.
+- GEOMETRY & FRAME: Keep the exact original head angle, head tilt, camera perspective, framing, crop, zoom level, hair strands, clothing, accessories, and background 100% identical to the input photo.
+
+INTENSITY MIXER (APPLY EACH ZONE BELOW AT THIS EXACT STRENGTH):
+- Face Base, Concealer & Contour: ${sliders.safeBase}% strength
+- Blush: ${sliders.safeBlush}% strength
+- Eyebrows, Eyeshadow, Liner & Lashes: ${sliders.safeEyes}% strength
+- Lips: ${sliders.safeLips}% strength
+
+MAKEUP APPLICATION DETAILS:
+$cleanedBlock
+
+LIGHTING & PHOTOGRAPHIC REALISM:
+- Ensure all shadows, metallic/pearl shimmer, and wet specular lip reflections strictly obey the original photo’s ${calibration.lightingSpec}, natural skin specular highlights, shadow falloff, and camera grain.
+''';
+  }
+
+  /// Checks `users/{uid}.isPro`, builds the locked NB 2.1 prompt around
+  /// [dynamicMakeupBlock], and applies it onto [selfieBytes] (never passing any
+  /// reference face photo to NB 2.1).
   Future<Uint8List> generateTryOn({
     required Uint8List selfieBytes,
-    required String prompt,
+    required String dynamicMakeupBlock,
+    SelfieCalibration? calibration,
     String mimeType = 'image/jpeg',
     TryOnIntensity? intensity,
     bool bypassProCheckInDebug = false,
@@ -66,7 +100,14 @@ class TryOnService {
       throw const PaywallRequiredException();
     }
 
-    final finalPrompt = applyIntensity(prompt, intensity);
+    final effectiveCalibration =
+        calibration ?? SelfieCalibration.fromUserProfile(profile);
+    final finalNb21Prompt = buildNb21Prompt(
+      dynamicMakeupBlock: dynamicMakeupBlock,
+      calibration: effectiveCalibration,
+      intensity: intensity,
+    );
+
     final model = FirebaseAI.googleAI().generativeModel(
       model: defaultModel,
       generationConfig: GenerationConfig(
@@ -77,7 +118,7 @@ class TryOnService {
 
     final response = await model.generateContent([
       Content.multi([
-        TextPart(finalPrompt),
+        TextPart(finalNb21Prompt),
         InlineDataPart(mimeType, selfieBytes),
       ]),
     ]);
@@ -86,19 +127,5 @@ class TryOnService {
       throw StateError('Nano Banana 2.1 did not return an edited image.');
     }
     return response.inlineDataParts.first.bytes;
-  }
-
-  /// Applies [intensity] (defaulting to 70% across all zones) to [prompt].
-  static String applyIntensity(String prompt, [TryOnIntensity? intensity]) {
-    final effective = intensity ?? const TryOnIntensity();
-    final mixerBlock = effective.toMixerBlock();
-    final mixerRegex = RegExp(
-      r'INTENSITY MIXER[\s\S]*?- Lips:\s*\d+%\s*strength',
-      caseSensitive: false,
-    );
-    if (mixerRegex.hasMatch(prompt)) {
-      return prompt.replaceFirst(mixerRegex, mixerBlock);
-    }
-    return '$mixerBlock\n\n$prompt';
   }
 }
