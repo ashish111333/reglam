@@ -15,6 +15,7 @@ class PaywallRequiredException implements Exception {
 }
 
 /// Optional per-zone strength overrides (0–100) for the `INTENSITY MIXER` block.
+/// Defaults to 70% across all zones unless overridden from upstream.
 class TryOnIntensity {
   final int base;
   final int blush;
@@ -22,10 +23,10 @@ class TryOnIntensity {
   final int lips;
 
   const TryOnIntensity({
-    this.base = 100,
-    this.blush = 100,
-    this.eyes = 100,
-    this.lips = 100,
+    this.base = 70,
+    this.blush = 70,
+    this.eyes = 70,
+    this.lips = 70,
   });
 
   String toMixerBlock() {
@@ -44,11 +45,11 @@ class TryOnIntensity {
 class TryOnService {
   static const String defaultModel = 'gemini-nano-banana-2.1';
 
-  final UserProfileService _profileService;
+  final UserProfileService? _injectedProfileService;
 
   TryOnService({
     UserProfileService? profileService,
-  }) : _profileService = profileService ?? UserProfileService();
+  }) : _injectedProfileService = profileService;
 
   /// Checks `users/{uid}.isPro` first, then edits [selfieBytes] in-place
   /// using `gemini-nano-banana-2.1` and returns the generated image bytes.
@@ -59,12 +60,13 @@ class TryOnService {
     TryOnIntensity? intensity,
     bool bypassProCheckInDebug = false,
   }) async {
-    final profile = await _profileService.ensureUserDocument();
+    final profileService = _injectedProfileService ?? UserProfileService();
+    final profile = await profileService.ensureUserDocument();
     if (!profile.isPro && !(kDebugMode && bypassProCheckInDebug)) {
       throw const PaywallRequiredException();
     }
 
-    final finalPrompt = _applyIntensity(prompt, intensity);
+    final finalPrompt = applyIntensity(prompt, intensity);
     final model = FirebaseAI.googleAI().generativeModel(
       model: defaultModel,
       generationConfig: GenerationConfig(
@@ -86,9 +88,10 @@ class TryOnService {
     return response.inlineDataParts.first.bytes;
   }
 
-  String _applyIntensity(String prompt, TryOnIntensity? intensity) {
-    if (intensity == null) return prompt;
-    final mixerBlock = intensity.toMixerBlock();
+  /// Applies [intensity] (defaulting to 70% across all zones) to [prompt].
+  static String applyIntensity(String prompt, [TryOnIntensity? intensity]) {
+    final effective = intensity ?? const TryOnIntensity();
+    final mixerBlock = effective.toMixerBlock();
     final mixerRegex = RegExp(
       r'INTENSITY MIXER[\s\S]*?- Lips:\s*\d+%\s*strength',
       caseSensitive: false,
