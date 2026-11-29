@@ -8,6 +8,10 @@ import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../features/glam_routine/models/glam_routine_models.dart';
+import '../features/glam_routine/screens/glam_routine_screen.dart';
+import '../features/glam_routine/services/glam_routine_generator_service.dart';
+import '../models/selfie_calibration.dart';
 import '../services/scan_look_service.dart';
 import '../services/selfie_scan_service.dart';
 import '../services/try_on_service.dart';
@@ -93,6 +97,9 @@ class _ScanLookScreenState extends State<ScanLookScreen>
   bool _showOriginalSelfie = false;
   Uint8List? _userSelfieBytes;
   Uint8List? _tryOnResultBytes;
+  GlamRoutinePlan? _glamRoutinePlan;
+  String? _nbMakeupPrompt;
+  SelfieCalibration? _lastCalibration;
   String _tryOnStatus = 'Scanning your selfie features...';
   int _scanStageIndex = 0;
   Timer? _stageTimer;
@@ -438,6 +445,9 @@ class _ScanLookScreenState extends State<ScanLookScreen>
           _isGeneratingTryOn = false;
           _userSelfieBytes = null;
           _tryOnResultBytes = null;
+          _glamRoutinePlan = null;
+          _nbMakeupPrompt = null;
+          _lastCalibration = null;
           _showOriginalSelfie = false;
         });
 
@@ -466,6 +476,9 @@ class _ScanLookScreenState extends State<ScanLookScreen>
       _isGeneratingTryOn = false;
       _userSelfieBytes = null;
       _tryOnResultBytes = null;
+      _glamRoutinePlan = null;
+      _nbMakeupPrompt = null;
+      _lastCalibration = null;
       _showOriginalSelfie = false;
     });
     _stageTimer?.cancel();
@@ -596,6 +609,9 @@ class _ScanLookScreenState extends State<ScanLookScreen>
     setState(() {
       _userSelfieBytes = selfieBytes;
       _tryOnResultBytes = null;
+      _glamRoutinePlan = null;
+      _nbMakeupPrompt = null;
+      _lastCalibration = null;
       _showOriginalSelfie = false;
       _isGeneratingTryOn = true;
       _tryOnStatus = 'Scanning your selfie features...';
@@ -621,22 +637,41 @@ class _ScanLookScreenState extends State<ScanLookScreen>
       );
       if (!mounted) return;
 
-      // 3. Apply makeup onto her selfie with Nano Banana 2.1.
+      final nbPrompt = TryOnService.buildNb21Prompt(
+        dynamicMakeupBlock: dynamicBlock,
+        calibration: calibration,
+      );
+
+      // 3. Run Try-On image generation (NB 2.1) and personalized Glam Routine
+      //    generation (gemini-4-hydrogen) in parallel so routine adds 0 extra wait.
       setState(() {
-        _tryOnStatus = 'Applying look onto your selfie...';
+        _tryOnStatus = 'Applying look & crafting your routine...';
       });
-      final resultBytes = await TryOnService().generateTryOn(
+      final tryOnFuture = TryOnService().generateTryOn(
         selfieBytes: selfieBytes,
         dynamicMakeupBlock: dynamicBlock,
         calibration: calibration,
         mimeType: selfieMime,
         bypassProCheckInDebug: true,
       );
+      final routineFuture = GlamRoutineGeneratorService()
+          .generateRoutine(
+            nbMakeupPrompt: nbPrompt,
+            calibration: calibration,
+          )
+          .catchError(
+            (_) => GlamRoutinePlan.fallback(nbMakeupPrompt: nbPrompt),
+          );
+
+      final results = await Future.wait<Object>([tryOnFuture, routineFuture]);
       if (!mounted) return;
 
       HapticFeedback.heavyImpact();
       setState(() {
-        _tryOnResultBytes = resultBytes;
+        _tryOnResultBytes = results[0] as Uint8List;
+        _glamRoutinePlan = results[1] as GlamRoutinePlan;
+        _nbMakeupPrompt = nbPrompt;
+        _lastCalibration = calibration;
         _isGeneratingTryOn = false;
       });
     } catch (e) {
@@ -791,8 +826,50 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                       ),
 
                     if (hasImage) ...[
-                      // Primary CTA: 3D Claymorphic Scan Button in Milky Rose 30% (Balanced Sculpt)
-                      _buildScanButton(),
+                      if (_tryOnResultBytes != null &&
+                          _userSelfieBytes != null &&
+                          _nbMakeupPrompt != null &&
+                          !_isGeneratingTryOn) ...[
+                        _TactileRaisedScanButton(
+                          isScanning: false,
+                          scanComplete: true,
+                          isGeneratingTryOn: false,
+                          hasTryOnResult: true,
+                          overrideLabel: 'Glam Routine',
+                          overrideIcon: LucideIcons.layers,
+                          onTap: () {
+                            GlamRoutineScreen.open(
+                              context,
+                              beforeBytes: _userSelfieBytes!,
+                              afterBytes: _tryOnResultBytes!,
+                              nbMakeupPrompt: _nbMakeupPrompt!,
+                              calibration: _lastCalibration,
+                              initialPlan: _glamRoutinePlan,
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        Center(
+                          child: GestureDetector(
+                            onTap: _onTryOnPressed,
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 6,
+                              ),
+                              child: Text(
+                                'Try Another Selfie',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFFA04868),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ] else
+                        _buildScanButton(),
                     ],
                   ],
                 ),
@@ -1246,6 +1323,8 @@ class _TactileRaisedScanButton extends StatefulWidget {
   final bool scanComplete;
   final bool isGeneratingTryOn;
   final bool hasTryOnResult;
+  final String? overrideLabel;
+  final IconData? overrideIcon;
   final VoidCallback? onTap;
 
   const _TactileRaisedScanButton({
@@ -1253,6 +1332,8 @@ class _TactileRaisedScanButton extends StatefulWidget {
     required this.scanComplete,
     required this.isGeneratingTryOn,
     required this.hasTryOnResult,
+    this.overrideLabel,
+    this.overrideIcon,
     required this.onTap,
   });
 
@@ -1343,6 +1424,22 @@ class _TactileRaisedScanButtonState extends State<_TactileRaisedScanButton> {
                 const SizedBox(width: 12),
                 Text(
                   widget.isGeneratingTryOn ? 'Applying...' : 'Scanning...',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: _ScanLookTheme.espresso,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+              ] else if (widget.overrideLabel != null) ...[
+                Icon(
+                  widget.overrideIcon ?? LucideIcons.layers,
+                  size: 24,
+                  color: _ScanLookTheme.espresso,
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  widget.overrideLabel!,
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
