@@ -75,7 +75,7 @@ CALIBRATION & DETAIL RULES:
     required SelfieCalibration user,
     String mimeType = 'image/jpeg',
   }) async {
-    final model = FirebaseAI.googleAI().generativeModel(
+    final model = FirebaseAI.agentPlatform().generativeModel(
       model: defaultModel,
       generationConfig: GenerationConfig(
         thinkingConfig: ThinkingConfig.withThinkingLevel(ThinkingLevel.high),

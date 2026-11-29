@@ -8,8 +8,10 @@ import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../services/scan_look_service.dart';
+import '../services/selfie_scan_service.dart';
+import '../services/try_on_service.dart';
 import '../widgets/dashed_border_box.dart';
-import 'decoded_look_screen.dart';
 
 /// Internal representation of detected facial coordinates and contours
 class DetectedFaceData {
@@ -86,6 +88,12 @@ class _ScanLookScreenState extends State<ScanLookScreen>
   XFile? _uploadedImage;
   DetectedFaceData? _detectedFace;
   bool _isScanning = false;
+  bool _scanComplete = false;
+  bool _isGeneratingTryOn = false;
+  bool _showOriginalSelfie = false;
+  Uint8List? _userSelfieBytes;
+  Uint8List? _tryOnResultBytes;
+  String _tryOnStatus = 'Scanning your selfie features...';
   int _scanStageIndex = 0;
   Timer? _stageTimer;
   late final AnimationController _scanProgressController;
@@ -143,7 +151,9 @@ class _ScanLookScreenState extends State<ScanLookScreen>
     }
   }
 
-  /// Extracts biometric facial landmarks and contours using on-device ML Kit
+  /// Extracts biometric facial landmarks and contours using on-device ML Kit.
+  /// Retries with a padded canvas on tight macro beauty shots where cheeks/chin
+  /// touch frame edges, and falls back gracefully for extreme close-up crops.
   Future<DetectedFaceData?> _detectFaceInImage(String imagePath) async {
     try {
       final imageSize = await _resolveImageSize(imagePath);
@@ -151,63 +161,146 @@ class _ScanLookScreenState extends State<ScanLookScreen>
       final options = FaceDetectorOptions(
         enableContours: true,
         enableLandmarks: true,
+        minFaceSize: 0.05,
         performanceMode: FaceDetectorMode.accurate,
       );
       final detector = FaceDetector(options: options);
       try {
         final faces = await detector.processImage(inputImage);
-        if (faces.isEmpty) {
-          debugPrint('ML Kit: No face detected in $imagePath');
-          return null;
+        if (faces.isNotEmpty) {
+          return _extractFaceData(faces.first, imageSize, Offset.zero);
         }
+        debugPrint('ML Kit: No face on raw image, retrying padded frame...');
+      } finally {
+        try {
+          await detector.close();
+        } catch (_) {}
+      }
 
-        final face = faces.first;
-        debugPrint('ML Kit: Face detected! imageSize=$imageSize, bbox=${face.boundingBox}');
-        final List<List<Offset>> contourList = [];
-        final List<Offset> landmarkList = [];
+      // Tightly cropped beauty close-ups often touch image edges and confuse
+      // ML Kit's bounding box detector. Padding the frame recovers real contours.
+      final padded = await _detectOnPaddedImage(imagePath, imageSize);
+      if (padded != null) return padded;
 
-        for (final contourType in FaceContourType.values) {
-          final contour = face.contours[contourType];
-          if (contour != null && contour.points.isNotEmpty) {
-            contourList.add(
-              contour.points
-                  .map((p) => Offset(p.x.toDouble(), p.y.toDouble()))
-                  .toList(),
-            );
-          }
-        }
+      debugPrint('ML Kit: Falling back to anatomical mesh for macro shot.');
+      return await _createFallbackFaceData(imagePath);
+    } on MissingPluginException catch (e) {
+      debugPrint('ML Kit plugin not compiled in current APK (needs full app restart): $e');
+      return await _createFallbackFaceData(imagePath);
+    } catch (e) {
+      debugPrint('Error detecting facial coordinates: $e');
+      return await _createFallbackFaceData(imagePath);
+    }
+  }
 
-        for (final landmarkType in FaceLandmarkType.values) {
-          final landmark = face.landmarks[landmarkType];
-          if (landmark != null) {
-            landmarkList.add(
-              Offset(
-                landmark.position.x.toDouble(),
-                landmark.position.y.toDouble(),
-              ),
-            );
-          }
-        }
+  DetectedFaceData _extractFaceData(
+    Face face,
+    Size originalSize,
+    Offset offsetToSubtract,
+  ) {
+    final List<List<Offset>> contourList = [];
+    final List<Offset> landmarkList = [];
 
-        debugPrint('ML Kit: Extracted ${contourList.length} contour paths, ${landmarkList.length} landmark points');
+    for (final contourType in FaceContourType.values) {
+      final contour = face.contours[contourType];
+      if (contour != null && contour.points.isNotEmpty) {
+        contourList.add(
+          contour.points
+              .map((p) => Offset(
+                    p.x.toDouble() - offsetToSubtract.dx,
+                    p.y.toDouble() - offsetToSubtract.dy,
+                  ))
+              .toList(),
+        );
+      }
+    }
 
-        return DetectedFaceData(
-          imageSize: imageSize,
-          boundingBox: face.boundingBox,
-          contours: contourList,
-          landmarkPoints: landmarkList,
+    for (final landmarkType in FaceLandmarkType.values) {
+      final landmark = face.landmarks[landmarkType];
+      if (landmark != null) {
+        landmarkList.add(
+          Offset(
+            landmark.position.x.toDouble() - offsetToSubtract.dx,
+            landmark.position.y.toDouble() - offsetToSubtract.dy,
+          ),
+        );
+      }
+    }
+
+    return DetectedFaceData(
+      imageSize: originalSize,
+      boundingBox: face.boundingBox.shift(-offsetToSubtract),
+      contours: contourList,
+      landmarkPoints: landmarkList,
+    );
+  }
+
+  Future<DetectedFaceData?> _detectOnPaddedImage(
+    String imagePath,
+    Size originalSize,
+  ) async {
+    File? tempFile;
+    try {
+      final rawBytes = await File(imagePath).readAsBytes();
+      final codec = await instantiateImageCodec(rawBytes);
+      final frame = await codec.getNextFrame();
+      final srcImage = frame.image;
+
+      final srcW = srcImage.width.toDouble();
+      final srcH = srcImage.height.toDouble();
+      final padX = srcW * 0.35;
+      final padY = srcH * 0.35;
+      final outW = (srcW + padX * 2).round();
+      final outH = (srcH + padY * 2).round();
+
+      final recorder = PictureRecorder();
+      final canvas = Canvas(recorder);
+      canvas.drawRect(
+        Rect.fromLTWH(0, 0, outW.toDouble(), outH.toDouble()),
+        Paint()..color = const Color(0xFFF6EFE8),
+      );
+      canvas.drawImage(srcImage, Offset(padX, padY), Paint());
+      final picture = recorder.endRecording();
+      final paddedImg = await picture.toImage(outW, outH);
+      final byteData = await paddedImg.toByteData(format: ImageByteFormat.png);
+      if (byteData == null) return null;
+
+      tempFile = File(
+        '${Directory.systemTemp.path}/reglam_pad_${DateTime.now().microsecondsSinceEpoch}.png',
+      );
+      await tempFile.writeAsBytes(byteData.buffer.asUint8List());
+
+      final options = FaceDetectorOptions(
+        enableContours: true,
+        enableLandmarks: true,
+        minFaceSize: 0.05,
+        performanceMode: FaceDetectorMode.fast,
+      );
+      final detector = FaceDetector(options: options);
+      try {
+        final faces = await detector.processImage(
+          InputImage.fromFilePath(tempFile.path),
+        );
+        if (faces.isEmpty) return null;
+        return _extractFaceData(
+          faces.first,
+          originalSize,
+          Offset(padX, padY),
         );
       } finally {
         try {
           await detector.close();
         } catch (_) {}
       }
-    } on MissingPluginException catch (e) {
-      debugPrint('ML Kit plugin not compiled in current APK (needs full app restart): $e');
-      return _createFallbackFaceData(imagePath);
     } catch (e) {
-      debugPrint('Error detecting facial coordinates: $e');
-      return _createFallbackFaceData(imagePath);
+      debugPrint('Padded face detection failed: $e');
+      return null;
+    } finally {
+      try {
+        if (tempFile != null && await tempFile.exists()) {
+          await tempFile.delete();
+        }
+      } catch (_) {}
     }
   }
 
@@ -341,6 +434,11 @@ class _ScanLookScreenState extends State<ScanLookScreen>
           _uploadedImage = picked;
           _detectedFace = null;
           _isScanning = false;
+          _scanComplete = false;
+          _isGeneratingTryOn = false;
+          _userSelfieBytes = null;
+          _tryOnResultBytes = null;
+          _showOriginalSelfie = false;
         });
 
         // Pre-analyze face in background so scanner can trigger instantly
@@ -364,6 +462,11 @@ class _ScanLookScreenState extends State<ScanLookScreen>
       _uploadedImage = null;
       _detectedFace = null;
       _isScanning = false;
+      _scanComplete = false;
+      _isGeneratingTryOn = false;
+      _userSelfieBytes = null;
+      _tryOnResultBytes = null;
+      _showOriginalSelfie = false;
     });
     _stageTimer?.cancel();
   }
@@ -458,13 +561,106 @@ class _ScanLookScreenState extends State<ScanLookScreen>
   }
 
   void _showScanCompleteDialog() {
-    HapticFeedback.heavyImpact();
-    final imagePath = _uploadedImage?.path;
-    if (imagePath == null) return;
-    DecodedLookScreen.open(
-      context,
-      imagePath: imagePath,
-    );
+    HapticFeedback.mediumImpact();
+    if (!mounted) return;
+    setState(() {
+      _scanComplete = true;
+    });
+  }
+
+  /// Opens the gallery directly so the user picks her selfie, then runs the
+  /// full Selfie Scan -> Scan Look Prompt -> NB 2.1 Try-On pipeline behind a
+  /// blurry wavy shimmer overlay until the final result arrives.
+  Future<void> _onTryOnPressed() async {
+    if (_uploadedImage == null || _isScanning || _isGeneratingTryOn) return;
+    HapticFeedback.mediumImpact();
+
+    XFile? pickedSelfie;
+    try {
+      pickedSelfie = await _picker.pickImage(source: ImageSource.gallery);
+    } catch (e) {
+      debugPrint('Error picking selfie for Try-On: $e');
+      return;
+    }
+    if (pickedSelfie == null || !mounted) return;
+
+    final selfieBytes = await pickedSelfie.readAsBytes();
+    final lookBytes = await File(_uploadedImage!.path).readAsBytes();
+    final selfieMime = pickedSelfie.path.toLowerCase().endsWith('.png')
+        ? 'image/png'
+        : 'image/jpeg';
+    final lookMime = _uploadedImage!.path.toLowerCase().endsWith('.png')
+        ? 'image/png'
+        : 'image/jpeg';
+
+    setState(() {
+      _userSelfieBytes = selfieBytes;
+      _tryOnResultBytes = null;
+      _showOriginalSelfie = false;
+      _isGeneratingTryOn = true;
+      _tryOnStatus = 'Scanning your selfie features...';
+    });
+
+    try {
+      // 1. Scan user selfie features, occlusions & lighting once in memory.
+      final analysis = await SelfieScanService().analyzeUserSelfie(
+        selfieBytes: selfieBytes,
+        mimeType: selfieMime,
+      );
+      if (!mounted) return;
+      final calibration = analysis.toCalibration();
+
+      // 2. Build the calibrated 5-section makeup prompt from the scanned look.
+      setState(() {
+        _tryOnStatus = 'Calibrating shades for your skin tone...';
+      });
+      final dynamicBlock = await ScanLookService().extractDynamicMakeupBlock(
+        referenceImageBytes: lookBytes,
+        user: calibration,
+        mimeType: lookMime,
+      );
+      if (!mounted) return;
+
+      // 3. Apply makeup onto her selfie with Nano Banana 2.1.
+      setState(() {
+        _tryOnStatus = 'Applying look onto your selfie...';
+      });
+      final resultBytes = await TryOnService().generateTryOn(
+        selfieBytes: selfieBytes,
+        dynamicMakeupBlock: dynamicBlock,
+        calibration: calibration,
+        mimeType: selfieMime,
+        bypassProCheckInDebug: true,
+      );
+      if (!mounted) return;
+
+      HapticFeedback.heavyImpact();
+      setState(() {
+        _tryOnResultBytes = resultBytes;
+        _isGeneratingTryOn = false;
+      });
+    } catch (e) {
+      debugPrint('Try-On pipeline error: $e');
+      if (!mounted) return;
+      setState(() {
+        _isGeneratingTryOn = false;
+      });
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFF381F26),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          content: Text(
+            'Try-On failed: $e',
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+          ),
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    }
   }
 
   @override
@@ -635,14 +831,20 @@ class _ScanLookScreenState extends State<ScanLookScreen>
           fit: StackFit.expand,
           children: [
             if (hasImage) ...[
+              // Determine which image to display inside the viewport:
+              // Try-On result -> bare selfie (during generation or hold-to-compare) -> uploaded look.
               // 1. Ambient Blurred Backdrop
               Positioned.fill(
                 child: ImageFiltered(
                   imageFilter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                  child: Image.file(
-                    File(_uploadedImage!.path),
-                    fit: BoxFit.cover,
-                  ),
+                  child: (_tryOnResultBytes != null && !_showOriginalSelfie)
+                      ? Image.memory(_tryOnResultBytes!, fit: BoxFit.cover)
+                      : (_userSelfieBytes != null
+                          ? Image.memory(_userSelfieBytes!, fit: BoxFit.cover)
+                          : Image.file(
+                              File(_uploadedImage!.path),
+                              fit: BoxFit.cover,
+                            )),
                 ),
               ),
 
@@ -657,7 +859,9 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                       colors: [
                         Colors.black.withValues(alpha: 0.15),
                         Colors.transparent,
-                        Colors.black.withValues(alpha: _isScanning ? 0.78 : 0.45),
+                        Colors.black.withValues(
+                          alpha: (_isScanning || _isGeneratingTryOn) ? 0.78 : 0.45,
+                        ),
                       ],
                       stops: const [0.0, 0.45, 1.0],
                     ),
@@ -684,10 +888,15 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
-                          Image.file(
-                            File(_uploadedImage!.path),
-                            fit: BoxFit.contain,
-                          ),
+                          if (_tryOnResultBytes != null && !_showOriginalSelfie)
+                            Image.memory(_tryOnResultBytes!, fit: BoxFit.contain)
+                          else if (_userSelfieBytes != null)
+                            Image.memory(_userSelfieBytes!, fit: BoxFit.contain)
+                          else
+                            Image.file(
+                              File(_uploadedImage!.path),
+                              fit: BoxFit.contain,
+                            ),
                           if (_isScanning)
                             Positioned.fill(
                               child: _LuxuryScanAnimationOverlay(
@@ -696,6 +905,10 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                                 scannerStyle: _selectedScannerStyle,
                               ),
                             ),
+                          if (_isGeneratingTryOn)
+                            const Positioned.fill(
+                              child: _WavyBlurTryOnOverlay(),
+                            ),
                         ],
                       ),
                     ),
@@ -703,8 +916,56 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                 ),
               ),
 
+              // Top Left "Hold to Compare" pill once Try-On image is ready
+              if (_tryOnResultBytes != null && !_isGeneratingTryOn)
+                Positioned(
+                  top: 14,
+                  left: 14,
+                  child: GestureDetector(
+                    onTapDown: (_) => setState(() => _showOriginalSelfie = true),
+                    onTapUp: (_) => setState(() => _showOriginalSelfie = false),
+                    onTapCancel: () => setState(() => _showOriginalSelfie = false),
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.58),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.35),
+                          width: 0.8,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _showOriginalSelfie
+                                ? LucideIcons.eyeOff
+                                : LucideIcons.eye,
+                            size: 13,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            _showOriginalSelfie ? 'Original' : 'Hold to Compare',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
               // Top Right "Change Photo" button
-              if (!_isScanning)
+              if (!_isScanning && !_isGeneratingTryOn)
                 Positioned(
                   top: 14,
                   right: 14,
@@ -747,8 +1008,8 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                   ),
                 ),
 
-              // Live Status Badge during scan
-              if (_isScanning)
+              // Live Status Badge during scan or Try-On generation
+              if (_isScanning || _isGeneratingTryOn)
                 Positioned(
                   bottom: 20,
                   left: 16,
@@ -781,7 +1042,9 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            _scanStages[_scanStageIndex],
+                            _isGeneratingTryOn
+                                ? _tryOnStatus
+                                : _scanStages[_scanStageIndex],
                             style: const TextStyle(
                               fontSize: 12.5,
                               color: Colors.white,
@@ -848,11 +1111,15 @@ class _ScanLookScreenState extends State<ScanLookScreen>
     );
   }
 
-  /// Primary CTA: 3D Claymorphic Scan Button in Milky Rose 30% (Balanced Sculpt)
+  /// Primary CTA: 3D Claymorphic Scan button that morphs directly into
+  /// Try On once the scan finishes.
   Widget _buildScanButton() {
     return _TactileRaisedScanButton(
       isScanning: _isScanning,
-      onTap: _onScanPressed,
+      scanComplete: _scanComplete,
+      isGeneratingTryOn: _isGeneratingTryOn,
+      hasTryOnResult: _tryOnResultBytes != null,
+      onTap: _scanComplete ? _onTryOnPressed : _onScanPressed,
     );
   }
 }
@@ -976,10 +1243,16 @@ class _TactileSecondaryButtonState extends State<_TactileSecondaryButton> {
 /// press physics as the secondary buttons.
 class _TactileRaisedScanButton extends StatefulWidget {
   final bool isScanning;
+  final bool scanComplete;
+  final bool isGeneratingTryOn;
+  final bool hasTryOnResult;
   final VoidCallback? onTap;
 
   const _TactileRaisedScanButton({
     required this.isScanning,
+    required this.scanComplete,
+    required this.isGeneratingTryOn,
+    required this.hasTryOnResult,
     required this.onTap,
   });
 
@@ -992,7 +1265,8 @@ class _TactileRaisedScanButtonState extends State<_TactileRaisedScanButton> {
 
   @override
   Widget build(BuildContext context) {
-    final pressed = _isPressed && !widget.isScanning;
+    final busy = widget.isScanning || widget.isGeneratingTryOn;
+    final pressed = _isPressed && !busy;
 
     // Milky Rose 30% uniform velvety matte polymer clay
     // Eliminates left-to-right directional gradient wash completely
@@ -1028,8 +1302,8 @@ class _TactileRaisedScanButtonState extends State<_TactileRaisedScanButton> {
     ];
 
     return GestureDetector(
-      onTapDown: widget.isScanning ? null : (_) => setState(() => _isPressed = true),
-      onTapUp: widget.isScanning
+      onTapDown: busy ? null : (_) => setState(() => _isPressed = true),
+      onTapUp: busy
           ? null
           : (_) {
               setState(() => _isPressed = false);
@@ -1057,7 +1331,7 @@ class _TactileRaisedScanButtonState extends State<_TactileRaisedScanButton> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (widget.isScanning) ...[
+              if (busy) ...[
                 const SizedBox(
                   width: 22,
                   height: 22,
@@ -1067,9 +1341,25 @@ class _TactileRaisedScanButtonState extends State<_TactileRaisedScanButton> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Text(
-                  'Scanning...',
-                  style: TextStyle(
+                Text(
+                  widget.isGeneratingTryOn ? 'Applying...' : 'Scanning...',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: _ScanLookTheme.espresso,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+              ] else if (widget.scanComplete) ...[
+                const Icon(
+                  LucideIcons.wandSparkles,
+                  size: 24,
+                  color: _ScanLookTheme.espresso,
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  widget.hasTryOnResult ? 'Try Another Selfie' : 'Try On',
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: _ScanLookTheme.espresso,
@@ -1753,4 +2043,116 @@ class _FacialMeshPainter extends CustomPainter {
         oldDelegate.scannerStyle != scannerStyle ||
         oldDelegate.faceData != faceData;
   }
+}
+
+/// Blurry frosted glass + animated flowing wavy silk lines shown over the user's
+/// chosen selfie while NB 2.1 generates her final Try-On result.
+class _WavyBlurTryOnOverlay extends StatefulWidget {
+  const _WavyBlurTryOnOverlay();
+
+  @override
+  State<_WavyBlurTryOnOverlay> createState() => _WavyBlurTryOnOverlayState();
+}
+
+class _WavyBlurTryOnOverlayState extends State<_WavyBlurTryOnOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2800),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: ColoredBox(
+          color: const Color(0x28382321),
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              return CustomPaint(
+                painter: _WavyLinesPainter(phase: _controller.value * 2 * math.pi),
+                size: Size.infinite,
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WavyLinesPainter extends CustomPainter {
+  final double phase;
+
+  const _WavyLinesPainter({required this.phase});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    final colors = [
+      const Color(0xB8F9A8C4),
+      const Color(0x99FFFFFF),
+      const Color(0xAAE0537E),
+      const Color(0x88FCE4EC),
+      const Color(0x99F7C5D5),
+    ];
+
+    for (int i = 0; i < 5; i++) {
+      final baseY = h * (0.24 + i * 0.13);
+      final amplitude = 16.0 + (i % 2) * 8.0;
+      final speed = phase + i * 0.9;
+
+      final path = Path();
+      for (double x = 0; x <= w; x += 6) {
+        final t = x / w;
+        final y = baseY +
+            math.sin(t * 2.4 * math.pi + speed) * amplitude +
+            math.cos(t * 1.3 * math.pi - speed * 0.7) * (amplitude * 0.45);
+        if (x == 0) {
+          path.moveTo(x, y);
+        } else {
+          path.lineTo(x, y);
+        }
+      }
+
+      // Soft blurry glow halo behind each flowing ribbon line.
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 10.0
+          ..color = colors[i].withValues(alpha: 0.30)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+      );
+
+      // Crisp silky inner wave filament.
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.0
+          ..color = colors[i],
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _WavyLinesPainter oldDelegate) =>
+      oldDelegate.phase != phase;
 }

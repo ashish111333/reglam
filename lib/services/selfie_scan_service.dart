@@ -103,7 +103,7 @@ class SelfieScanService {
     required Uint8List selfieBytes,
     String mimeType = 'image/jpeg',
   }) async {
-    final model = FirebaseAI.googleAI().generativeModel(
+    final model = FirebaseAI.agentPlatform().generativeModel(
       model: defaultModel,
       generationConfig: GenerationConfig(
         responseMimeType: 'application/json',

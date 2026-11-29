@@ -83,9 +83,9 @@ LIGHTING & PHOTOGRAPHIC REALISM:
 ''';
   }
 
-  /// Checks `users/{uid}.isPro`, builds the locked NB 2.1 prompt around
-  /// [dynamicMakeupBlock], and applies it onto [selfieBytes] (never passing any
-  /// reference face photo to NB 2.1).
+  /// Checks `users/{uid}.isPro` (unless [bypassProCheckInDebug] is true in
+  /// debug mode), builds the locked NB 2.1 prompt around [dynamicMakeupBlock],
+  /// and applies it onto [selfieBytes] (never passing any reference face photo).
   Future<Uint8List> generateTryOn({
     required Uint8List selfieBytes,
     required String dynamicMakeupBlock,
@@ -94,21 +94,25 @@ LIGHTING & PHOTOGRAPHIC REALISM:
     TryOnIntensity? intensity,
     bool bypassProCheckInDebug = false,
   }) async {
-    final profileService = _injectedProfileService ?? UserProfileService();
-    final profile = await profileService.ensureUserDocument();
-    if (!profile.isPro && !(kDebugMode && bypassProCheckInDebug)) {
-      throw const PaywallRequiredException();
+    SelfieCalibration effectiveCalibration;
+    if (kDebugMode && bypassProCheckInDebug) {
+      effectiveCalibration = calibration ?? const SelfieCalibration();
+    } else {
+      final profileService = _injectedProfileService ?? UserProfileService();
+      final profile = await profileService.ensureUserDocument();
+      if (!profile.isPro) {
+        throw const PaywallRequiredException();
+      }
+      effectiveCalibration =
+          calibration ?? SelfieCalibration.fromUserProfile(profile);
     }
-
-    final effectiveCalibration =
-        calibration ?? SelfieCalibration.fromUserProfile(profile);
     final finalNb21Prompt = buildNb21Prompt(
       dynamicMakeupBlock: dynamicMakeupBlock,
       calibration: effectiveCalibration,
       intensity: intensity,
     );
 
-    final model = FirebaseAI.googleAI().generativeModel(
+    final model = FirebaseAI.agentPlatform().generativeModel(
       model: defaultModel,
       generationConfig: GenerationConfig(
         responseModalities: [ResponseModalities.image],
