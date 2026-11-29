@@ -1,0 +1,162 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId} (matches Firebase Auth UID)
+    // Fields:
+    //   - skinTone: string | null (optional, in ['fair', 'light', 'medium', 'tan', 'deep'])
+    //   - undertone: string | null (optional, in ['warm', 'cool', 'neutral', 'olive'])
+    //   - skinType: string | null (optional, in ['oily', 'dry', 'combo', 'normal'])
+    //   - eyeShape: string | null (optional, in ['almond', 'hooded', 'monolid', 'round'])
+    //   - isPro: bool (required, must be false on create, immutable by client)
+    //   - planType: string | null (required, must be null on create, immutable by client)
+    //   - tryOnCount: int (required, must be 0 on create, immutable by client)
+    //   - createdAt: timestamp (required, immutable after create)
+    //   - updatedAt: timestamp (required)
+    //
+    // Collection: exploreLooks
+    // Document ID: {lookId}
+    // Access: Public read-only curated catalog (Admin SDK / seed script writes only)
+    //
+    // Collection: products
+    // Document ID: {productId}
+    // Access: Public read-only curated product catalog (Admin SDK / seed script writes only)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the document by path userId
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Validate required fields exist on the incoming document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate an optional enum field (may be omitted, null, or one of allowedValues)
+    function isValidOptionalEnum(data, field, allowedValues) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string && data[field] in allowedValues);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUserProfileFields(data) {
+      let allowedFields = [
+        'skinTone',
+        'undertone',
+        'skinType',
+        'eyeShape',
+        'isPro',
+        'planType',
+        'tryOnCount',
+        'createdAt',
+        'updatedAt'
+      ];
+      let requiredFields = [
+        'isPro',
+        'planType',
+        'tryOnCount',
+        'createdAt',
+        'updatedAt'
+      ];
+
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(requiredFields) &&
+             isValidOptionalEnum(data, 'skinTone', ['fair', 'light', 'medium', 'tan', 'deep']) &&
+             isValidOptionalEnum(data, 'undertone', ['warm', 'cool', 'neutral', 'olive']) &&
+             isValidOptionalEnum(data, 'skinType', ['oily', 'dry', 'combo', 'normal']) &&
+             isValidOptionalEnum(data, 'eyeShape', ['almond', 'hooded', 'monolid', 'round']) &&
+             data.isPro is bool &&
+             (data.planType == null || (data.planType is string && data.planType.size() <= 50)) &&
+             data.tryOnCount is int && data.tryOnCount >= 0 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidUserCreate(data) {
+      return isValidUserProfileFields(data) &&
+             data.isPro == false &&
+             data.planType == null &&
+             data.tryOnCount == 0;
+    }
+
+    function isValidUserUpdate(data) {
+      let mutableFields = [
+        'skinTone',
+        'undertone',
+        'skinType',
+        'eyeShape',
+        'updatedAt'
+      ];
+      let immutableFields = [
+        'isPro',
+        'planType',
+        'tryOnCount',
+        'createdAt'
+      ];
+
+      return isValidUserProfileFields(data) &&
+             areImmutableFieldsUnchanged(immutableFields) &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly(mutableFields);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserCreate(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserUpdate(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /exploreLooks/{lookId} {
+      allow read: if true;
+      allow create, update, delete: if false;
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if false;
+    }
+
+    // ===============================================================
+    // Default Deny-All Fallback
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

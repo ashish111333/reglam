@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "689292989382",
+    "project_id": "buoyant-voyage-428707-c7",
+    "storage_bucket": "buoyant-voyage-428707-c7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:689292989382:android:3d3ff1cf37fac5422a58c7",
+        "android_client_info": {
+          "package_name": "com.ashish.reglam"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAMozkBi2X5YrU58xsSK3d-v7KvK5ra6fQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
