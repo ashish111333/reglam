@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:firebase_ai/firebase_ai.dart';
 
 import '../models/selfie_calibration.dart';
+import 'ai_retry_helper.dart';
 
 /// Generates ONLY the calibrated 5-section `$dynamicMakeupBlock` from a
 /// reference makeup image + cached user [SelfieCalibration] during Scan Look.
@@ -37,9 +38,9 @@ CALIBRATION & DETAIL RULES:
 6. Output ONLY the 5 numbered sections below—no intro, no markdown fences, no extra rules.
 
 1. BASE, CONCEALER & CONTOUR:
-- Skin Prep & Foundation: [Primer vibe (blurring matte / hydrating glass-glow grip), coverage level (sheer skin-tint / BB / medium satin / full velvet-matte) tuned for ${user.skinType} skin, calibrated base shade + #HEX for ${user.skinDepth} ${user.undertone} skin, keeping real pores, micro-texture, and natural moles/freckles visible]
+- Skin Prep & Foundation: [Skincare prep tuned for ${user.skinType} skin (lightweight gel moisturizer vs. rich barrier cream) + primer strategy (none / blurring matte / hydrating glass-glow grip); coverage level (none—bare skin with spot-conceal only / sheer skin-tint / BB / medium satin / full velvet-matte), calibrated base shade + #HEX for ${user.skinDepth} ${user.undertone} skin (or "none" if bare-skin look), keeping real pores, micro-texture, and natural moles/freckles visible]
 - Concealer & Brightening: [Calibrated concealer shade + #HEX, finish, and exact placement (brightening undereye triangle, inner corner, subtle spot coverage) without erasing natural expression lines]
-- Setting Powder & Finish Lock: [Powder strategy (no powder dewy glass / translucent matte T-zone only / bright soft-focus under-eye bake) tuned for ${user.skinType} skin]
+- Setting Powder & Finish Lock: [Finish-lock strategy (no powder—dewy setting mist only / translucent matte T-zone only / bright soft-focus under-eye bake) tuned for ${user.skinType} skin]
 - Bronzer & Contour: [Formula (melting cream bronzer vs. sculpted matte powder), calibrated shade + #HEX, exact placement on cheek hollows, temples, jawline, and nose bridge/button-tip contour, stopping cleanly around ${user.occlusionsAndFeatures}]
 - Highlighter & Skin Details: [Finish (wet-look balm / finely milled pearl / zero glitter), exact #HEX, exact placement points (upper cheekbones, nose bridge, nose tip, cupid's bow), plus faux freckles (shade + #HEX + spacing) if present in the reference look]
 
@@ -82,12 +83,15 @@ CALIBRATION & DETAIL RULES:
       ),
     );
 
-    final response = await model.generateContent([
-      Content.multi([
-        TextPart(buildVisionPrompt(user)),
-        InlineDataPart(mimeType, referenceImageBytes),
+    final response = await withTransientAiRetry(
+      () => model.generateContent([
+        Content.multi([
+          TextPart(buildVisionPrompt(user)),
+          InlineDataPart(mimeType, referenceImageBytes),
+        ]),
       ]),
-    ]);
+      label: 'ScanLookService',
+    );
 
     final text = response.text?.trim() ?? '';
     if (text.isEmpty) {

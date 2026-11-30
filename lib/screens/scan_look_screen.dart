@@ -12,6 +12,7 @@ import '../features/glam_routine/models/glam_routine_models.dart';
 import '../features/glam_routine/screens/glam_routine_screen.dart';
 import '../features/glam_routine/services/glam_routine_generator_service.dart';
 import '../models/selfie_calibration.dart';
+import '../services/ai_retry_helper.dart';
 import '../services/scan_look_service.dart';
 import '../services/selfie_scan_service.dart';
 import '../services/try_on_service.dart';
@@ -680,6 +681,9 @@ class _ScanLookScreenState extends State<ScanLookScreen>
       setState(() {
         _isGeneratingTryOn = false;
       });
+      final friendlyError = isTransientAiQuotaError(e)
+          ? 'ReGlam AI is busy right now. Please wait a few seconds and tap Try On again.'
+          : 'Try-On failed: $e';
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -687,7 +691,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           content: Text(
-            'Try-On failed: $e',
+            friendlyError,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white, fontSize: 13),

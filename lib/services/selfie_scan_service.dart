@@ -5,6 +5,7 @@ import 'package:firebase_ai/firebase_ai.dart';
 
 import '../models/selfie_calibration.dart';
 import '../models/user_profile.dart';
+import 'ai_retry_helper.dart';
 import 'user_profile_service.dart';
 
 /// Structured output returned when scanning a user's bare selfie during onboarding.
@@ -118,12 +119,15 @@ Classify her skinTone, undertone, visible skinType, eyeShape, natural browColor,
 Return strictly valid JSON matching the schema.
 ''';
 
-    final response = await model.generateContent([
-      Content.multi([
-        TextPart(prompt),
-        InlineDataPart(mimeType, selfieBytes),
+    final response = await withTransientAiRetry(
+      () => model.generateContent([
+        Content.multi([
+          TextPart(prompt),
+          InlineDataPart(mimeType, selfieBytes),
+        ]),
       ]),
-    ]);
+      label: 'SelfieScanService',
+    );
 
     final raw = response.text?.trim() ?? '';
     if (raw.isEmpty) {

@@ -2,6 +2,7 @@ import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/selfie_calibration.dart';
+import 'ai_retry_helper.dart';
 import 'user_profile_service.dart';
 
 /// Thrown when a non-subscribed user attempts to run a Pro-only Try-On.
@@ -120,12 +121,15 @@ LIGHTING & PHOTOGRAPHIC REALISM:
       ),
     );
 
-    final response = await model.generateContent([
-      Content.multi([
-        TextPart(finalNb21Prompt),
-        InlineDataPart(mimeType, selfieBytes),
+    final response = await withTransientAiRetry(
+      () => model.generateContent([
+        Content.multi([
+          TextPart(finalNb21Prompt),
+          InlineDataPart(mimeType, selfieBytes),
+        ]),
       ]),
-    ]);
+      label: 'TryOnService',
+    );
 
     if (response.inlineDataParts.isEmpty) {
       throw StateError('Nano Banana 2.1 did not return an edited image.');
