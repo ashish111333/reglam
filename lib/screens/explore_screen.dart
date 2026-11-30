@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../features/explore_looks/data/explore_looks_catalog.dart';
+import '../features/explore_looks/models/explore_look_models.dart';
+import '../features/explore_looks/screens/explore_try_on_screen.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bottom_nav_bar.dart';
 
@@ -19,9 +25,24 @@ class ExploreScreen extends StatefulWidget {
   State<ExploreScreen> createState() => _ExploreScreenState();
 }
 
+class _ExploreLookEntry {
+  final String title;
+  final String asset;
+  final String category;
+  final ExploreLookSpec? spec;
+
+  const _ExploreLookEntry({
+    required this.title,
+    required this.asset,
+    required this.category,
+    this.spec,
+  });
+}
+
 class _ExploreScreenState extends State<ExploreScreen> {
   String _selectedCategory = 'All';
   final TextEditingController _searchController = TextEditingController();
+  final ImagePicker _picker = ImagePicker();
 
   final List<String> _categories = const [
     'All',
@@ -31,11 +52,35 @@ class _ExploreScreenState extends State<ExploreScreen> {
     'Glam',
   ];
 
-  final List<Map<String, String>> _allLooks = const [
-    {'title': 'Clean Girl', 'asset': 'assets/looks/clean_girl.png', 'category': 'Natural'},
-    {'title': 'Doll Makeup', 'asset': 'assets/looks/doll_makeup.png', 'category': 'Doll'},
-    {'title': 'Soft Glam', 'asset': 'assets/looks/soft_glam.png', 'category': 'Glam'},
-    {'title': 'Latte Makeup', 'asset': 'assets/looks/latte_makeup.png', 'category': 'Baddie'},
+  late final List<_ExploreLookEntry> _allLooks = [
+    ...ExploreLooksCatalog.allLooks.map(
+      (spec) => _ExploreLookEntry(
+        title: spec.title,
+        asset: spec.coverAsset,
+        category: spec.category,
+        spec: spec,
+      ),
+    ),
+    const _ExploreLookEntry(
+      title: 'Clean Girl',
+      asset: 'assets/looks/clean_girl.png',
+      category: 'Natural',
+    ),
+    const _ExploreLookEntry(
+      title: 'Doll Makeup',
+      asset: 'assets/looks/doll_makeup.png',
+      category: 'Doll',
+    ),
+    const _ExploreLookEntry(
+      title: 'Soft Glam',
+      asset: 'assets/looks/soft_glam.png',
+      category: 'Glam',
+    ),
+    const _ExploreLookEntry(
+      title: 'Latte Makeup',
+      asset: 'assets/looks/latte_makeup.png',
+      category: 'Baddie',
+    ),
   ];
 
   @override
@@ -44,12 +89,128 @@ class _ExploreScreenState extends State<ExploreScreen> {
     super.dispose();
   }
 
+  Future<void> _onTapLook(_ExploreLookEntry entry) async {
+    if (entry.spec == null) {
+      widget.onLookSelected?.call(entry.title);
+      return;
+    }
+
+    final spec = entry.spec!;
+    final source = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: Color(0xFFF6EFE8),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          padding: const EdgeInsets.fromLTRB(22, 14, 22, 28),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD8CABF),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  spec.title,
+                  style: const TextStyle(
+                    color: Color(0xFF382321),
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${spec.steps.length}-step guided try-on & placement animation',
+                  style: const TextStyle(
+                    color: Color(0xFF705853),
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                _SheetActionButton(
+                  icon: LucideIcons.camera,
+                  label: 'Take a Selfie',
+                  isPrimary: true,
+                  onTap: () => Navigator.of(ctx).pop('camera'),
+                ),
+                const SizedBox(height: 10),
+                _SheetActionButton(
+                  icon: LucideIcons.image,
+                  label: 'Choose from Gallery',
+                  onTap: () => Navigator.of(ctx).pop('gallery'),
+                ),
+                const SizedBox(height: 10),
+                _SheetActionButton(
+                  icon: LucideIcons.sparkles,
+                  label: 'Try with Demo Model',
+                  onTap: () => Navigator.of(ctx).pop('demo'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (source == null || !mounted) return;
+
+    Uint8List? beforeBytes;
+    try {
+      if (source == 'camera') {
+        final file = await _picker.pickImage(
+          source: ImageSource.camera,
+          preferredCameraDevice: CameraDevice.front,
+          imageQuality: 92,
+        );
+        if (file != null) beforeBytes = await file.readAsBytes();
+      } else if (source == 'gallery') {
+        final file = await _picker.pickImage(
+          source: ImageSource.gallery,
+          imageQuality: 92,
+        );
+        if (file != null) beforeBytes = await file.readAsBytes();
+      } else if (source == 'demo') {
+        final data = await rootBundle.load('assets/looks/model_selfie.png');
+        beforeBytes = data.buffer.asUint8List();
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not load photo: $e')),
+      );
+      return;
+    }
+
+    if (beforeBytes == null || !mounted) return;
+    await ExploreTryOnScreen.open(
+      context,
+      beforeBytes: beforeBytes,
+      spec: spec,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final filteredLooks = _allLooks.where((look) {
-      final matchesCategory = _selectedCategory == 'All' || look['category'] == _selectedCategory;
+      final matchesCategory =
+          _selectedCategory == 'All' || look.category == _selectedCategory;
       final query = _searchController.text.trim().toLowerCase();
-      final matchesQuery = query.isEmpty || look['title']!.toLowerCase().contains(query);
+      final matchesQuery =
+          query.isEmpty || look.title.toLowerCase().contains(query);
       return matchesCategory && matchesQuery;
     }).toList();
 
@@ -137,7 +298,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
                   itemCount: _categories.length,
-                  separatorBuilder: (context, index) => const SizedBox(width: 10),
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(width: 10),
                   itemBuilder: (context, index) {
                     final category = _categories[index];
                     final isSelected = _selectedCategory == category;
@@ -153,7 +315,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         curve: Curves.easeOutCubic,
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         decoration: BoxDecoration(
-                          color: isSelected ? AppColors.pillActiveBg : AppColors.pillBg,
+                          color: isSelected
+                              ? AppColors.pillActiveBg
+                              : AppColors.pillBg,
                           borderRadius: BorderRadius.circular(19),
                         ),
                         alignment: Alignment.center,
@@ -161,8 +325,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           category,
                           style: TextStyle(
                             fontSize: 14,
-                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                            color: isSelected ? Colors.white : AppColors.textPrimary,
+                            fontWeight:
+                                isSelected ? FontWeight.w600 : FontWeight.w500,
+                            color:
+                                isSelected ? Colors.white : AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -186,10 +352,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   itemCount: filteredLooks.length,
                   itemBuilder: (context, index) {
                     final look = filteredLooks[index];
-                    return _buildGridCard(
-                      title: look['title']!,
-                      assetPath: look['asset']!,
-                    );
+                    return _buildGridCard(look);
                   },
                 ),
               ),
@@ -209,12 +372,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
-  Widget _buildGridCard({
-    required String title,
-    required String assetPath,
-  }) {
+  Widget _buildGridCard(_ExploreLookEntry entry) {
+    final spec = entry.spec;
     return GestureDetector(
-      onTap: () => widget.onLookSelected?.call(title),
+      onTap: () => _onTapLook(entry),
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
@@ -232,14 +393,35 @@ class _ExploreScreenState extends State<ExploreScreen> {
             fit: StackFit.expand,
             children: [
               Image.asset(
-                assetPath,
+                entry.asset,
                 fit: BoxFit.cover,
               ),
+              if (spec != null)
+                Positioned(
+                  top: 12,
+                  left: 12,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xCC382321),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '${spec.steps.length} Steps',
+                      style: const TextStyle(
+                        color: Color(0xFFF09EB7),
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
               Positioned(
                 left: 0,
                 right: 0,
                 bottom: 0,
-                height: 70,
+                height: 78,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -247,22 +429,25 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       end: Alignment.bottomCenter,
                       colors: [
                         Colors.transparent,
-                        Colors.black.withValues(alpha: 0.35),
+                        Colors.black.withValues(alpha: 0.42),
                       ],
                     ),
                   ),
                 ),
               ),
               Positioned(
-                bottom: 16,
-                left: 16,
-                right: 16,
+                bottom: 14,
+                left: 14,
+                right: 14,
                 child: Text(
-                  title,
+                  entry.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 15.5,
+                    fontSize: 15,
                     fontWeight: FontWeight.w600,
+                    height: 1.15,
                     shadows: [
                       Shadow(
                         color: Color(0x66000000),
@@ -280,3 +465,52 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 }
+
+class _SheetActionButton extends StatelessWidget {
+  const _SheetActionButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.isPrimary = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool isPrimary;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 50,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: BoxDecoration(
+          color: isPrimary ? const Color(0xFFF09EB7) : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isPrimary
+                ? const Color(0xFFBF617E)
+                : const Color(0xFFD8CABF),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 19, color: const Color(0xFF382321)),
+            const SizedBox(width: 12),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Color(0xFF382321),
+                fontSize: 14.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
