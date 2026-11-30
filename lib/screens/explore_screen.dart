@@ -214,16 +214,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
       return matchesCategory && matchesQuery;
     }).toList();
 
+    final isDesktop = MediaQuery.sizeOf(context).width >= 840;
+    final horizontalPad = isDesktop ? 28.0 : 20.0;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: const Color(0xFFF6F3EF),
       body: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 22),
+          padding: EdgeInsets.symmetric(horizontal: horizontalPad),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: widget.onBack != null ? 8 : 16),
+              SizedBox(height: isDesktop ? 22 : (widget.onBack != null ? 8 : 14)),
               if (widget.onBack != null) ...[
                 Align(
                   alignment: Alignment.centerLeft,
@@ -231,17 +234,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     onTap: widget.onBack,
                     behavior: HitTestBehavior.opaque,
                     child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: const BoxDecoration(
-                        color: AppColors.buttonBg,
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEFE7E0),
                         shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.9),
+                        ),
                       ),
                       child: const Center(
                         child: Icon(
                           LucideIcons.arrowLeft,
-                          size: 20,
-                          color: AppColors.accentPink,
+                          size: 19,
+                          color: Color(0xFF382321),
                         ),
                       ),
                     ),
@@ -249,51 +255,68 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 ),
                 const SizedBox(height: 12),
               ],
-              // Search Input Field
-              Container(
-                height: 52,
-                decoration: BoxDecoration(
-                  color: AppColors.pillBg,
-                  borderRadius: BorderRadius.circular(26),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: Row(
+
+              // Editorial Header + Search
+              if (isDesktop)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const Icon(
-                      LucideIcons.search,
-                      size: 20,
-                      color: AppColors.textSecondary,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextField(
-                        controller: _searchController,
-                        onChanged: (_) => setState(() {}),
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textPrimary,
-                        ),
-                        decoration: const InputDecoration(
-                          hintText: 'Search makeup looks...',
-                          hintStyle: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.textSecondary,
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Explore Looks',
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF382321),
+                              letterSpacing: -0.6,
+                            ),
                           ),
-                          border: InputBorder.none,
-                          isDense: true,
-                        ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Try on curated looks and follow step-by-step placement guides',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF705853),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
+                    const SizedBox(width: 20),
+                    SizedBox(width: 320, child: _buildSearchField()),
                   ],
+                )
+              else ...[
+                const Text(
+                  'Explore Looks',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF382321),
+                    letterSpacing: -0.5,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 18),
+                const SizedBox(height: 3),
+                const Text(
+                  'Try on curated looks with guided placement',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF705853),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _buildSearchField(),
+              ],
+              const SizedBox(height: 16),
 
               // Horizontal Category Filter Pills
               SizedBox(
-                height: 38,
+                height: 40,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
@@ -316,19 +339,32 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.pillActiveBg
-                              : AppColors.pillBg,
-                          borderRadius: BorderRadius.circular(19),
+                              ? const Color(0xFFF09EB7)
+                              : const Color(0xFFF6EFE8),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: isSelected
+                                ? const Color(0xFFBF617E)
+                                : const Color(0xFFE4D8CE),
+                          ),
+                          boxShadow: isSelected
+                              ? const [
+                                  BoxShadow(
+                                    color: Color(0xFFBF617E),
+                                    offset: Offset(0, 2),
+                                    blurRadius: 0,
+                                  ),
+                                ]
+                              : null,
                         ),
                         alignment: Alignment.center,
                         child: Text(
                           category,
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 13.5,
                             fontWeight:
-                                isSelected ? FontWeight.w600 : FontWeight.w500,
-                            color:
-                                isSelected ? Colors.white : AppColors.textPrimary,
+                                isSelected ? FontWeight.w700 : FontWeight.w600,
+                            color: const Color(0xFF382321),
                           ),
                         ),
                       ),
@@ -336,23 +372,31 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   },
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
 
-              // 2-Column Grid of Makeup Looks
+              // Responsive Grid of Makeup Looks
               Expanded(
-                child: GridView.builder(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: 100),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 14,
-                    mainAxisSpacing: 14,
-                    childAspectRatio: 0.82,
-                  ),
-                  itemCount: filteredLooks.length,
-                  itemBuilder: (context, index) {
-                    final look = filteredLooks[index];
-                    return _buildGridCard(look);
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final cols = constraints.maxWidth >= 1040
+                        ? 4
+                        : (constraints.maxWidth >= 660 ? 3 : 2);
+                    final spacing = isDesktop ? 16.0 : 14.0;
+                    return GridView.builder(
+                      physics: const BouncingScrollPhysics(),
+                      padding: EdgeInsets.only(bottom: isDesktop ? 28 : 104),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: cols,
+                        crossAxisSpacing: spacing,
+                        mainAxisSpacing: spacing,
+                        childAspectRatio: 0.76,
+                      ),
+                      itemCount: filteredLooks.length,
+                      itemBuilder: (context, index) {
+                        final look = filteredLooks[index];
+                        return _buildGridCard(look);
+                      },
+                    );
                   },
                 ),
               ),
@@ -360,7 +404,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: widget.onTabSelected != null
+      bottomNavigationBar: widget.onTabSelected != null && !isDesktop
           ? BeautyBottomNavBar(
               selectedIndex: 2,
               onTabSelected: (index) {
@@ -372,90 +416,184 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
+  Widget _buildSearchField() {
+    return Container(
+      height: 48,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF6EFE8),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE4D8CE)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A382321),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          const Icon(
+            LucideIcons.search,
+            size: 18,
+            color: Color(0xFF8B736E),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: _searchController,
+              onChanged: (_) => setState(() {}),
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF382321),
+              ),
+              decoration: const InputDecoration(
+                hintText: 'Search makeup looks...',
+                hintStyle: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: Color(0xFF8B736E),
+                ),
+                border: InputBorder.none,
+                isDense: true,
+              ),
+            ),
+          ),
+          if (_searchController.text.isNotEmpty)
+            GestureDetector(
+              onTap: () {
+                _searchController.clear();
+                setState(() {});
+              },
+              child: const Icon(
+                Icons.close_rounded,
+                size: 18,
+                color: Color(0xFF8B736E),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildGridCard(_ExploreLookEntry entry) {
     final spec = entry.spec;
     return GestureDetector(
       onTap: () => _onTapLook(entry),
       child: Container(
         decoration: BoxDecoration(
+          color: const Color(0xFFD8CABF),
           borderRadius: BorderRadius.circular(24),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x0A351B2E),
-              blurRadius: 8,
-              offset: Offset(0, 4),
+              color: Color(0x14382321),
+              blurRadius: 14,
+              offset: Offset(0, 6),
             ),
           ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: Stack(
-            fit: StackFit.expand,
+        padding: const EdgeInsets.only(bottom: 3),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFFF6EFE8),
+                Color(0xFFF0E6DE),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(23),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.78),
+              width: 1.0,
+            ),
+          ),
+          padding: const EdgeInsets.all(6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Image.asset(
-                entry.asset,
-                fit: BoxFit.cover,
-              ),
-              if (spec != null)
-                Positioned(
-                  top: 12,
-                  left: 12,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xCC382321),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      '${spec.steps.length} Steps',
-                      style: const TextStyle(
-                        color: Color(0xFFF09EB7),
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        entry.asset,
+                        fit: BoxFit.cover,
                       ),
-                    ),
-                  ),
-                ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: 78,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.transparent,
-                        Colors.black.withValues(alpha: 0.42),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: 14,
-                left: 14,
-                right: 14,
-                child: Text(
-                  entry.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    height: 1.15,
-                    shadows: [
-                      Shadow(
-                        color: Color(0x66000000),
-                        blurRadius: 4,
-                        offset: Offset(0, 1),
+                      Positioned(
+                        top: 10,
+                        left: 10,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: spec != null
+                                ? const Color(0xCC382321)
+                                : const Color(0xD9F6EFE8),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            spec != null
+                                ? '${spec.steps.length}-Step Guide'
+                                : entry.category,
+                            style: TextStyle(
+                              color: spec != null
+                                  ? const Color(0xFFF09EB7)
+                                  : const Color(0xFF382321),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 10, 6, 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            entry.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF382321),
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            spec != null ? '${entry.category} · Try On' : entry.category,
+                            style: const TextStyle(
+                              color: Color(0xFF705853),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      LucideIcons.chevronRight,
+                      size: 16,
+                      color: Color(0xFFD96B8A),
+                    ),
+                  ],
                 ),
               ),
             ],
