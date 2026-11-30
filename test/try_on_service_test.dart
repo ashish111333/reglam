@@ -7,12 +7,12 @@ import 'package:reglam/services/try_on_service.dart';
 
 void main() {
   group('TryOnService deterministic prompt builder', () {
-    test('defaults all intensity sliders to 70% when omitted', () {
+    test('defaults base/blush/eyes to 70% and lips to 100% when omitted', () {
       const intensity = TryOnIntensity();
       expect(intensity.safeBase, 70);
       expect(intensity.safeBlush, 70);
       expect(intensity.safeEyes, 70);
-      expect(intensity.safeLips, 70);
+      expect(intensity.safeLips, 100);
 
       final prompt = TryOnService.buildNb21Prompt(
         dynamicMakeupBlock: '1. BASE, CONCEALER & CONTOUR:\n- Satin finish.',
@@ -21,7 +21,7 @@ void main() {
       expect(prompt, contains('- Face Base, Concealer & Contour: 70% strength'));
       expect(prompt, contains('- Blush: 70% strength'));
       expect(prompt, contains('- Eyebrows, Eyeshadow, Liner & Lashes: 70% strength'));
-      expect(prompt, contains('- Lips: 70% strength'));
+      expect(prompt, contains('- Lips: 100% strength'));
     });
 
     test('injects user calibration, occlusions, lighting, and custom sliders', () {

@@ -16,7 +16,7 @@ class PaywallRequiredException implements Exception {
 }
 
 /// Per-zone strength sliders (0–100) injected into the `INTENSITY MIXER` block.
-/// Defaults to 70% across all zones unless overridden from upstream.
+/// Defaults to 70% across base/blush/eyes and 100% on lips unless overridden.
 class TryOnIntensity {
   final int base;
   final int blush;
@@ -27,7 +27,7 @@ class TryOnIntensity {
     this.base = 70,
     this.blush = 70,
     this.eyes = 70,
-    this.lips = 70,
+    this.lips = 100,
   });
 
   int get safeBase => base.clamp(0, 100);
