@@ -2244,14 +2244,17 @@ class _WavyLinesPainter extends CustomPainter {
     for (int i = 0; i < 5; i++) {
       final baseY = h * (0.24 + i * 0.13);
       final amplitude = 16.0 + (i % 2) * 8.0;
-      final speed = phase + i * 0.9;
+      final offset = i * 0.9;
 
       final path = Path();
       for (double x = 0; x <= w; x += 6) {
         final t = x / w;
+        // Integer multiples of `phase` (0 -> 2*pi) guarantee a seamless,
+        // continuous loop with zero jump on cycle wrap.
         final y = baseY +
-            math.sin(t * 2.4 * math.pi + speed) * amplitude +
-            math.cos(t * 1.3 * math.pi - speed * 0.7) * (amplitude * 0.45);
+            math.sin(t * 2.4 * math.pi + phase + offset) * amplitude +
+            math.cos(t * 1.3 * math.pi - phase - offset * 0.7) *
+                (amplitude * 0.45);
         if (x == 0) {
           path.moveTo(x, y);
         } else {

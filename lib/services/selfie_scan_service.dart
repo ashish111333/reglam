@@ -62,7 +62,7 @@ class SelfieAnalysisResult {
 }
 
 /// Scans the user's bare selfie during onboarding (`gemini-4-hydrogen`,
-/// `ThinkingLevel.medium`) to populate `users/{uid}` and cache [SelfieCalibration].
+/// `ThinkingLevel.low`) to populate `users/{uid}` and cache [SelfieCalibration].
 class SelfieScanService {
   static const String defaultModel = 'gemini-4-hydrogen';
 
@@ -109,7 +109,7 @@ class SelfieScanService {
       generationConfig: GenerationConfig(
         responseMimeType: 'application/json',
         responseSchema: _selfieSchema,
-        thinkingConfig: ThinkingConfig.withThinkingLevel(ThinkingLevel.medium),
+        thinkingConfig: ThinkingConfig.withThinkingLevel(ThinkingLevel.low),
       ),
     );
 
