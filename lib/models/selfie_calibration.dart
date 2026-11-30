@@ -39,4 +39,28 @@ class SelfieCalibration {
       lightingSpec: lightingSpec ?? 'soft natural ambient lighting',
     );
   }
+
+  factory SelfieCalibration.fromJson(Map<String, dynamic> json) {
+    return SelfieCalibration(
+      skinDepth: json['skinDepth']?.toString() ?? 'medium',
+      undertone: json['undertone']?.toString() ?? 'neutral',
+      skinType: json['skinType']?.toString() ?? 'normal',
+      eyeShape: json['eyeShape']?.toString() ?? 'almond',
+      browColor: json['browColor']?.toString() ?? 'natural dark brown',
+      occlusionsAndFeatures: json['occlusionsAndFeatures']?.toString() ??
+          'no foreground occlusions; preserve distinct moles, hairline, and natural lashes',
+      lightingSpec:
+          json['lightingSpec']?.toString() ?? 'soft natural ambient lighting',
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'skinDepth': skinDepth,
+    'undertone': undertone,
+    'skinType': skinType,
+    'eyeShape': eyeShape,
+    'browColor': browColor,
+    'occlusionsAndFeatures': occlusionsAndFeatures,
+    'lightingSpec': lightingSpec,
+  };
 }

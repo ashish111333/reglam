@@ -13,6 +13,7 @@ import '../features/glam_routine/screens/glam_routine_screen.dart';
 import '../features/glam_routine/services/glam_routine_generator_service.dart';
 import '../models/selfie_calibration.dart';
 import '../services/ai_retry_helper.dart';
+import '../services/local_glam_store.dart';
 import '../services/scan_look_service.dart';
 import '../services/selfie_scan_service.dart';
 import '../services/try_on_service.dart';
@@ -101,6 +102,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
   GlamRoutinePlan? _glamRoutinePlan;
   String? _nbMakeupPrompt;
   SelfieCalibration? _lastCalibration;
+  String? _savedEntryId;
   String _tryOnStatus = 'Scanning your selfie features...';
   int _scanStageIndex = 0;
   Timer? _stageTimer;
@@ -449,6 +451,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
           _glamRoutinePlan = null;
           _nbMakeupPrompt = null;
           _lastCalibration = null;
+          _savedEntryId = null;
           _showOriginalSelfie = false;
         });
 
@@ -480,6 +483,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
       _glamRoutinePlan = null;
       _nbMakeupPrompt = null;
       _lastCalibration = null;
+      _savedEntryId = null;
       _showOriginalSelfie = false;
     });
     _stageTimer?.cancel();
@@ -613,6 +617,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
       _glamRoutinePlan = null;
       _nbMakeupPrompt = null;
       _lastCalibration = null;
+      _savedEntryId = null;
       _showOriginalSelfie = false;
       _isGeneratingTryOn = true;
       _tryOnStatus = 'Scanning your selfie features...';
@@ -667,10 +672,31 @@ class _ScanLookScreenState extends State<ScanLookScreen>
       final results = await Future.wait<Object>([tryOnFuture, routineFuture]);
       if (!mounted) return;
 
+      final afterBytes = results[0] as Uint8List;
+      final plan = results[1] as GlamRoutinePlan;
+
+      // Persist Try-On images and generated routine locally for Saved Glams.
+      unawaited(
+        LocalGlamStore.instance
+            .saveTryOn(
+              beforeBytes: selfieBytes,
+              afterBytes: afterBytes,
+              nbMakeupPrompt: nbPrompt,
+              plan: plan,
+              calibration: calibration,
+            )
+            .then((saved) {
+              if (mounted) _savedEntryId = saved.id;
+            })
+            .catchError((Object e) {
+              debugPrint('LocalGlamStore save error: $e');
+            }),
+      );
+
       HapticFeedback.heavyImpact();
       setState(() {
-        _tryOnResultBytes = results[0] as Uint8List;
-        _glamRoutinePlan = results[1] as GlamRoutinePlan;
+        _tryOnResultBytes = afterBytes;
+        _glamRoutinePlan = plan;
         _nbMakeupPrompt = nbPrompt;
         _lastCalibration = calibration;
         _isGeneratingTryOn = false;
@@ -849,6 +875,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                               nbMakeupPrompt: _nbMakeupPrompt!,
                               calibration: _lastCalibration,
                               initialPlan: _glamRoutinePlan,
+                              savedEntryId: _savedEntryId,
                             );
                           },
                         ),

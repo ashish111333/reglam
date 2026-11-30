@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../models/selfie_calibration.dart';
+import '../../../services/local_glam_store.dart';
 import '../models/glam_routine_models.dart';
 import '../services/glam_routine_generator_service.dart';
 import '../services/product_match_service.dart';
@@ -20,6 +21,8 @@ class GlamRoutineScreen extends StatefulWidget {
   final String? userFeatures;
   final Future<GlamRoutinePlan>? prefetchedPlanFuture;
   final GlamRoutinePlan? initialPlan;
+  final String? savedEntryId;
+  final Map<int, List<StepProductMatch>>? initialProductsByStep;
 
   const GlamRoutineScreen({
     super.key,
@@ -31,6 +34,8 @@ class GlamRoutineScreen extends StatefulWidget {
     this.userFeatures,
     this.prefetchedPlanFuture,
     this.initialPlan,
+    this.savedEntryId,
+    this.initialProductsByStep,
   });
 
   static Future<void> open(
@@ -43,6 +48,8 @@ class GlamRoutineScreen extends StatefulWidget {
     String? userFeatures,
     Future<GlamRoutinePlan>? prefetchedPlanFuture,
     GlamRoutinePlan? initialPlan,
+    String? savedEntryId,
+    Map<int, List<StepProductMatch>>? initialProductsByStep,
   }) {
     return Navigator.of(context).push<void>(
       PageRouteBuilder(
@@ -57,6 +64,8 @@ class GlamRoutineScreen extends StatefulWidget {
           userFeatures: userFeatures,
           prefetchedPlanFuture: prefetchedPlanFuture,
           initialPlan: initialPlan,
+          savedEntryId: savedEntryId,
+          initialProductsByStep: initialProductsByStep,
         ),
         transitionsBuilder: (_, anim, _, child) => FadeTransition(
           opacity: CurvedAnimation(parent: anim, curve: Curves.easeOutCubic),
@@ -92,6 +101,14 @@ class _GlamRoutineScreenState extends State<GlamRoutineScreen> {
   void initState() {
     super.initState();
     _pageController = PageController();
+    final preloaded = widget.initialProductsByStep;
+    if (preloaded != null) {
+      for (final entry in preloaded.entries) {
+        if (entry.value.isNotEmpty) {
+          _productCache[entry.key] = Future.value(entry.value);
+        }
+      }
+    }
     _loadPlan();
   }
 
@@ -138,11 +155,26 @@ class _GlamRoutineScreenState extends State<GlamRoutineScreen> {
   ) {
     return _productCache.putIfAbsent(
       step.stepNumber,
-      () => ProductMatchService().fetchMatches(
-        step: step,
-        lookTitle: lookTitle,
-        calibration: widget.calibration,
-      ),
+      () async {
+        final matches = await ProductMatchService().fetchMatches(
+          step: step,
+          lookTitle: lookTitle,
+          calibration: widget.calibration,
+        );
+        final entryId = widget.savedEntryId;
+        if (entryId != null && entryId.isNotEmpty && matches.isNotEmpty) {
+          unawaited(
+            LocalGlamStore.instance
+                .saveStepProducts(
+                  entryId: entryId,
+                  stepNumber: step.stepNumber,
+                  matches: matches,
+                )
+                .catchError((_) {}),
+          );
+        }
+        return matches;
+      },
     );
   }
 

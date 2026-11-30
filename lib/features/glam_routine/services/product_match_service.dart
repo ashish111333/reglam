@@ -97,7 +97,7 @@ class StepProductMatch {
       finish: _str(json['finish'], 'Satin Blend'),
       priceEstimate: _str(json['priceEstimate'], index == 2 ? r'$10' : r'$28'),
       retailerHint: _str(
-        json['retailer'],
+        json['retailer'] ?? json['retailerHint'],
         index == 2 ? 'Ulta / Target' : 'Sephora',
       ),
       whyItFitsHer: _str(
@@ -109,9 +109,23 @@ class StepProductMatch {
         tool: step.tool,
         name: productName,
       ),
-      isGrounded: isGrounded,
+      isGrounded: (json['isGrounded'] as bool?) ?? isGrounded,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'tier': tier,
+    'brand': brand,
+    'productName': productName,
+    'shadeRecommendation': shadeRecommendation,
+    'shadeHex': shadeHex,
+    'finish': finish,
+    'priceEstimate': priceEstimate,
+    'retailer': retailerHint,
+    'whyItFitsHer': whyItFitsHer,
+    'packaging': packaging.name,
+    'isGrounded': isGrounded,
+  };
 }
 
 /// Generates 3 Google-Search-grounded, Tier-1 beauty recommendations

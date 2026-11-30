@@ -1,37 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import '../config/home_card_assets.dart';
-import '../theme/app_theme.dart';
-
-class SavedGlamItem {
-  final String id;
-  final String title;
-  final String assetPath;
-  final String date;
-  final int stepCount;
-  final int minutes;
-  final int productCount;
-  final bool hasRoutine;
-  final bool isBookmarked;
-  final List<String> routineSteps;
-  final List<Map<String, String>> products;
-
-  const SavedGlamItem({
-    required this.id,
-    required this.title,
-    required this.assetPath,
-    required this.date,
-    this.stepCount = 0,
-    this.minutes = 
-    0,
-    this.productCount = 0,
-    required this.hasRoutine,
-    this.isBookmarked = false,
-    this.routineSteps = const [],
-    this.products = const [],
-  });
-}
+import '../features/glam_routine/screens/glam_routine_screen.dart';
+import '../services/local_glam_store.dart';
 
 class SavedGlamsScreen extends StatefulWidget {
   final VoidCallback onBack;
@@ -51,26 +26,91 @@ class SavedGlamsScreen extends StatefulWidget {
 typedef MyGlamsScreen = SavedGlamsScreen;
 
 class _SavedGlamsScreenState extends State<SavedGlamsScreen> {
-  String _selectedFilter = 'All';
-
-  // Default state is empty
-  final List<SavedGlamItem> _savedGlams = [];
-
   static const Color _canvas = Color(0xFFF6F3EF);
   static const Color _espresso = Color(0xFF382321);
-  static const Color _warmCreamTop = Color(0xFFFCF9F6);
-  static const Color _warmCreamBottom = Color(0xFFFAF7F3);
+  static const Color _warmCreamTop = Color(0xFFF6EFE8);
+  static const Color _warmCreamBottom = Color(0xFFF0E6DE);
+  static const Color _accentPink = Color(0xFFE0537E);
   static const Color _roseTaupe = Color(0xFFA57D77);
+
+  List<SavedGlamEntry> _entries = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    LocalGlamStore.instance.version.addListener(_refreshEntries);
+    _refreshEntries();
+  }
+
+  @override
+  void dispose() {
+    LocalGlamStore.instance.version.removeListener(_refreshEntries);
+    super.dispose();
+  }
+
+  Future<void> _refreshEntries() async {
+    final loaded = await LocalGlamStore.instance.loadEntries();
+    if (!mounted) return;
+    setState(() {
+      _entries = loaded;
+    });
+  }
+
+  Future<void> _openRoutine(SavedGlamEntry entry) async {
+    HapticFeedback.lightImpact();
+    final afterBytes = await entry.readAfterBytes();
+    if (afterBytes == null || !mounted) return;
+    final beforeBytes = (await entry.readBeforeBytes()) ?? afterBytes;
+    if (!mounted) return;
+
+    await GlamRoutineScreen.open(
+      context,
+      beforeBytes: beforeBytes,
+      afterBytes: afterBytes,
+      nbMakeupPrompt: entry.nbMakeupPrompt,
+      lookName: entry.lookTitle,
+      calibration: entry.calibration,
+      initialPlan: entry.routinePlan,
+      savedEntryId: entry.id,
+      initialProductsByStep: entry.productsByStep,
+    );
+  }
+
+  void _openRecentTryOnViewer(SavedGlamEntry entry) {
+    HapticFeedback.selectionClick();
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (ctx) => _LocalTryOnViewerScreen(
+          entry: entry,
+          onOpenRoutine: () {
+            Navigator.of(ctx).pop();
+            _openRoutine(entry);
+          },
+          onDelete: () async {
+            Navigator.of(ctx).pop();
+            await LocalGlamStore.instance.deleteEntry(entry.id);
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmDelete(SavedGlamEntry entry) async {
+    HapticFeedback.lightImpact();
+    await LocalGlamStore.instance.deleteEntry(entry.id);
+  }
+
+  String _formatRelativeDate(DateTime dt) {
+    final diff = DateTime.now().difference(dt);
+    if (diff.inMinutes < 1) return 'Just now';
+    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
+    if (diff.inHours < 24) return '${diff.inHours}h ago';
+    if (diff.inDays < 7) return '${diff.inDays}d ago';
+    return '${dt.month}/${dt.day}/${dt.year}';
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Filter items based on selected tab
-    final filteredItems = _savedGlams.where((item) {
-      if (_selectedFilter == 'With Routine') return item.hasRoutine;
-      if (_selectedFilter == 'Bookmarks') return item.isBookmarked && !item.hasRoutine;
-      return true;
-    }).toList();
-
     return Scaffold(
       backgroundColor: _canvas,
       body: SafeArea(
@@ -78,8 +118,7 @@ class _SavedGlamsScreenState extends State<SavedGlamsScreen> {
         child: Column(
           children: [
             const SizedBox(height: 8),
-
-            // Top Navigation Bar matching ScanLookScreen & HomeScreen
+            // Top Navigation Bar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: SizedBox(
@@ -139,32 +178,12 @@ class _SavedGlamsScreenState extends State<SavedGlamsScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 12),
 
-            // Filter Tabs (only shown when user has saved glams)
-            if (_savedGlams.isNotEmpty) ...[
-              const SizedBox(height: 14),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                physics: const BouncingScrollPhysics(),
-                child: Row(
-                  children: [
-                    _buildFilterTab('All', _savedGlams.length),
-                    const SizedBox(width: 8),
-                    _buildFilterTab('With Routine', _savedGlams.where((g) => g.hasRoutine).length),
-                    const SizedBox(width: 8),
-                    _buildFilterTab('Bookmarks', _savedGlams.where((g) => g.isBookmarked && !g.hasRoutine).length),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-
-            // Content Body: Populated Grid vs. Empty State
             Expanded(
-              child: filteredItems.isEmpty
+              child: _entries.isEmpty
                   ? _buildEmptyState()
-                  : _buildGrid(filteredItems),
+                  : _buildPopulatedContent(),
             ),
           ],
         ),
@@ -172,35 +191,139 @@ class _SavedGlamsScreenState extends State<SavedGlamsScreen> {
     );
   }
 
-  Widget _buildFilterTab(String label, int count) {
-    final isSelected = _selectedFilter == label;
-    return GestureDetector(
-      onTap: () => setState(() => _selectedFilter = label),
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.accentPink : AppColors.pillBg,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppColors.accentPink.withValues(alpha: 0.25),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
+  Widget _buildPopulatedContent() {
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    return RefreshIndicator(
+      color: _accentPink,
+      onRefresh: _refreshEntries,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
+        padding: EdgeInsets.fromLTRB(0, 4, 0, bottomInset + 100),
+        children: [
+          // 1. Top Section: RECENTS (All Try-On Images Stored Locally)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              children: [
+                const Text(
+                  'Recents',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: _espresso,
+                    letterSpacing: -0.3,
                   ),
-                ]
-              : null,
-        ),
-        child: Text(
-          '$label ($count)',
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-            color: isSelected ? Colors.white : AppColors.textSecondary,
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2.5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFDECEF),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '${_entries.length}',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      color: _accentPink,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  'Saved on device',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: _espresso.withValues(alpha: 0.55),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 208,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              itemCount: _entries.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, index) {
+                final entry = _entries[index];
+                return _RecentTryOnTile(
+                  entry: entry,
+                  dateLabel: _formatRelativeDate(entry.createdAt),
+                  onTap: () => _openRecentTryOnViewer(entry),
+                );
+              },
+            ),
+          ),
+
+          const SizedBox(height: 26),
+
+          // 2. Routines Section (All Saved Step-by-Step Routines Stored Locally)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              children: [
+                const Text(
+                  'Routines',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: _espresso,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2.5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFDECEF),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '${_entries.length}',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      color: _accentPink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              children: [
+                for (var i = 0; i < _entries.length; i++) ...[
+                  _SavedRoutineCard(
+                    entry: _entries[i],
+                    dateLabel: _formatRelativeDate(_entries[i].createdAt),
+                    onTap: () => _openRoutine(_entries[i]),
+                    onDelete: () => _confirmDelete(_entries[i]),
+                  ),
+                  if (i < _entries.length - 1) const SizedBox(height: 12),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -215,13 +338,13 @@ class _SavedGlamsScreenState extends State<SavedGlamsScreen> {
           padding: EdgeInsets.fromLTRB(24, 24, 24, bottomInset + 32),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: (constraints.maxHeight - bottomInset - 56).clamp(0.0, double.infinity),
+              minHeight:
+                  (constraints.maxHeight - bottomInset - 56).clamp(0.0, double.infinity),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Soft Warm-Cream Clay Pedestal (not an upload box) with 3D Pink Glam Journal
                 Container(
                   width: 176,
                   height: 176,
@@ -274,7 +397,6 @@ class _SavedGlamsScreenState extends State<SavedGlamsScreen> {
                   ),
                 ),
                 const SizedBox(height: 28),
-
                 const Text(
                   'No Saved Glams Yet',
                   textAlign: TextAlign.center,
@@ -286,7 +408,6 @@ class _SavedGlamsScreenState extends State<SavedGlamsScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
-
                 const Text(
                   'Your try-ons & routines live here.',
                   textAlign: TextAlign.center,
@@ -300,8 +421,6 @@ class _SavedGlamsScreenState extends State<SavedGlamsScreen> {
                   ),
                 ),
                 const SizedBox(height: 36),
-
-                // Milky Rose 30% Velvet Clay CTA matching ScanLookScreen
                 _TactileExploreButton(
                   onTap: () => widget.onExploreTap?.call(2),
                 ),
@@ -312,193 +431,107 @@ class _SavedGlamsScreenState extends State<SavedGlamsScreen> {
       },
     );
   }
+}
 
-  Widget _buildGrid(List<SavedGlamItem> items) {
-    return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-      physics: const BouncingScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 14,
-        crossAxisSpacing: 14,
-        childAspectRatio: 0.72,
-      ),
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        final item = items[index];
-        return _buildGlamCard(item);
-      },
-    );
-  }
+class _RecentTryOnTile extends StatelessWidget {
+  final SavedGlamEntry entry;
+  final String dateLabel;
+  final VoidCallback onTap;
 
-  Widget _buildGlamCard(SavedGlamItem item) {
+  const _RecentTryOnTile({
+    required this.entry,
+    required this.dateLabel,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        if (item.hasRoutine) {
-          _openRoutineSheet(item);
-        } else {
-          // Bookmarked look: Prompt to try it on
-          _promptTryOn(item);
-        }
-      },
+      onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
+        width: 148,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: AppColors.cardBg,
-            width: 1,
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFF6EFE8), Color(0xFFF0E6DE)],
           ),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: Colors.white, width: 1.0),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x0A351B2E),
-              blurRadius: 10,
-              offset: Offset(0, 4),
+              color: Color(0xFFD8CABF),
+              offset: Offset(0, 2.0),
+              blurRadius: 0,
+            ),
+            BoxShadow(
+              color: Color(0x134A2535),
+              blurRadius: 12,
+              offset: Offset(0, 5),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          borderRadius: BorderRadius.circular(23),
+          child: Stack(
+            fit: StackFit.expand,
             children: [
-              // Top Image with Overlays
-              Expanded(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.asset(
-                      item.assetPath,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.topCenter,
+              Image.file(
+                File(entry.afterImagePath),
+                fit: BoxFit.cover,
+              ),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withValues(alpha: 0.62),
+                      ],
+                      stops: const [0.48, 1.0],
                     ),
-                    // Gradient shadow
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      height: 50,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              Colors.black.withValues(alpha: 0.55),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    // Top Left Badge
-                    Positioned(
-                      top: 8,
-                      left: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x15000000),
-                              blurRadius: 4,
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              item.hasRoutine ? '💄' : '🔖',
-                              style: const TextStyle(fontSize: 10),
-                            ),
-                            const SizedBox(width: 3),
-                            Text(
-                              item.hasRoutine ? '${item.stepCount} Steps' : 'Bookmarked',
-                              style: const TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.accentPink,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    // Title over image bottom
-                    Positioned(
-                      bottom: 8,
-                      left: 8,
-                      right: 8,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            item.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              shadows: [
-                                Shadow(color: Colors.black45, blurRadius: 4),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            item.date,
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-
-              // Bottom card footer
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      item.hasRoutine ? '${item.productCount} Products' : 'Not tried yet',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
-                      ),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.52),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    dateLabel,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
                     ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          item.hasRoutine ? 'Routine' : 'Try On',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.accentPink,
-                          ),
-                        ),
-                        const SizedBox(width: 2),
-                        const Icon(
-                          LucideIcons.arrowRight,
-                          size: 11,
-                          color: AppColors.accentPink,
-                        ),
-                      ],
-                    ),
-                  ],
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 10,
+                right: 10,
+                bottom: 10,
+                child: Text(
+                  entry.lookTitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12.5,
+                    height: 1.2,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ],
@@ -507,276 +540,348 @@ class _SavedGlamsScreenState extends State<SavedGlamsScreen> {
       ),
     );
   }
+}
 
-  void _promptTryOn(SavedGlamItem item) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.all(24),
-          decoration: const BoxDecoration(
-            color: AppColors.background,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+class _SavedRoutineCard extends StatelessWidget {
+  final SavedGlamEntry entry;
+  final String dateLabel;
+  final VoidCallback onTap;
+  final VoidCallback onDelete;
+
+  const _SavedRoutineCard({
+    required this.entry,
+    required this.dateLabel,
+    required this.onTap,
+    required this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final steps = entry.routinePlan.steps;
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFF6EFE8), Color(0xFFF0E6DE)],
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 44,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.textSecondary.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(2),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: Colors.white, width: 1.0),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0xFFD8CABF),
+              offset: Offset(0, 2.0),
+              blurRadius: 0,
+            ),
+            BoxShadow(
+              color: Color(0x134A2535),
+              blurRadius: 12,
+              offset: Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: SizedBox(
+                width: 68,
+                height: 82,
+                child: Image.file(
+                  File(entry.afterImagePath),
+                  fit: BoxFit.cover,
                 ),
               ),
-              const SizedBox(height: 20),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Image.asset(item.assetPath, width: 80, height: 80, fit: BoxFit.cover),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                item.title,
-                style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'You bookmarked this look to try on! Ready to see how it looks on your face and get your personalized routine?',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.35),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    widget.onExploreTap?.call(2);
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.accentPink,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFDECEF),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '${steps.length} Steps',
+                          style: const TextStyle(
+                            color: Color(0xFFE0537E),
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        dateLabel,
+                        style: TextStyle(
+                          color: const Color(0xFF382321).withValues(alpha: 0.55),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
-                  child: const Text('Try It On Now', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                ),
+                  const SizedBox(height: 6),
+                  Text(
+                    entry.lookTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF382321),
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  Row(
+                    children: [
+                      for (var i = 0; i < steps.length && i < 6; i++)
+                        Container(
+                          width: 14,
+                          height: 14,
+                          margin: const EdgeInsets.only(right: 5),
+                          decoration: BoxDecoration(
+                            color: steps[i].shadeColor,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white,
+                              width: 1.2,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
               ),
-              const SizedBox(height: 10),
-            ],
-          ),
-        );
-      },
+            ),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  onPressed: onDelete,
+                  icon: Icon(
+                    LucideIcons.trash2,
+                    size: 16,
+                    color: const Color(0xFF382321).withValues(alpha: 0.45),
+                  ),
+                  tooltip: 'Delete saved look',
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                ),
+                const SizedBox(height: 4),
+                const Icon(
+                  LucideIcons.chevronRight,
+                  size: 18,
+                  color: Color(0xFFE0537E),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
+}
 
-  void _openRoutineSheet(SavedGlamItem item) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          height: MediaQuery.of(context).size.height * 0.82,
-          decoration: const BoxDecoration(
-            color: AppColors.background,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-          ),
-          child: Column(
-            children: [
-              const SizedBox(height: 12),
-              // Grab handle
-              Container(
-                width: 44,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.textSecondary.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(2),
-                ),
+class _LocalTryOnViewerScreen extends StatefulWidget {
+  final SavedGlamEntry entry;
+  final VoidCallback onOpenRoutine;
+  final VoidCallback onDelete;
+
+  const _LocalTryOnViewerScreen({
+    required this.entry,
+    required this.onOpenRoutine,
+    required this.onDelete,
+  });
+
+  @override
+  State<_LocalTryOnViewerScreen> createState() =>
+      _LocalTryOnViewerScreenState();
+}
+
+class _LocalTryOnViewerScreenState extends State<_LocalTryOnViewerScreen> {
+  bool _showBare = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final beforeExists = File(widget.entry.beforeImagePath).existsSync();
+    final imagePath = (_showBare && beforeExists)
+        ? widget.entry.beforeImagePath
+        : widget.entry.afterImagePath;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF6F3EF),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).pop(),
+                    child: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEFE7E0),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white),
+                      ),
+                      child: const Icon(
+                        LucideIcons.chevronLeft,
+                        size: 20,
+                        color: Color(0xFF382321),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      widget.entry.lookTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF382321),
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: widget.onDelete,
+                    icon: const Icon(
+                      LucideIcons.trash2,
+                      size: 19,
+                      color: Color(0xFF382321),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 14),
-
-              // Header
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.asset(
-                        item.assetPath,
-                        width: 52,
-                        height: 52,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.title,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${item.stepCount} Steps • ~${item.minutes} Mins • ${item.productCount} Products',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(LucideIcons.x, color: AppColors.textPrimary),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 24, thickness: 1, color: AppColors.cardBg),
-
-              // Routine & Products
-              Expanded(
-                child: ListView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  children: [
-                    const Text(
-                      'Step-by-Step Glam Routine',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Steps
-                    ...item.routineSteps.asMap().entries.map((entry) {
-                      final idx = entry.key + 1;
-                      final text = entry.value;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              width: 24,
-                              height: 24,
-                              decoration: const BoxDecoration(
-                                color: AppColors.cardBg,
-                                shape: BoxShape.circle,
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.file(File(imagePath), fit: BoxFit.contain),
+                      if (beforeExists)
+                        Positioned(
+                          top: 14,
+                          left: 14,
+                          child: GestureDetector(
+                            onTapDown: (_) => setState(() => _showBare = true),
+                            onTapUp: (_) => setState(() => _showBare = false),
+                            onTapCancel: () => setState(() => _showBare = false),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
                               ),
-                              child: Center(
-                                child: Text(
-                                  '$idx',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.accentPink,
-                                  ),
-                                ),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.58),
+                                borderRadius: BorderRadius.circular(16),
                               ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                text,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.textPrimary,
-                                  height: 1.35,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }),
-                    const SizedBox(height: 16),
-
-                    const Text(
-                      'Recommended Products',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Products list
-                    ...item.products.map((prod) {
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.cardBg),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 32,
-                              height: 32,
-                              decoration: const BoxDecoration(
-                                color: AppColors.buttonBg,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Center(
-                                child: Icon(LucideIcons.sparkles, size: 16, color: AppColors.accentPink),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(
-                                    prod['name'] ?? '',
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.textPrimary,
-                                    ),
+                                  Icon(
+                                    _showBare
+                                        ? LucideIcons.eyeOff
+                                        : LucideIcons.eye,
+                                    size: 13,
+                                    color: Colors.white,
                                   ),
+                                  const SizedBox(width: 5),
                                   Text(
-                                    '${prod['brand']} • ${prod['type']}',
+                                    _showBare ? 'Bare' : 'Hold to Compare',
                                     style: const TextStyle(
+                                      color: Colors.white,
                                       fontSize: 11.5,
-                                      color: AppColors.textSecondary,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                          ],
+                          ),
                         ),
-                      );
-                    }),
-                    const SizedBox(height: 32),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ],
-          ),
-        );
-      },
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: GestureDetector(
+                onTap: widget.onOpenRoutine,
+                child: Container(
+                  height: 62,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(31),
+                    color: const Color(0xFFF09EB7),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.75),
+                      width: 0.8,
+                    ),
+                    boxShadow: [
+                      const BoxShadow(
+                        color: Color(0xFFBF617E),
+                        offset: Offset(0, 2.4),
+                        blurRadius: 0,
+                      ),
+                      BoxShadow(
+                        color: const Color(0xFF4A2535).withValues(alpha: 0.18),
+                        offset: const Offset(0, 5.5),
+                        blurRadius: 10,
+                      ),
+                    ],
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        LucideIcons.layers,
+                        size: 20,
+                        color: Color(0xFF382321),
+                      ),
+                      SizedBox(width: 8),
+                      Text(
+                        'Open Step-by-Step Routine',
+                        style: TextStyle(
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF382321),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
 
-/// Primary tactile CTA button in Milky Rose 30% Velvet Clay matching ScanLookScreen.
 class _TactileExploreButton extends StatefulWidget {
   final VoidCallback onTap;
 
@@ -801,7 +906,6 @@ class _TactileExploreButtonState extends State<_TactileExploreButton> {
     );
 
     final shadows = [
-      // Subtle 2.4px biscuit clay micro-shelf matching ScanLookScreen secondary buttons
       BoxShadow(
         color: const Color(0xFFD8CABF),
         offset: Offset(0, _isPressed ? 0.9 : 2.4),

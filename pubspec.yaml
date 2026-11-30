@@ -25,6 +25,7 @@ dependencies:
   google_mlkit_face_detection: ^1.0.3
   mediapipe_face_mesh: ^3.3.0
   image: ^4.5.2
+  path_provider: ^2.1.5
   firebase_ai: ^5.2.0
   firebase_app_check: ^0.5.2
 

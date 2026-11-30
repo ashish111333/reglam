@@ -1,7 +1,12 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reglam/features/glam_routine/models/glam_routine_models.dart';
 import 'package:reglam/features/glam_routine/services/glam_routine_generator_service.dart';
 import 'package:reglam/features/glam_routine/services/product_match_service.dart';
+import 'package:reglam/models/selfie_calibration.dart';
+import 'package:reglam/services/local_glam_store.dart';
 
 void main() {
   group('Text-based GlamRoutineModels & JSON parsing', () {
@@ -181,6 +186,61 @@ Base #E3BE9E, Igari under-eye blush #E37D8B, siren fox-eye wing #1E1315, glass g
       expect(items[0].packaging, ProductPackagingType.wand);
       expect(items[1].packaging, ProductPackagingType.compact);
       expect(items[2].priceEstimate, r'$7');
+    });
+  });
+
+  group('LocalGlamStore', () {
+    test('saves, loads newest-first, and deletes local Try-On & routine files', () async {
+      final tempDir = await Directory.systemTemp.createTemp('reglam_store_test_');
+      addTearDown(() async {
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+
+      final store = LocalGlamStore(rootDirectoryProvider: () async => tempDir);
+      final plan = GlamRoutinePlan.fallback(lookTitle: 'Latte Glam');
+      const cal = SelfieCalibration(
+        skinDepth: 'medium',
+        undertone: 'warm',
+        skinType: 'combo',
+      );
+
+      final saved = await store.saveTryOn(
+        beforeBytes: Uint8List.fromList([1, 2, 3, 4]),
+        afterBytes: Uint8List.fromList([5, 6, 7, 8]),
+        nbMakeupPrompt: 'Latte prompt',
+        plan: plan,
+        calibration: cal,
+      );
+
+      final loaded = await store.loadEntries();
+      expect(loaded, hasLength(1));
+      expect(loaded.first.id, saved.id);
+      expect(loaded.first.lookTitle, 'Latte Glam');
+      expect(loaded.first.calibration?.undertone, 'warm');
+      expect(loaded.first.routinePlan.steps, hasLength(6));
+      expect(await loaded.first.readAfterBytes(), [5, 6, 7, 8]);
+
+      final stepMatches = ProductMatchService.fallbackForStep(
+        step: plan.steps[0],
+        calibration: cal,
+      );
+      await store.saveStepProducts(
+        entryId: saved.id,
+        stepNumber: 1,
+        matches: stepMatches,
+      );
+      final reloaded = await store.loadEntries();
+      expect(reloaded.first.productsByStep[1], hasLength(3));
+      expect(
+        reloaded.first.productsByStep[1]!.first.productName,
+        stepMatches.first.productName,
+      );
+
+      await store.deleteEntry(saved.id);
+      expect(await store.loadEntries(), isEmpty);
+      expect(await File(saved.afterImagePath).exists(), isFalse);
     });
   });
 }
