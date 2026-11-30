@@ -640,12 +640,15 @@ class _StepDetailPage extends StatelessWidget {
                 // Tool Pill
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 11,
-                    vertical: 6,
+                    horizontal: 12,
+                    vertical: 7,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF9E4E9),
+                    color: const Color(0xFFFAF8F5),
                     borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: const Color(0xFF382321).withValues(alpha: 0.08),
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -653,14 +656,14 @@ class _StepDetailPage extends StatelessWidget {
                       const Icon(
                         LucideIcons.paintbrush,
                         size: 14,
-                        color: Color(0xFFD86E87),
+                        color: Color(0xFFE0537E),
                       ),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
                           'Use: ${step.tool}',
                           style: const TextStyle(
-                            color: Color(0xFF2F1D21),
+                            color: Color(0xFF382321),
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
@@ -675,29 +678,66 @@ class _StepDetailPage extends StatelessWidget {
 
           const SizedBox(height: 14),
 
-          // Helpful Beginner Tips
-          _TipBannerRow(
-            icon: LucideIcons.circleAlert,
-            badge: 'Avoid This Mistake',
-            accent: const Color(0xFFB84D65),
-            text: step.mistake,
-          ),
-          const SizedBox(height: 8),
-          _TipBannerRow(
-            icon: LucideIcons.wrench,
-            badge: 'Quick Fix',
-            accent: const Color(0xFF2F1D21),
-            text: step.fix,
-          ),
-          const SizedBox(height: 8),
-          _TipBannerRow(
-            icon: LucideIcons.hand,
-            badge: 'Easy No-Brush Hack',
-            accent: const Color(0xFFD86E87),
-            text: step.hack,
+          // Unified Warm Cream Beginner Tips Card (no washed-out pink blocks)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFF6EFE8), Color(0xFFF0E6DE)],
+              ),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: Colors.white, width: 1.0),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0xFFD8CABF),
+                  offset: Offset(0, 1.8),
+                  blurRadius: 0,
+                ),
+                BoxShadow(
+                  color: Color(0x134A2535),
+                  blurRadius: 12,
+                  offset: Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                _TipBannerRow(
+                  icon: LucideIcons.circleAlert,
+                  badge: 'Avoid This Mistake',
+                  accent: const Color(0xFFE0537E),
+                  text: step.mistake,
+                ),
+                Divider(
+                  height: 20,
+                  thickness: 0.8,
+                  color: const Color(0xFF382321).withValues(alpha: 0.08),
+                ),
+                _TipBannerRow(
+                  icon: LucideIcons.wrench,
+                  badge: 'Quick Fix',
+                  accent: const Color(0xFF382321),
+                  text: step.fix,
+                ),
+                Divider(
+                  height: 20,
+                  thickness: 0.8,
+                  color: const Color(0xFF382321).withValues(alpha: 0.08),
+                ),
+                _TipBannerRow(
+                  icon: LucideIcons.hand,
+                  badge: 'Easy No-Brush Hack',
+                  accent: const Color(0xFFE0537E),
+                  text: step.hack,
+                ),
+              ],
+            ),
           ),
 
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
 
           // Tier-1 Google-Grounded Product Suggestions Carousel
           Row(
@@ -705,18 +745,18 @@ class _StepDetailPage extends StatelessWidget {
               const Text(
                 'TIER-1 PICKS FOR YOUR SKIN',
                 style: TextStyle(
-                  color: Color(0xFFD86E87),
-                  fontSize: 11,
+                  color: Color(0xFF382321),
+                  fontSize: 11.5,
                   fontWeight: FontWeight.w800,
-                  letterSpacing: 0.7,
+                  letterSpacing: 0.6,
                 ),
               ),
               const Spacer(),
               Text(
                 'Google Verified • Swipe →',
                 style: TextStyle(
-                  color: const Color(0xFF2F1D21).withValues(alpha: 0.50),
-                  fontSize: 10.5,
+                  color: const Color(0xFF382321).withValues(alpha: 0.58),
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -770,44 +810,48 @@ class _TipBannerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF9E4E9).withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 17, color: accent),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  badge,
-                  style: TextStyle(
-                    color: accent,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  text,
-                  style: const TextStyle(
-                    color: Color(0xFF2F1D21),
-                    fontSize: 13,
-                    height: 1.35,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            color: const Color(0xFFFAF8F5),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: const Color(0xFF382321).withValues(alpha: 0.08),
             ),
           ),
-        ],
-      ),
+          child: Icon(icon, size: 15, color: accent),
+        ),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                badge,
+                style: TextStyle(
+                  color: accent,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                text,
+                style: const TextStyle(
+                  color: Color(0xFF382321),
+                  fontSize: 13,
+                  height: 1.38,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -818,10 +862,14 @@ class _ProductCardSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 236,
+      width: 244,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF5ECE7),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF6EFE8), Color(0xFFF0E6DE)],
+        ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: Colors.white),
       ),
@@ -831,7 +879,7 @@ class _ProductCardSkeleton extends StatelessWidget {
           Container(
             height: 70,
             decoration: BoxDecoration(
-              color: const Color(0xFFF9E4E9).withValues(alpha: 0.65),
+              color: Colors.white,
               borderRadius: BorderRadius.circular(16),
             ),
             child: const Center(
@@ -840,7 +888,7 @@ class _ProductCardSkeleton extends StatelessWidget {
                 height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: Color(0xFFD86E87),
+                  color: Color(0xFFE0537E),
                 ),
               ),
             ),
@@ -850,7 +898,7 @@ class _ProductCardSkeleton extends StatelessWidget {
             width: 110,
             height: 10,
             decoration: BoxDecoration(
-              color: const Color(0xFF2F1D21).withValues(alpha: 0.10),
+              color: const Color(0xFF382321).withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(6),
             ),
           ),
@@ -859,7 +907,7 @@ class _ProductCardSkeleton extends StatelessWidget {
             width: 170,
             height: 14,
             decoration: BoxDecoration(
-              color: const Color(0xFF2F1D21).withValues(alpha: 0.12),
+              color: const Color(0xFF382321).withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(6),
             ),
           ),
@@ -877,17 +925,26 @@ class _ProductMatchCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 244,
+      width: 248,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF5ECE7),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF6EFE8), Color(0xFFF0E6DE)],
+        ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white, width: 1.1),
-        boxShadow: [
+        border: Border.all(color: Colors.white, width: 1.0),
+        boxShadow: const [
           BoxShadow(
-            color: const Color(0xFF2F1D21).withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: Color(0xFFD8CABF),
+            offset: Offset(0, 1.8),
+            blurRadius: 0,
+          ),
+          BoxShadow(
+            color: Color(0x134A2535),
+            blurRadius: 10,
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -913,13 +970,13 @@ class _ProductMatchCard extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF9E4E9),
+                            color: const Color(0xFFFDECEF),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
                             match.tier,
                             style: const TextStyle(
-                              color: Color(0xFFD86E87),
+                              color: Color(0xFFE0537E),
                               fontSize: 10,
                               fontWeight: FontWeight.w800,
                             ),
@@ -929,8 +986,8 @@ class _ProductMatchCard extends StatelessWidget {
                         Text(
                           match.priceEstimate,
                           style: const TextStyle(
-                            color: Color(0xFF2F1D21),
-                            fontSize: 12,
+                            color: Color(0xFF382321),
+                            fontSize: 12.5,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -941,8 +998,8 @@ class _ProductMatchCard extends StatelessWidget {
                       '${match.brand.toUpperCase()} • ${match.retailerHint.toUpperCase()}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: const Color(0xFF2F1D21).withValues(alpha: 0.60),
+                      style: const TextStyle(
+                        color: Color(0xFF5E4844),
                         fontSize: 9.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.4,
@@ -953,7 +1010,7 @@ class _ProductMatchCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Color(0xFF2F1D21),
+                        color: Color(0xFF382321),
                         fontSize: 13.5,
                         height: 1.2,
                         fontWeight: FontWeight.w800,
@@ -1036,13 +1093,18 @@ class _CosmeticProductVisual extends StatelessWidget {
       width: 60,
       height: 70,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFFAF5F2), Color(0xFFF9E4E9)],
-        ),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white),
+        border: Border.all(
+          color: const Color(0xFF382321).withValues(alpha: 0.08),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF382321).withValues(alpha: 0.05),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: CustomPaint(
         painter: _CosmeticPackagingPainter(
