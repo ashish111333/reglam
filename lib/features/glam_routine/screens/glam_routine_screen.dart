@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../models/selfie_calibration.dart';
+import '../../../services/hybrid_ai_service.dart';
 import '../../../services/local_glam_store.dart';
 import '../models/glam_routine_models.dart';
 import '../services/glam_routine_generator_service.dart';
@@ -147,6 +148,23 @@ class _GlamRoutineScreenState extends State<GlamRoutineScreen> {
     if (plan.steps.isNotEmpty) {
       _getOrFetchProducts(plan.steps.first, plan.lookTitle);
     }
+  }
+
+  Future<void> _openCoachSheet(
+    GlamRoutineStep step,
+    String lookTitle,
+  ) async {
+    HapticFeedback.selectionClick();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _HybridCoachSheet(
+        step: step,
+        lookTitle: lookTitle,
+        calibration: widget.calibration,
+      ),
+    );
   }
 
   Future<List<StepProductMatch>> _getOrFetchProducts(
@@ -294,7 +312,84 @@ class _GlamRoutineScreenState extends State<GlamRoutineScreen> {
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
+                            if (plan.inferenceSource != null) ...[
+                              const SizedBox(height: 3),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: plan.inferenceSource!
+                                          .startsWith('On-Device')
+                                      ? const Color(0xFFE7F6EC)
+                                      : const Color(0xFFF3EAE4),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: plan.inferenceSource!
+                                            .startsWith('On-Device')
+                                        ? const Color(0xFF4CAF50)
+                                            .withValues(alpha: 0.45)
+                                        : const Color(0xFFD8CABF),
+                                  ),
+                                ),
+                                child: Text(
+                                  plan.inferenceSource!.startsWith('On-Device')
+                                      ? '⚡ ${plan.inferenceSource}'
+                                      : '☁️ ${plan.inferenceSource}',
+                                  style: TextStyle(
+                                    color: plan.inferenceSource!
+                                            .startsWith('On-Device')
+                                        ? const Color(0xFF1F6E38)
+                                        : _espresso.withValues(alpha: 0.78),
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ],
+                        ),
+                      ),
+                      // Ask Hybrid Beauty Coach (works offline via Gemini Nano!)
+                      GestureDetector(
+                        onTap: () => _openCoachSheet(
+                          steps[_currStepIndex],
+                          plan.lookTitle,
+                        ),
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          margin: const EdgeInsets.only(right: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFEDF2),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: _accentPink.withValues(alpha: 0.45),
+                            ),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                LucideIcons.sparkles,
+                                size: 13,
+                                color: _accentPink,
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                'Coach',
+                                style: TextStyle(
+                                  color: _espresso,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       // Toggle Try-On vs Bare reference preview
@@ -1488,6 +1583,300 @@ class _TactileScanStyleNextButtonState
           ),
         ),
       ),
+    );
+  }
+}
+
+
+class _HybridCoachSheet extends StatefulWidget {
+  const _HybridCoachSheet({
+    required this.step,
+    required this.lookTitle,
+    this.calibration,
+  });
+
+  final GlamRoutineStep step;
+  final String lookTitle;
+  final SelfieCalibration? calibration;
+
+  @override
+  State<_HybridCoachSheet> createState() => _HybridCoachSheetState();
+}
+
+class _HybridCoachSheetState extends State<_HybridCoachSheet> {
+  final TextEditingController _controller = TextEditingController();
+  bool _loading = false;
+  HybridAiResult? _result;
+  String? _error;
+
+  static const List<String> _quickPrompts = [
+    'Can I use my fingers instead of a brush?',
+    'How do I adapt this for oily skin?',
+    'What if I accidentally apply too much?',
+  ];
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _ask(String question) async {
+    final trimmed = question.trim();
+    if (trimmed.isEmpty || _loading) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+
+    try {
+      final cal = widget.calibration;
+      final featureNote = cal == null
+          ? ''
+          : 'User features: ${cal.skinDepth} skin, ${cal.undertone} undertone, ${cal.skinType} skin type, ${cal.eyeShape} eyes.';
+      final res = await HybridAiService.generateText(
+        systemPrompt:
+            'You are ReGlam Coach, a warm beginner makeup assistant. Answer in 2-3 short plain-text sentences without markdown or bullet lists.',
+        userPrompt:
+            'Look: ${widget.lookTitle}\nStep: ${widget.step.title} (${widget.step.whereToApply})\nAction: ${widget.step.action}\n$featureNote\nQuestion: $trimmed',
+      );
+      if (!mounted) return;
+      setState(() {
+        _result = res;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString();
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final maxHeight = MediaQuery.of(context).size.height * 0.78;
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: Color(0xFFF6EFE8),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD8CABF),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  const Icon(
+                    LucideIcons.sparkles,
+                    size: 18,
+                    color: Color(0xFFE0537E),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Ask Coach · ${widget.step.title}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF382321),
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _quickPrompts.map((q) {
+                  return GestureDetector(
+                    onTap: () {
+                      _controller.text = q;
+                      _ask(q);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: const Color(0xFFD8CABF)),
+                      ),
+                      child: Text(
+                        q,
+                        style: const TextStyle(
+                          color: Color(0xFF382321),
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _controller,
+                      onSubmitted: _ask,
+                      style: const TextStyle(
+                        color: Color(0xFF382321),
+                        fontSize: 13.5,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: 'Ask anything about this step...',
+                        hintStyle: const TextStyle(
+                          color: Color(0xFF8B736E),
+                          fontSize: 13,
+                        ),
+                        filled: true,
+                        fillColor: Colors.white,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide:
+                              const BorderSide(color: Color(0xFFD8CABF)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide:
+                              const BorderSide(color: Color(0xFFD8CABF)),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    onPressed: _loading ? null : () => _ask(_controller.text),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFF09EB7),
+                      foregroundColor: const Color(0xFF382321),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                    ),
+                    child: _loading
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Color(0xFF382321),
+                            ),
+                          )
+                        : const Text(
+                            'Ask',
+                            style: TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                  ),
+                ],
+              ),
+              if (_result != null) ...[
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFFD8CABF)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _result!.source ==
+                                  HybridInferenceSource.onDevice
+                              ? const Color(0xFFE7F6EC)
+                              : const Color(0xFFF3EAE4),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          _result!.source == HybridInferenceSource.onDevice
+                              ? '⚡ ${_result!.badgeLabel}'
+                              : '☁️ ${_result!.badgeLabel}',
+                          style: TextStyle(
+                            color: _result!.source ==
+                                    HybridInferenceSource.onDevice
+                                ? const Color(0xFF1F6E38)
+                                : const Color(0xFF382321),
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _result!.text
+                            .replaceAll('**', '')
+                            .replaceAll('* ', '• ')
+                            .trim(),
+                        style: const TextStyle(
+                          color: Color(0xFF382321),
+                          fontSize: 13.5,
+                          height: 1.42,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if (_error != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  _error!,
+                  style: const TextStyle(
+                    color: Color(0xFFC62828),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    ),
+    ),
     );
   }
 }

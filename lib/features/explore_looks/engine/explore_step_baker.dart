@@ -5,9 +5,11 @@ import 'dart:ui' show Offset, Size;
 
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
-import 'package:mediapipe_face_mesh/mediapipe_face_mesh.dart';
 
 import '../models/explore_look_models.dart';
+import 'mp_face_mesh_extractor_stub.dart'
+    if (dart.library.io) 'mp_face_mesh_extractor_io.dart'
+    if (dart.library.js_interop) 'mp_face_mesh_extractor_web.dart' as mp_extractor;
 
 /// Pre-baked step frames and MediaPipe landmark alignment for an Explore routine.
 class ExploreBakedResult {
@@ -121,7 +123,14 @@ class ExploreStepBaker {
     List<Offset>? afterNorm;
 
     try {
-      final landmarks = await _extractLandmarksBoth(beforeFrame, afterFrame);
+      final landmarks = await mp_extractor.extractMediaPipeLandmarks(
+        beforeRgba: beforeFrame.rgbaBytes,
+        beforeWidth: beforeFrame.width,
+        beforeHeight: beforeFrame.height,
+        afterRgba: afterFrame.rgbaBytes,
+        afterWidth: afterFrame.width,
+        afterHeight: afterFrame.height,
+      );
       beforeNorm = landmarks.$1;
       afterNorm = landmarks.$2;
     } catch (e) {
@@ -230,126 +239,6 @@ class ExploreStepBaker {
     );
   }
 
-  Future<(List<Offset>?, List<Offset>?)> _extractLandmarksBoth(
-    _DecodedUiFrame beforeFrame,
-    _DecodedUiFrame afterFrame,
-  ) async {
-    final delegate = defaultTargetPlatform == TargetPlatform.windows
-        ? FaceMeshDelegate.xnnpack
-        : FaceMeshDelegate.cpu;
-
-    final detector = await FaceDetectorProcessor.create(
-      model: FaceDetectionModel.shortRange,
-      minDetectionConfidence: 0.35,
-      maxResults: 1,
-      delegate: delegate,
-    );
-    final mesh = await FaceMeshProcessor.create(
-      model: FaceMeshModel.v2,
-      minFacePresenceConfidence: 0.30,
-      enableRoiTracking: false,
-      delegate: delegate,
-    );
-    final pipeline = FaceMeshInferencePipeline(
-      detector: detector,
-      mesh: mesh,
-      enableLandmarkTracking: false,
-      landmarkSmoothing: null,
-    );
-
-    try {
-      var beforeNorm = _runSingleDetection(pipeline, beforeFrame);
-      beforeNorm ??= await _retryFullRangeOrPadded(beforeFrame, mesh, delegate);
-
-      var afterNorm = _runSingleDetection(pipeline, afterFrame);
-      afterNorm ??= await _retryFullRangeOrPadded(afterFrame, mesh, delegate);
-
-      return (beforeNorm, afterNorm);
-    } finally {
-      pipeline.close();
-    }
-  }
-
-  List<Offset>? _runSingleDetection(
-    FaceMeshInferencePipeline pipeline,
-    _DecodedUiFrame frame,
-  ) {
-    final res = pipeline.process(
-      FaceMeshImage(
-        pixels: frame.rgbaBytes,
-        width: frame.width,
-        height: frame.height,
-        pixelFormat: FaceMeshPixelFormat.rgba,
-      ),
-    );
-    final lm = res.meshResult?.landmarks;
-    if (lm == null || lm.length < 468) return null;
-    return [for (final p in lm) Offset(p.x, p.y)];
-  }
-
-  Future<List<Offset>?> _retryFullRangeOrPadded(
-    _DecodedUiFrame frame,
-    FaceMeshProcessor mesh,
-    FaceMeshDelegate delegate,
-  ) async {
-    FaceDetectorProcessor? fullDetector;
-    try {
-      fullDetector = await FaceDetectorProcessor.create(
-        model: FaceDetectionModel.fullRange,
-        minDetectionConfidence: 0.30,
-        maxResults: 1,
-        delegate: delegate,
-      );
-      final padX = (frame.width * 0.25).round();
-      final padY = (frame.height * 0.25).round();
-      final outW = frame.width + padX * 2;
-      final outH = frame.height + padY * 2;
-      final padded = Uint8List(outW * outH * 4);
-
-      for (var i = 0; i < padded.length; i += 4) {
-        padded[i] = 246;
-        padded[i + 1] = 243;
-        padded[i + 2] = 239;
-        padded[i + 3] = 255;
-      }
-      final srcStride = frame.width * 4;
-      final dstStride = outW * 4;
-      for (var y = 0; y < frame.height; y++) {
-        final srcStart = y * srcStride;
-        final dstStart = (y + padY) * dstStride + padX * 4;
-        padded.setRange(dstStart, dstStart + srcStride, frame.rgbaBytes, srcStart);
-      }
-
-      final pipeline = FaceMeshInferencePipeline(
-        detector: fullDetector,
-        mesh: mesh,
-        enableLandmarkTracking: false,
-        landmarkSmoothing: null,
-      );
-      final res = pipeline.process(
-        FaceMeshImage(
-          pixels: padded,
-          width: outW,
-          height: outH,
-          pixelFormat: FaceMeshPixelFormat.rgba,
-        ),
-      );
-      final lm = res.meshResult?.landmarks;
-      if (lm == null || lm.length < 468) return null;
-
-      return [
-        for (final p in lm)
-          Offset(
-            (p.x * outW - padX) / frame.width,
-            (p.y * outH - padY) / frame.height,
-          ),
-      ];
-    } catch (_) {
-      return null;
-    } finally {
-      fullDetector?.close();
-    }
-  }
 
   Future<ui.Image> _bakeSingleStep({
     required ui.Image beforeImage,

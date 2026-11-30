@@ -2,12 +2,17 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../features/explore_looks/engine/mp_face_mesh_extractor_stub.dart'
+    if (dart.library.io) '../features/explore_looks/engine/mp_face_mesh_extractor_io.dart'
+    if (dart.library.js_interop) '../features/explore_looks/engine/mp_face_mesh_extractor_web.dart'
+    as mp_web;
 import '../features/glam_routine/models/glam_routine_models.dart';
 import '../features/glam_routine/screens/glam_routine_screen.dart';
 import '../features/glam_routine/services/glam_routine_generator_service.dart';
@@ -93,6 +98,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
     with SingleTickerProviderStateMixin {
   final ImagePicker _picker = ImagePicker();
   XFile? _uploadedImage;
+  Uint8List? _uploadedBytes;
   DetectedFaceData? _detectedFace;
   bool _isScanning = false;
   bool _scanComplete = false;
@@ -166,6 +172,69 @@ class _ScanLookScreenState extends State<ScanLookScreen>
   /// Retries with a padded canvas on tight macro beauty shots where cheeks/chin
   /// touch frame edges, and falls back gracefully for extreme close-up crops.
   Future<DetectedFaceData?> _detectFaceInImage(String imagePath) async {
+    if (kIsWeb) {
+      Size imageSize = const Size(800, 1000);
+      final bytes = _uploadedBytes;
+      if (bytes != null) {
+        try {
+          final uiImg = await decodeImageFromList(bytes);
+          imageSize = Size(uiImg.width.toDouble(), uiImg.height.toDouble());
+          final bd = await uiImg.toByteData(format: ImageByteFormat.rawRgba);
+          if (bd != null) {
+            final lm = await mp_web.extractSingleMediaPipeLandmarks(
+              bd.buffer.asUint8List(),
+              uiImg.width,
+              uiImg.height,
+            );
+            if (lm != null && lm.length >= 468) {
+              final w = imageSize.width;
+              final h = imageSize.height;
+              var minX = w, minY = h, maxX = 0.0, maxY = 0.0;
+              for (final p in lm) {
+                final px = p.dx * w;
+                final py = p.dy * h;
+                if (px < minX) minX = px;
+                if (py < minY) minY = py;
+                if (px > maxX) maxX = px;
+                if (py > maxY) maxY = py;
+              }
+              Offset pt(int idx) => Offset(lm[idx].dx * w, lm[idx].dy * h);
+              const ovalIdx = [
+                10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288,
+                397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136,
+                172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109,
+              ];
+              return DetectedFaceData(
+                imageSize: imageSize,
+                boundingBox: Rect.fromLTRB(minX, minY, maxX, maxY),
+                contours: [
+                  [for (final i in ovalIdx) pt(i)],
+                ],
+                landmarkPoints: [
+                  pt(33), pt(133), pt(263), pt(362),
+                  pt(4), pt(50), pt(280), pt(61), pt(291), pt(0), pt(17),
+                ],
+              );
+            }
+          }
+        } catch (e) {
+          debugPrint('Web ScanLook landmark detection error: $e');
+        }
+      }
+      final w = imageSize.width;
+      final h = imageSize.height;
+      return DetectedFaceData(
+        imageSize: imageSize,
+        boundingBox: Rect.fromLTWH(w * 0.25, h * 0.18, w * 0.50, h * 0.58),
+        contours: const [],
+        landmarkPoints: [
+          Offset(w * 0.38, h * 0.42),
+          Offset(w * 0.62, h * 0.42),
+          Offset(w * 0.50, h * 0.54),
+          Offset(w * 0.50, h * 0.66),
+        ],
+      );
+    }
     try {
       final imageSize = await _resolveImageSize(imagePath);
       final inputImage = InputImage.fromFilePath(imagePath);
@@ -441,8 +510,11 @@ class _ScanLookScreenState extends State<ScanLookScreen>
       HapticFeedback.selectionClick();
       final picked = await _picker.pickImage(source: source);
       if (picked != null) {
+        final bytes = await picked.readAsBytes();
+        if (!mounted) return;
         setState(() {
           _uploadedImage = picked;
+          _uploadedBytes = bytes;
           _detectedFace = null;
           _isScanning = false;
           _scanComplete = false;
@@ -475,6 +547,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
     _scanProgressController.reset();
     setState(() {
       _uploadedImage = null;
+      _uploadedBytes = null;
       _detectedFace = null;
       _isScanning = false;
       _scanComplete = false;
@@ -604,7 +677,7 @@ class _ScanLookScreenState extends State<ScanLookScreen>
     if (pickedSelfie == null || !mounted) return;
 
     final selfieBytes = await pickedSelfie.readAsBytes();
-    final lookBytes = await File(_uploadedImage!.path).readAsBytes();
+    final lookBytes = _uploadedBytes ?? await _uploadedImage!.readAsBytes();
     final selfieMime = pickedSelfie.path.toLowerCase().endsWith('.png')
         ? 'image/png'
         : 'image/jpeg';
@@ -950,10 +1023,12 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                       ? Image.memory(_tryOnResultBytes!, fit: BoxFit.cover)
                       : (_userSelfieBytes != null
                           ? Image.memory(_userSelfieBytes!, fit: BoxFit.cover)
-                          : Image.file(
-                              File(_uploadedImage!.path),
-                              fit: BoxFit.cover,
-                            )),
+                          : (_uploadedBytes != null
+                              ? Image.memory(_uploadedBytes!, fit: BoxFit.cover)
+                              : Image.file(
+                                  File(_uploadedImage!.path),
+                                  fit: BoxFit.cover,
+                                ))),
                 ),
               ),
 
@@ -1001,6 +1076,8 @@ class _ScanLookScreenState extends State<ScanLookScreen>
                             Image.memory(_tryOnResultBytes!, fit: BoxFit.contain)
                           else if (_userSelfieBytes != null)
                             Image.memory(_userSelfieBytes!, fit: BoxFit.contain)
+                          else if (_uploadedBytes != null)
+                            Image.memory(_uploadedBytes!, fit: BoxFit.contain)
                           else
                             Image.file(
                               File(_uploadedImage!.path),

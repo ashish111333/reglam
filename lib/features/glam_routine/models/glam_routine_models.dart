@@ -126,11 +126,25 @@ class GlamRoutineStep {
 class GlamRoutinePlan {
   final String lookTitle;
   final List<GlamRoutineStep> steps;
+  final String? inferenceSource;
 
   const GlamRoutinePlan({
     required this.lookTitle,
     required this.steps,
+    this.inferenceSource,
   });
+
+  GlamRoutinePlan copyWith({
+    String? lookTitle,
+    List<GlamRoutineStep>? steps,
+    String? inferenceSource,
+  }) {
+    return GlamRoutinePlan(
+      lookTitle: lookTitle ?? this.lookTitle,
+      steps: steps ?? this.steps,
+      inferenceSource: inferenceSource ?? this.inferenceSource,
+    );
+  }
 
   factory GlamRoutinePlan.fromJson(Map<String, dynamic> json) {
     final rawSteps = json['steps'] as List<dynamic>? ?? const [];

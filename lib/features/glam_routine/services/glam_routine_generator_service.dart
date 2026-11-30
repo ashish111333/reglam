@@ -1,10 +1,9 @@
 import 'dart:convert';
 
-import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../models/selfie_calibration.dart';
-import '../../../services/ai_retry_helper.dart';
+import '../../../services/hybrid_ai_service.dart';
 import '../models/glam_routine_models.dart';
 
 /// Generates a 5–6 step, beginner-friendly text Glam Routine from the calibrated
@@ -108,14 +107,6 @@ ${nbMakeupPrompt.trim()}
     String? userFeatures,
   }) async {
     try {
-      final model = FirebaseAI.agentPlatform().generativeModel(
-        model: defaultModel,
-        generationConfig: GenerationConfig(
-          responseMimeType: 'application/json',
-          thinkingConfig: ThinkingConfig.withThinkingLevel(ThinkingLevel.medium),
-        ),
-      );
-
       final userTurn = buildUserPrompt(
         nbMakeupPrompt: nbMakeupPrompt,
         lookName: lookName,
@@ -123,18 +114,19 @@ ${nbMakeupPrompt.trim()}
         userFeatures: userFeatures,
       );
 
-      final response = await withTransientAiRetry(
-        () => model.generateContent([
-          Content.text('$systemPrompt\n\n$userTurn'),
-        ]),
-        label: 'GlamRoutineGeneratorService',
+      final result = await HybridAiService.generateText(
+        systemPrompt: systemPrompt,
+        userPrompt: userTurn,
+        cloudModel: defaultModel,
+        responseMimeType: 'application/json',
       );
-      final raw = response.text?.trim() ?? '';
-      return parsePlanOrFallback(
-        raw,
+
+      final plan = parsePlanOrFallback(
+        result.text.trim(),
         lookName: lookName,
         nbMakeupPrompt: nbMakeupPrompt,
       );
+      return plan.copyWith(inferenceSource: result.badgeLabel);
     } catch (e) {
       debugPrint('GlamRoutineGeneratorService fallback used: $e');
       return GlamRoutinePlan.fallback(

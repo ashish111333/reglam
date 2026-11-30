@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -7,6 +9,20 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../config/home_card_assets.dart';
 import '../features/glam_routine/screens/glam_routine_screen.dart';
 import '../services/local_glam_store.dart';
+
+Widget _buildStoredImage(String path, {required BoxFit fit}) {
+  if (path.startsWith('data:image/')) {
+    final comma = path.indexOf(',');
+    if (comma > 0) {
+      return Image.memory(
+        base64Decode(path.substring(comma + 1)),
+        fit: fit,
+        gaplessPlayback: true,
+      );
+    }
+  }
+  return Image.file(File(path), fit: fit);
+}
 
 class SavedGlamsScreen extends StatefulWidget {
   final VoidCallback onBack;
@@ -477,10 +493,7 @@ class _RecentTryOnTile extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.file(
-                File(entry.afterImagePath),
-                fit: BoxFit.cover,
-              ),
+              _buildStoredImage(entry.afterImagePath, fit: BoxFit.cover),
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -591,10 +604,7 @@ class _SavedRoutineCard extends StatelessWidget {
               child: SizedBox(
                 width: 68,
                 height: 82,
-                child: Image.file(
-                  File(entry.afterImagePath),
-                  fit: BoxFit.cover,
-                ),
+                child: _buildStoredImage(entry.afterImagePath, fit: BoxFit.cover),
               ),
             ),
             const SizedBox(width: 14),
@@ -717,7 +727,8 @@ class _LocalTryOnViewerScreenState extends State<_LocalTryOnViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final beforeExists = File(widget.entry.beforeImagePath).existsSync();
+    final beforeExists = widget.entry.beforeImagePath.startsWith('data:image/') ||
+        (!kIsWeb && File(widget.entry.beforeImagePath).existsSync());
     final imagePath = (_showBare && beforeExists)
         ? widget.entry.beforeImagePath
         : widget.entry.afterImagePath;
@@ -780,7 +791,7 @@ class _LocalTryOnViewerScreenState extends State<_LocalTryOnViewerScreen> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.file(File(imagePath), fit: BoxFit.contain),
+                      _buildStoredImage(imagePath, fit: BoxFit.contain),
                       if (beforeExists)
                         Positioned(
                           top: 14,
