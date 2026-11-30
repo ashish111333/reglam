@@ -25,17 +25,22 @@ class HomeFeatureGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        const gap = 9.0;
+        final isDesktop = constraints.maxWidth >= 680;
+        final gap = isDesktop ? 14.0 : 9.0;
         final columnWidth = (constraints.maxWidth - gap) / 2;
         final compact = MediaQuery.sizeOf(context).height < 900;
-        final smallCardHeight = (columnWidth * (compact ? 0.86 : 0.94))
-            .clamp(compact ? 126.0 : 138.0, compact ? 170.0 : 184.0)
-            .toDouble();
+        final smallCardHeight = isDesktop
+            ? (columnWidth * 0.27).clamp(124.0, 148.0).toDouble()
+            : (columnWidth * (compact ? 0.86 : 0.94))
+                .clamp(compact ? 126.0 : 138.0, compact ? 170.0 : 184.0)
+                .toDouble();
         final tallCardHeight = smallCardHeight * 2 + gap;
         final bottomCardWidth = constraints.maxWidth;
-        final bottomCardHeight = (bottomCardWidth / 2.69 * 0.97 * 0.98)
-            .clamp(105.0, 146.0)
-            .toDouble();
+        final bottomCardHeight = isDesktop
+            ? 148.0
+            : (bottomCardWidth / 2.69 * 0.97 * 0.98)
+                .clamp(105.0, 146.0)
+                .toDouble();
 
         return Column(
           children: [
@@ -44,8 +49,13 @@ class HomeFeatureGrid extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(child: _CopyLookCard(onTap: onScanLookTap)),
-                  const SizedBox(width: gap),
+                  Expanded(
+                    child: _CopyLookCard(
+                      onTap: onScanLookTap,
+                      isDesktop: isDesktop,
+                    ),
+                  ),
+                  SizedBox(width: gap),
                   Expanded(
                     child: Column(
                       children: [
@@ -54,7 +64,7 @@ class HomeFeatureGrid extends StatelessWidget {
                             onTap: onProductMatchTap ?? onProductCheckTap,
                           ),
                         ),
-                        const SizedBox(height: gap),
+                        SizedBox(height: gap),
                         Expanded(
                           child: _ColorPaletteCard(onTap: onColorPaletteTap),
                         ),
@@ -64,7 +74,7 @@ class HomeFeatureGrid extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: gap),
+            SizedBox(height: gap),
             Center(
               child: SizedBox(
                 height: bottomCardHeight,
@@ -81,8 +91,9 @@ class HomeFeatureGrid extends StatelessWidget {
 
 class _CopyLookCard extends StatelessWidget {
   final VoidCallback onTap;
+  final bool isDesktop;
 
-  const _CopyLookCard({required this.onTap});
+  const _CopyLookCard({required this.onTap, this.isDesktop = false});
 
   @override
   Widget build(BuildContext context) {
@@ -91,13 +102,13 @@ class _CopyLookCard extends StatelessWidget {
       child: Stack(
         children: [
           Positioned(
-            top: 4,
-            left: 2,
-            right: 2,
-            bottom: 56,
+            top: isDesktop ? 14 : 4,
+            left: isDesktop ? 16 : 2,
+            right: isDesktop ? 16 : 2,
+            bottom: isDesktop ? 56 : 56,
             child: Transform.scale(
-              scaleX: 1.08,
-              scaleY: 1.18,
+              scaleX: isDesktop ? 1.0 : 1.08,
+              scaleY: isDesktop ? 1.0 : 1.18,
               child: Image.asset(
                 HomeCardAssets.copyLookImage,
                 fit: BoxFit.contain,
@@ -208,7 +219,9 @@ class _MyGlamsCard extends StatelessWidget {
         builder: (context, constraints) {
           final iconWidth = constraints.maxWidth * 0.2536;
           final iconHeight = constraints.maxHeight * 0.7718;
-          final titleSize = constraints.maxWidth < 320 ? 24.0 : 28.0;
+          final titleSize = constraints.maxWidth >= 680
+              ? 32.0
+              : (constraints.maxWidth < 320 ? 24.0 : 28.0);
           return Stack(
             children: [
               Positioned.fill(
